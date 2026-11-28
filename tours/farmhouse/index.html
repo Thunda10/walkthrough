@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121312">
-<title>Farmhouse, first floor 360 tour | Jared Pearlstein</title>
-<meta name="description" content="Interactive 360 tour of a farmhouse first floor with 20 viewpoints and a live floor plan by Jared Pearlstein.">
+<title>Farmhouse 360 tour | Jared Pearlstein</title>
+<meta name="description" content="Interactive 360 tour of a farmhouse with 36 viewpoints on the first floor, the second floor and the back yard, with day and dusk views and a live floor plan, by Jared Pearlstein.">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <style>
 :root {
@@ -395,7 +395,7 @@ h1.tour-title {
   align-items: center;
   justify-content: center;
 }
-#floorPlanSvg {
+.floor-plan-svg {
   width: 100%;
   height: 100%;
   display: block;
@@ -403,11 +403,101 @@ h1.tour-title {
 .map-room {
   fill: rgba(255, 255, 255, 0.06);
   stroke: rgba(255, 255, 255, 0.28);
-  stroke-width: 0.09;
+  stroke-width: calc(0.09 * var(--k, 1));
   transition: fill 0.2s;
 }
 .map-room:hover {
   fill: rgba(255, 255, 255, 0.12);
+}
+.map-room.yard-lawn, .map-room.yard-lawn:hover {
+  fill: rgba(150, 185, 130, 0.08);
+  stroke: none;
+}
+.map-room.yard-house {
+  fill: rgba(255, 255, 255, 0.13);
+}
+.map-room.yard-deck {
+  fill: rgba(229, 185, 103, 0.16);
+}
+.map-room.yard-paving {
+  fill: rgba(255, 255, 255, 0.07);
+}
+.map-room.yard-water {
+  fill: rgba(110, 190, 205, 0.32);
+  stroke: rgba(170, 220, 230, 0.6);
+}
+.map-room.yard-line, .map-room.yard-line:hover {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.4);
+}
+.floor-tabs {
+  display: flex;
+  gap: 4px;
+}
+.floor-tab {
+  flex: 1 1 auto;
+  min-height: 32px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-dim);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background 0.16s, border-color 0.16s, color 0.16s;
+}
+.floor-tab:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--text);
+}
+.floor-tab[aria-selected="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.floor-name {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  padding-top: 2px;
+}
+.floor-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.light-switch {
+  pointer-events: auto;
+  align-self: flex-start;
+  display: inline-flex;
+  margin-top: 6px;
+  padding: 2px;
+  border-radius: 18px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel-bg);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 4px 18px rgba(0,0,0,0.4);
+}
+.light-switch button {
+  min-height: 32px;
+  padding: 4px 14px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-dim);
+  transition: background 0.16s, color 0.16s;
+}
+.light-switch button:hover {
+  color: var(--text);
+}
+.light-switch button[aria-pressed="true"] {
+  background: var(--accent);
+  color: #121312;
 }
 .map-wedge {
   fill: rgba(229, 185, 103, 0.38);
@@ -415,7 +505,7 @@ h1.tour-title {
   stroke-width: 0.04;
 }
 .map-dot-wrap {
-  cursor: pointer;
+  cursor: inherit;
 }
 .map-dot-wrap:focus, .map-dot-wrap:focus-visible, .map-dot-hit:focus {
   outline: none;
@@ -431,7 +521,7 @@ h1.tour-title {
   pointer-events: none;
   transition: fill 0.16s, r 0.16s;
 }
-.map-dot-wrap:hover .map-dot, .map-dot-wrap:focus-visible .map-dot {
+.map-dot-wrap.near .map-dot, .map-dot-wrap:focus-visible .map-dot {
   fill: var(--accent);
   r: 0.56;
 }
@@ -495,7 +585,7 @@ h1.tour-title {
   .map-panel .map-svg-wrap {
     min-height: 0;
     width: 100%;
-    max-height: calc(100dvh - max(196px, env(safe-area-inset-top) + 184px) - max(14px, env(safe-area-inset-bottom)));
+    max-height: calc(100dvh - max(234px, env(safe-area-inset-top) + 222px) - max(14px, env(safe-area-inset-bottom)));
   }
   .menu-panel {
     max-height: min(68vh, calc(100dvh - max(130px, env(safe-area-inset-top) + 118px)));
@@ -578,13 +668,16 @@ h1.tour-title {
 }
 .home-pill { height: 32px; min-height: 32px; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .action-btn, .menu-panel, .map-panel, .ov .box, .home-pill { background: #1c1d1b !important; }
+  .action-btn, .menu-panel, .map-panel, .ov .box, .home-pill, .light-switch { background: #1c1d1b !important; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .action-btn, .menu-panel, .map-panel, .ov .box, .home-pill { background: #1c1d1b !important; }
-  .action-btn, .menu-panel, .map-panel, .ov .box, .home-pill { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .action-btn, .menu-panel, .map-panel, .ov .box, .home-pill, .light-switch { background: #1c1d1b !important; }
+  .action-btn, .menu-panel, .map-panel, .ov .box, .home-pill, .light-switch { backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 @media (max-width: 720px) {
+  .top-bar {
+    align-items: flex-start;
+  }
   .home-pill {
     top: max(68px, calc(env(safe-area-inset-top) + 56px));
   }
@@ -913,8 +1006,12 @@ h1.tour-title {
 
 <header class="top-bar">
   <div class="heading-wrap">
-    <h1 class="tour-title">Farmhouse, first floor</h1>
+    <h1 class="tour-title">Farmhouse 360 tour</h1>
     <div class="scene-indicator" id="currentLabel">Loading...</div>
+    <div id="lightSwitch" class="light-switch" role="group" aria-label="Day or dusk" hidden>
+      <button type="button" data-light="day" aria-pressed="true">Day</button>
+      <button type="button" data-light="dusk" aria-pressed="false">Dusk</button>
+    </div>
   </div>
   <div class="top-actions">
     <button id="toggleMenu" class="action-btn" aria-label="Toggle rooms menu" aria-expanded="false" aria-controls="menuPanel">
@@ -942,13 +1039,14 @@ h1.tour-title {
   <div id="roomContainer"></div>
 </aside>
 
-<section id="mapPanel" class="map-panel" aria-label="First floor plan">
+<section id="mapPanel" class="map-panel" aria-label="Floor plan">
   <div class="map-head">
     <span class="map-title">Floor plan</span>
     <button id="closeMap" class="close-btn" aria-label="Collapse floor plan">✕</button>
   </div>
+  <div id="floorTabs" class="floor-tabs" role="tablist" aria-label="Floors"></div>
   <div class="map-svg-wrap">
-    <svg id="floorPlanSvg" viewBox="0 0 18.878 11.411" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Floor plan"><g class="map-rooms"><polygon class="map-room" points="0.600,10.811 3.788,10.811 3.788,6.252 0.600,6.252"><title>office</title></polygon><polygon class="map-room" points="3.902,10.811 5.261,10.811 5.261,9.757 5.921,9.757 5.921,6.239 6.023,6.239 6.023,6.150 3.889,6.150 3.889,6.239 3.902,6.239"><title>foyer</title></polygon><polygon class="map-room" points="5.261,10.811 7.077,10.811 7.077,8.017 6.036,8.017 6.036,9.757 5.261,9.757"><title>stair</title></polygon><polygon class="map-room" points="7.191,10.811 8.550,10.811 8.550,6.150 7.191,6.150"><title>back hall</title></polygon><polygon class="map-room" points="8.665,10.811 11.878,10.811 11.878,8.537 8.665,8.537"><title>mudroom and laundry</title></polygon><polygon class="map-room" points="8.665,8.423 10.150,8.423 10.150,6.252 8.665,6.252"><title>powder</title></polygon><polygon class="map-room" points="10.265,8.423 11.878,8.423 11.878,6.252 10.265,6.252"><title>pantry</title></polygon><polygon class="map-room" points="6.036,7.902 7.077,7.902 7.077,6.252 6.036,6.252"><title>under stair closet</title></polygon><polygon class="map-room" points="0.600,6.137 3.889,6.137 3.889,6.150 5.528,6.150 5.528,1.362 0.600,1.362"><title>living</title></polygon><polygon class="map-room" points="5.528,6.150 6.023,6.150 6.023,6.137 7.090,6.137 7.090,6.150 8.372,6.150 8.372,1.362 8.169,1.362 8.169,1.349 5.731,1.349 5.731,1.362 5.528,1.362"><title>dining</title></polygon><polygon class="map-room" points="8.372,6.150 8.652,6.150 8.652,6.137 11.878,6.137 11.878,1.362 8.372,1.362"><title>kitchen</title></polygon><polygon class="map-room" points="5.731,1.349 8.169,1.349 8.169,1.210 7.954,1.210 7.344,0.600 6.556,0.600 5.946,1.210 5.731,1.210"><title>breakfast nook</title></polygon><polygon class="map-room" points="12.046,10.201 18.278,10.201 18.278,3.800 12.046,3.800"><title>garage</title></polygon></g><g id="wedgeGroup" transform="translate(0, 0)"><path id="viewWedge" class="map-wedge" d="M 0 0 L -0.65 -1.55 A 1.68 1.68 0 0 1 0.65 -1.55 Z" /></g><g class="map-dots"><g class="map-dot-wrap" data-index="0" role="button" tabindex="0" aria-label="Foyer 1"><title>Foyer 1</title><circle class="map-dot-hit" cx="4.648" cy="9.463" r="0.85" /><circle class="map-dot" cx="4.648" cy="9.463" r="0.44" /></g><g class="map-dot-wrap" data-index="1" role="button" tabindex="0" aria-label="Foyer 2"><title>Foyer 2</title><circle class="map-dot-hit" cx="4.648" cy="6.763" r="0.85" /><circle class="map-dot" cx="4.648" cy="6.763" r="0.44" /></g><g class="map-dot-wrap" data-index="2" role="button" tabindex="0" aria-label="Stair"><title>Stair</title><circle class="map-dot-hit" cx="4.928" cy="10.243" r="0.85" /><circle class="map-dot" cx="4.928" cy="10.243" r="0.44" /></g><g class="map-dot-wrap" data-index="3" role="button" tabindex="0" aria-label="Office"><title>Office</title><circle class="map-dot-hit" cx="2.198" cy="8.863" r="0.85" /><circle class="map-dot" cx="2.198" cy="8.863" r="0.44" /></g><g class="map-dot-wrap" data-index="4" role="button" tabindex="0" aria-label="Living room 1"><title>Living room 1</title><circle class="map-dot-hit" cx="4.748" cy="5.463" r="0.85" /><circle class="map-dot" cx="4.748" cy="5.463" r="0.44" /></g><g class="map-dot-wrap" data-index="5" role="button" tabindex="0" aria-label="Living room 2"><title>Living room 2</title><circle class="map-dot-hit" cx="1.598" cy="3.763" r="0.85" /><circle class="map-dot" cx="1.598" cy="3.763" r="0.44" /></g><g class="map-dot-wrap" data-index="6" role="button" tabindex="0" aria-label="Living room 3"><title>Living room 3</title><circle class="map-dot-hit" cx="4.348" cy="2.063" r="0.85" /><circle class="map-dot" cx="4.348" cy="2.063" r="0.44" /></g><g class="map-dot-wrap" data-index="7" role="button" tabindex="0" aria-label="Dining room 1"><title>Dining room 1</title><circle class="map-dot-hit" cx="5.898" cy="5.363" r="0.85" /><circle class="map-dot" cx="5.898" cy="5.363" r="0.44" /></g><g class="map-dot-wrap" data-index="8" role="button" tabindex="0" aria-label="Dining room 2"><title>Dining room 2</title><circle class="map-dot-hit" cx="6.948" cy="2.213" r="0.85" /><circle class="map-dot" cx="6.948" cy="2.213" r="0.44" /></g><g class="map-dot-wrap" data-index="9" role="button" tabindex="0" aria-label="Breakfast nook"><title>Breakfast nook</title><circle class="map-dot-hit" cx="6.948" cy="1.163" r="0.85" /><circle class="map-dot" cx="6.948" cy="1.163" r="0.44" /></g><g class="map-dot-wrap" data-index="10" role="button" tabindex="0" aria-label="Kitchen 1"><title>Kitchen 1</title><circle class="map-dot-hit" cx="10.348" cy="3.963" r="0.85" /><circle class="map-dot" cx="10.348" cy="3.963" r="0.44" /></g><g class="map-dot-wrap" data-index="11" role="button" tabindex="0" aria-label="Kitchen 2"><title>Kitchen 2</title><circle class="map-dot-hit" cx="8.348" cy="4.363" r="0.85" /><circle class="map-dot" cx="8.348" cy="4.363" r="0.44" /></g><g class="map-dot-wrap" data-index="12" role="button" tabindex="0" aria-label="Kitchen 3"><title>Kitchen 3</title><circle class="map-dot-hit" cx="10.198" cy="5.613" r="0.85" /><circle class="map-dot" cx="10.198" cy="5.613" r="0.44" /></g><g class="map-dot-wrap" data-index="13" role="button" tabindex="0" aria-label="Pantry"><title>Pantry</title><circle class="map-dot-hit" cx="11.068" cy="7.213" r="0.85" /><circle class="map-dot" cx="11.068" cy="7.213" r="0.44" /></g><g class="map-dot-wrap" data-index="14" role="button" tabindex="0" aria-label="Back hall"><title>Back hall</title><circle class="map-dot-hit" cx="7.528" cy="6.783" r="0.85" /><circle class="map-dot" cx="7.528" cy="6.783" r="0.44" /></g><g class="map-dot-wrap" data-index="15" role="button" tabindex="0" aria-label="Powder room"><title>Powder room</title><circle class="map-dot-hit" cx="9.408" cy="7.333" r="0.85" /><circle class="map-dot" cx="9.408" cy="7.333" r="0.44" /></g><g class="map-dot-wrap" data-index="16" role="button" tabindex="0" aria-label="Mudroom"><title>Mudroom</title><circle class="map-dot-hit" cx="11.448" cy="9.163" r="0.85" /><circle class="map-dot" cx="11.448" cy="9.163" r="0.44" /></g><g class="map-dot-wrap" data-index="17" role="button" tabindex="0" aria-label="Garage 1"><title>Garage 1</title><circle class="map-dot-hit" cx="12.648" cy="9.213" r="0.85" /><circle class="map-dot" cx="12.648" cy="9.213" r="0.44" /></g><g class="map-dot-wrap" data-index="18" role="button" tabindex="0" aria-label="Garage 2"><title>Garage 2</title><circle class="map-dot-hit" cx="15.158" cy="7.003" r="0.85" /><circle class="map-dot" cx="15.158" cy="7.003" r="0.44" /></g></g><g class="map-compass" transform="translate(17.68, 1.40)"><line x1="0" y1="0.6" x2="0" y2="-0.6" stroke="#e0dbcd" stroke-width="0.08" /><polygon points="0,-0.7 -0.22,-0.25 0.22,-0.25" fill="#e0dbcd" /><text x="0" y="-0.9" font-size="0.65" text-anchor="middle" fill="#e0dbcd" font-weight="600">N</text></g></svg>
+    <svg class="floor-plan-svg" data-floor="0" viewBox="0 0 18.878 11.411" preserveAspectRatio="xMidYMid meet" role="img" aria-label="First floor plan"><g class="map-rooms"><polygon class="map-room" points="0.600,10.811 3.788,10.811 3.788,6.252 0.600,6.252"><title>office</title></polygon><polygon class="map-room" points="3.902,10.811 5.261,10.811 5.261,9.757 5.921,9.757 5.921,6.239 6.023,6.239 6.023,6.150 3.889,6.150 3.889,6.239 3.902,6.239"><title>foyer</title></polygon><polygon class="map-room" points="5.261,10.811 7.077,10.811 7.077,8.017 6.036,8.017 6.036,9.757 5.261,9.757"><title>stair</title></polygon><polygon class="map-room" points="7.191,10.811 8.550,10.811 8.550,6.150 7.191,6.150"><title>back hall</title></polygon><polygon class="map-room" points="8.665,10.811 11.878,10.811 11.878,8.537 8.665,8.537"><title>mudroom and laundry</title></polygon><polygon class="map-room" points="8.665,8.423 10.150,8.423 10.150,6.252 8.665,6.252"><title>powder</title></polygon><polygon class="map-room" points="10.265,8.423 11.878,8.423 11.878,6.252 10.265,6.252"><title>pantry</title></polygon><polygon class="map-room" points="6.036,7.902 7.077,7.902 7.077,6.252 6.036,6.252"><title>under stair closet</title></polygon><polygon class="map-room" points="0.600,6.137 3.889,6.137 3.889,6.150 5.528,6.150 5.528,1.362 0.600,1.362"><title>living</title></polygon><polygon class="map-room" points="5.528,6.150 6.023,6.150 6.023,6.137 7.090,6.137 7.090,6.150 8.372,6.150 8.372,1.362 8.169,1.362 8.169,1.349 5.731,1.349 5.731,1.362 5.528,1.362"><title>dining</title></polygon><polygon class="map-room" points="8.372,6.150 8.652,6.150 8.652,6.137 11.878,6.137 11.878,1.362 8.372,1.362"><title>kitchen</title></polygon><polygon class="map-room" points="5.731,1.349 8.169,1.349 8.169,1.210 7.954,1.210 7.344,0.600 6.556,0.600 5.946,1.210 5.731,1.210"><title>breakfast nook</title></polygon><polygon class="map-room" points="12.046,10.201 18.278,10.201 18.278,3.800 12.046,3.800"><title>garage</title></polygon></g><g id="wedgeGroup0" transform="translate(0, 0)"><path class="map-wedge" d="M 0 0 L -0.65 -1.55 A 1.68 1.68 0 0 1 0.65 -1.55 Z" /></g><g class="map-dots"><g class="map-dot-wrap" data-index="0" role="button" tabindex="0" aria-label="Foyer 1"><title>Foyer 1</title><circle class="map-dot-hit" cx="4.648" cy="9.463" r="0.85" /><circle class="map-dot" cx="4.648" cy="9.463" r="0.44" /></g><g class="map-dot-wrap" data-index="1" role="button" tabindex="0" aria-label="Foyer 2"><title>Foyer 2</title><circle class="map-dot-hit" cx="4.648" cy="6.763" r="0.85" /><circle class="map-dot" cx="4.648" cy="6.763" r="0.44" /></g><g class="map-dot-wrap" data-index="2" role="button" tabindex="0" aria-label="Stair"><title>Stair</title><circle class="map-dot-hit" cx="4.928" cy="10.243" r="0.85" /><circle class="map-dot" cx="4.928" cy="10.243" r="0.44" /></g><g class="map-dot-wrap" data-index="3" role="button" tabindex="0" aria-label="Office"><title>Office</title><circle class="map-dot-hit" cx="2.198" cy="8.863" r="0.85" /><circle class="map-dot" cx="2.198" cy="8.863" r="0.44" /></g><g class="map-dot-wrap" data-index="4" role="button" tabindex="0" aria-label="Living room 1"><title>Living room 1</title><circle class="map-dot-hit" cx="4.748" cy="5.463" r="0.85" /><circle class="map-dot" cx="4.748" cy="5.463" r="0.44" /></g><g class="map-dot-wrap" data-index="5" role="button" tabindex="0" aria-label="Living room 2"><title>Living room 2</title><circle class="map-dot-hit" cx="1.598" cy="3.763" r="0.85" /><circle class="map-dot" cx="1.598" cy="3.763" r="0.44" /></g><g class="map-dot-wrap" data-index="6" role="button" tabindex="0" aria-label="Living room 3"><title>Living room 3</title><circle class="map-dot-hit" cx="4.348" cy="2.063" r="0.85" /><circle class="map-dot" cx="4.348" cy="2.063" r="0.44" /></g><g class="map-dot-wrap" data-index="7" role="button" tabindex="0" aria-label="Dining room 1"><title>Dining room 1</title><circle class="map-dot-hit" cx="5.898" cy="5.363" r="0.85" /><circle class="map-dot" cx="5.898" cy="5.363" r="0.44" /></g><g class="map-dot-wrap" data-index="8" role="button" tabindex="0" aria-label="Dining room 2"><title>Dining room 2</title><circle class="map-dot-hit" cx="6.948" cy="2.213" r="0.85" /><circle class="map-dot" cx="6.948" cy="2.213" r="0.44" /></g><g class="map-dot-wrap" data-index="9" role="button" tabindex="0" aria-label="Breakfast nook"><title>Breakfast nook</title><circle class="map-dot-hit" cx="6.948" cy="1.163" r="0.85" /><circle class="map-dot" cx="6.948" cy="1.163" r="0.44" /></g><g class="map-dot-wrap" data-index="10" role="button" tabindex="0" aria-label="Kitchen 1"><title>Kitchen 1</title><circle class="map-dot-hit" cx="10.348" cy="3.963" r="0.85" /><circle class="map-dot" cx="10.348" cy="3.963" r="0.44" /></g><g class="map-dot-wrap" data-index="11" role="button" tabindex="0" aria-label="Kitchen 2"><title>Kitchen 2</title><circle class="map-dot-hit" cx="8.348" cy="4.363" r="0.85" /><circle class="map-dot" cx="8.348" cy="4.363" r="0.44" /></g><g class="map-dot-wrap" data-index="12" role="button" tabindex="0" aria-label="Kitchen 3"><title>Kitchen 3</title><circle class="map-dot-hit" cx="10.198" cy="5.613" r="0.85" /><circle class="map-dot" cx="10.198" cy="5.613" r="0.44" /></g><g class="map-dot-wrap" data-index="13" role="button" tabindex="0" aria-label="Pantry"><title>Pantry</title><circle class="map-dot-hit" cx="11.068" cy="7.213" r="0.85" /><circle class="map-dot" cx="11.068" cy="7.213" r="0.44" /></g><g class="map-dot-wrap" data-index="14" role="button" tabindex="0" aria-label="Back hall"><title>Back hall</title><circle class="map-dot-hit" cx="7.528" cy="6.783" r="0.85" /><circle class="map-dot" cx="7.528" cy="6.783" r="0.44" /></g><g class="map-dot-wrap" data-index="15" role="button" tabindex="0" aria-label="Powder room"><title>Powder room</title><circle class="map-dot-hit" cx="9.408" cy="7.333" r="0.85" /><circle class="map-dot" cx="9.408" cy="7.333" r="0.44" /></g><g class="map-dot-wrap" data-index="16" role="button" tabindex="0" aria-label="Mudroom"><title>Mudroom</title><circle class="map-dot-hit" cx="11.448" cy="9.163" r="0.85" /><circle class="map-dot" cx="11.448" cy="9.163" r="0.44" /></g><g class="map-dot-wrap" data-index="17" role="button" tabindex="0" aria-label="Garage 1"><title>Garage 1</title><circle class="map-dot-hit" cx="12.648" cy="9.213" r="0.85" /><circle class="map-dot" cx="12.648" cy="9.213" r="0.44" /></g><g class="map-dot-wrap" data-index="18" role="button" tabindex="0" aria-label="Garage 2"><title>Garage 2</title><circle class="map-dot-hit" cx="15.158" cy="7.003" r="0.85" /><circle class="map-dot" cx="15.158" cy="7.003" r="0.44" /></g></g><g class="map-compass" transform="translate(17.68, 1.40)"><line x1="0" y1="0.6" x2="0" y2="-0.6" stroke="#e0dbcd" stroke-width="0.08" /><polygon points="0,-0.7 -0.22,-0.25 0.22,-0.25" fill="#e0dbcd" /><text x="0" y="-0.9" font-size="0.65" text-anchor="middle" fill="#e0dbcd" font-weight="600">N</text></g></svg><svg class="floor-plan-svg" data-floor="1" hidden viewBox="0 0 18.878 11.411" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Second floor plan"><g class="map-rooms"><polygon class="map-room" points="2.734,7.178 2.836,7.178 2.836,6.493 5.922,6.493 5.922,10.811 0.600,10.811 0.600,7.191 2.734,7.191"><title>bedroom 2</title></polygon><polygon class="map-room" points="2.721,6.493 2.721,7.077 0.600,7.077 0.600,6.493"><title>bedroom 2 closet</title></polygon><polygon class="map-room" points="11.878,7.267 11.878,10.811 8.424,10.811 8.424,7.267"><title>bedroom 3</title></polygon><polygon class="map-room" points="11.878,4.740 11.878,7.153 10.138,7.153 10.138,4.740"><title>bedroom 3 closet</title></polygon><polygon class="map-room" points="7.090,10.811 7.090,6.689 6.036,6.689 6.036,6.480 6.023,6.480 6.023,6.378 4.017,6.378 4.017,5.235 8.309,5.235 8.309,10.811"><title>hall</title></polygon><polygon class="map-room" points="10.024,4.740 10.024,7.153 8.424,7.153 8.424,4.740"><title>hall bath</title></polygon><polygon class="map-room" points="8.309,4.740 8.309,5.121 7.204,5.121 7.204,4.740"><title>linen</title></polygon><polygon class="map-room" points="11.878,1.362 11.878,4.626 7.204,4.626 7.204,1.362"><title>primary bath</title></polygon><polygon class="map-room" points="7.090,1.362 7.090,5.121 0.600,5.121 0.600,1.362"><title>primary bedroom</title></polygon><polygon class="map-room" points="3.902,5.235 3.902,6.378 0.600,6.378 0.600,5.235"><title>primary closet</title></polygon></g><g id="wedgeGroup1" transform="translate(0, 0)"><path class="map-wedge" d="M 0 0 L -0.65 -1.55 A 1.68 1.68 0 0 1 0.65 -1.55 Z" /></g><g class="map-dots"><g class="map-dot-wrap" data-index="19" role="button" tabindex="0" aria-label="Upstairs hall 1"><title>Upstairs hall 1</title><circle class="map-dot-hit" cx="7.306" cy="5.934" r="0.85" /><circle class="map-dot" cx="7.306" cy="5.934" r="0.44" /></g><g class="map-dot-wrap" data-index="20" role="button" tabindex="0" aria-label="Upstairs hall 2"><title>Upstairs hall 2</title><circle class="map-dot-hit" cx="7.750" cy="9.541" r="0.85" /><circle class="map-dot" cx="7.750" cy="9.541" r="0.44" /></g><g class="map-dot-wrap" data-index="21" role="button" tabindex="0" aria-label="Primary bedroom 1"><title>Primary bedroom 1</title><circle class="map-dot-hit" cx="5.655" cy="3.343" r="0.85" /><circle class="map-dot" cx="5.655" cy="3.343" r="0.44" /></g><g class="map-dot-wrap" data-index="22" role="button" tabindex="0" aria-label="Primary bedroom 2"><title>Primary bedroom 2</title><circle class="map-dot-hit" cx="4.969" cy="1.921" r="0.85" /><circle class="map-dot" cx="4.969" cy="1.921" r="0.44" /></g><g class="map-dot-wrap" data-index="23" role="button" tabindex="0" aria-label="Primary bath 1"><title>Primary bath 1</title><circle class="map-dot-hit" cx="7.864" cy="2.962" r="0.85" /><circle class="map-dot" cx="7.864" cy="2.962" r="0.44" /></g><g class="map-dot-wrap" data-index="24" role="button" tabindex="0" aria-label="Primary bath 2"><title>Primary bath 2</title><circle class="map-dot-hit" cx="10.227" cy="2.784" r="0.85" /><circle class="map-dot" cx="10.227" cy="2.784" r="0.44" /></g><g class="map-dot-wrap" data-index="25" role="button" tabindex="0" aria-label="Bedroom 2"><title>Bedroom 2</title><circle class="map-dot-hit" cx="4.359" cy="7.204" r="0.85" /><circle class="map-dot" cx="4.359" cy="7.204" r="0.44" /></g><g class="map-dot-wrap" data-index="26" role="button" tabindex="0" aria-label="Bedroom 2 corner"><title>Bedroom 2 corner</title><circle class="map-dot-hit" cx="2.378" cy="7.509" r="0.85" /><circle class="map-dot" cx="2.378" cy="7.509" r="0.44" /></g><g class="map-dot-wrap" data-index="27" role="button" tabindex="0" aria-label="Bedroom 3"><title>Bedroom 3</title><circle class="map-dot-hit" cx="11.217" cy="8.322" r="0.85" /><circle class="map-dot" cx="11.217" cy="8.322" r="0.44" /></g><g class="map-dot-wrap" data-index="28" role="button" tabindex="0" aria-label="Hall bath"><title>Hall bath</title><circle class="map-dot-hit" cx="8.893" cy="5.883" r="0.85" /><circle class="map-dot" cx="8.893" cy="5.883" r="0.44" /></g></g><g class="map-compass" transform="translate(17.68, 1.40)"><line x1="0" y1="0.6" x2="0" y2="-0.6" stroke="#e0dbcd" stroke-width="0.08" /><polygon points="0,-0.7 -0.22,-0.25 0.22,-0.25" fill="#e0dbcd" /><text x="0" y="-0.9" font-size="0.65" text-anchor="middle" fill="#e0dbcd" font-weight="600">N</text></g></svg><svg class="floor-plan-svg" data-floor="2" hidden style="--k:3.242" viewBox="0 0 22.500 42.432" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Yard plan"><g class="map-rooms"><polygon class="map-room yard-lawn" points="0.000,40.294 22.500,40.294 22.500,59.749 0.000,59.749"><title>lawn</title></polygon><polygon class="map-room yard-house" points="4.438,39.732 1.962,39.732 1.962,29.902 7.267,29.902 8.029,29.140 8.975,29.140 9.737,29.902 13.620,29.902 13.620,32.341 20.021,32.341 20.021,39.122 13.620,39.122 13.620,39.732 11.144,39.732 11.144,42.132 4.438,42.132"><title>house</title></polygon><path class="map-room yard-deck" fill-rule="evenodd" d="M 2.770 24.460 L 5.975 24.460 L 5.975 24.078 L 5.658 24.078 L 5.658 23.679 L 7.436 23.679 L 7.436 24.078 L 7.118 24.078 L 7.118 24.460 L 13.575 24.460 L 13.576 29.897 L 9.742 29.898 L 8.977 29.135 L 8.027 29.135 L 7.263 29.898 L 2.770 29.898 Z M 9.041 28.996 L 9.041 28.887 L 7.964 28.887 L 7.964 28.996 Z M 7.224 25.280 L 7.224 25.210 L 5.869 25.210 L 5.869 25.280 Z M 6.007 25.070 L 7.086 25.070 L 7.086 24.759 L 6.007 24.759 Z"><title>deck</title></path><polygon class="map-room yard-paving" points="1.785,20.765 1.975,20.068 2.201,18.126 2.243,17.214 2.107,16.870 2.466,14.930 2.492,14.354 2.758,13.632 3.262,13.428 8.307,13.413 9.075,13.511 9.298,13.803 9.473,14.697 9.386,14.720 9.281,15.276 9.357,16.177 9.797,16.644 10.256,16.644 10.256,16.758 9.568,16.758 9.568,16.872 9.109,16.872 9.109,16.986 8.536,16.986 8.536,17.101 8.192,17.101 8.192,16.986 7.734,16.986 7.734,16.872 7.390,16.872 7.390,16.758 7.161,16.758 7.161,16.644 6.817,16.644 6.817,16.529 6.588,16.529 6.588,16.415 6.129,16.415 6.129,16.301 4.639,16.301 4.639,16.415 4.180,16.415 4.180,16.529 3.951,16.529 3.951,16.644 3.722,16.644 3.722,16.758 3.493,16.758 3.378,16.986 3.149,16.986 3.149,17.101 2.920,17.215 2.920,17.444 2.690,17.558 2.576,18.015 2.461,18.015 2.461,18.472 2.347,18.472 2.347,19.501 2.461,19.501 2.461,19.958 2.576,19.958 2.576,20.301 2.690,20.301 2.690,20.530 2.805,20.530 2.920,20.987 3.149,21.101 3.149,21.330 3.378,21.444 3.493,21.673 3.607,21.673 3.607,21.787 3.722,21.787 3.722,21.901 3.951,22.016 3.951,22.130 4.180,22.130 4.295,22.359 4.524,22.359 4.524,22.473 4.868,22.473 4.868,22.587 5.556,22.587 5.556,22.473 6.244,22.359 6.358,22.130 6.588,22.130 6.702,21.901 6.931,21.901 7.046,21.673 7.275,21.673 7.390,21.444 7.619,21.444 7.734,21.215 7.963,21.215 7.963,21.101 8.422,21.101 8.422,20.987 8.766,20.987 8.766,21.101 9.339,21.101 9.339,21.215 9.683,21.215 9.683,21.330 10.026,21.330 10.026,21.444 10.600,21.444 10.600,21.558 11.402,21.558 11.402,21.444 11.860,21.444 11.860,21.330 12.319,21.215 12.434,20.987 12.548,20.987 12.548,20.873 12.777,20.758 12.892,20.301 13.007,20.301 13.007,20.072 13.121,20.072 13.236,18.929 13.121,18.929 13.121,18.358 13.007,18.358 13.007,18.244 13.236,18.244 13.236,18.129 13.465,18.015 13.465,17.901 13.580,17.901 13.986,18.796 14.189,19.956 14.184,20.818 13.989,21.416 13.589,21.912 13.025,22.285 11.868,22.636 9.682,22.525 8.658,22.615 8.206,22.833 8.218,22.980 8.086,22.939 7.859,23.277 6.912,23.797 6.129,24.073 3.607,24.073 2.769,23.664 2.450,23.281 2.193,22.714"><title>pool deck</title></polygon><polygon class="map-room yard-paving" points="14.233,20.838 14.403,20.623 14.714,20.573 14.967,20.287 15.216,20.277 15.249,20.113 15.646,19.938 15.798,19.681 16.050,19.689 15.988,19.929 15.697,20.005 15.600,20.320 15.435,20.410 15.236,20.383 15.136,20.661 14.945,20.725 14.795,20.646 14.632,20.925"><title>pool deck</title></polygon><polygon class="map-room yard-paving" points="11.058,16.758 11.173,16.758 11.173,16.872 11.058,16.872"><title>pool deck</title></polygon><polygon class="map-room yard-water" points="2.933,20.378 2.738,19.882 2.600,19.133 2.650,18.420 2.885,17.789 3.140,17.432 3.639,17.006 4.232,16.711 4.867,16.552 5.515,16.523 6.159,16.613 7.770,17.191 8.151,17.278 8.712,17.268 10.121,16.971 10.608,16.982 11.237,17.104 11.852,17.309 12.394,17.646 12.699,18.039 12.838,18.371 12.925,18.742 12.935,19.527 12.857,19.907 12.723,20.262 12.535,20.580 12.292,20.850 11.827,21.141 11.460,21.252 10.844,21.291 10.177,21.174 9.008,20.833 8.524,20.793 8.279,20.820 8.032,20.886 7.535,21.126 6.086,22.089 5.426,22.315 4.815,22.264 4.428,22.096 4.052,21.832 3.688,21.487 3.351,21.077"><title>pool</title></polygon><polygon class="map-room yard-water" points="10.806,17.281 10.870,16.780 10.956,16.545 11.187,16.187 11.438,15.965 11.817,15.771 12.231,15.669 12.902,15.778 13.267,15.973 13.521,16.198 13.766,16.543 13.900,16.946 13.930,17.277 13.860,17.696 13.723,18.007 13.526,18.273 13.126,18.592 12.825,18.729 12.492,18.798 12.159,18.792 11.682,18.630 11.826,18.336 11.419,18.016 11.217,17.660 10.915,17.771 10.850,17.618"><title>spa</title></polygon><polygon class="map-room yard-paving" points="17.530,16.185 17.999,16.279 18.440,16.461 18.838,16.727 19.176,17.065 19.441,17.462 19.624,17.904 19.718,18.373 19.718,18.851 19.624,19.320 19.441,19.761 19.176,20.159 18.838,20.497 18.440,20.763 17.999,20.945 17.530,21.039 17.052,21.039 16.583,20.945 16.141,20.763 15.744,20.497 15.406,20.159 15.140,19.761 14.957,19.320 14.864,18.851 14.864,18.373 14.957,17.904 15.140,17.462 15.406,17.065 15.744,16.727 16.141,16.461 16.583,16.279 17.052,16.185"><title>fire pit</title></polygon><polygon class="map-room yard-paving" points="13.976,27.046 16.172,27.032 16.186,29.025 16.072,29.025 16.072,27.146 14.090,27.146 14.090,29.025 13.978,29.026"><title>grill and pool equipment</title></polygon><polygon class="map-room yard-paving" points="12.505,25.610 13.455,25.612 13.453,27.667 12.503,27.665"><title>grill and pool equipment</title></polygon><polygon class="map-room yard-line" points="1.222,18.612 1.442,13.415 9.369,13.415 11.302,14.228 13.133,14.737 14.360,15.768 14.411,17.647 14.283,20.238 14.252,20.236 14.379,17.647 14.329,15.775 13.118,14.766 11.292,14.258 9.363,13.446 1.456,13.446 1.254,18.612 1.456,23.981 5.702,23.981 6.003,23.682 6.024,23.704 5.707,24.013 1.425,23.996"><title>pool fence</title></polygon><polygon class="map-room yard-line" points="7.069,23.702 7.092,23.682 7.391,23.981 13.825,23.981 14.252,22.521 14.252,21.255 14.284,21.255 14.284,22.526 13.835,24.013 7.386,24.013"><title>pool fence</title></polygon><polygon class="map-room yard-line" points="0.000,40.294 0.000,3.639 17.834,3.637 18.060,3.675 18.932,3.637 22.500,3.639 22.500,3.749 22.500,3.749 22.500,3.671 22.500,3.671 22.500,3.749 22.500,3.749 22.500,3.671 22.500,3.671 22.500,3.749 22.500,3.749 22.500,3.671 22.500,3.671 22.500,3.749 22.500,3.749 22.500,3.671 22.500,3.671 22.500,3.749 22.500,3.749 22.500,3.671 22.500,3.671 22.500,3.749 22.500,3.749 22.500,3.671 22.500,3.671 22.500,3.749 22.500,3.749 22.500,3.671 22.500,3.671 22.500,3.749 22.500,3.749 22.500,3.671 22.500,3.671 22.500,3.749 22.500,3.749 22.500,3.671 21.388,3.671 21.388,3.749 21.278,3.749 21.278,3.671 18.916,3.671 18.915,3.743 18.777,3.764 17.989,3.764 17.851,3.743 17.850,3.671 16.351,3.671 16.351,3.749 16.241,3.749 16.241,3.671 13.833,3.671 13.833,3.749 13.723,3.749 13.723,3.671 11.314,3.671 11.314,3.749 11.204,3.749 11.204,3.671 8.796,3.671 8.796,3.749 8.686,3.749 8.686,3.671 6.277,3.671 6.277,3.749 6.167,3.749 6.167,3.671 3.759,3.671 3.759,3.749 3.649,3.749 3.649,3.671 1.240,3.671 1.240,3.749 1.130,3.749 1.130,3.671 0.000,3.671 0.000,3.749 0.000,3.749 0.000,3.671 0.000,3.671 0.000,3.749 0.000,3.749 0.000,3.671 0.000,3.671 0.000,3.749 0.000,3.749 0.000,3.671 0.000,3.671 0.000,3.749 0.000,3.749 0.000,3.671 0.000,3.671 0.000,3.749 0.000,3.749 0.000,3.671 0.000,3.671 0.000,3.749 0.000,3.749 0.000,3.671 0.000,3.671 0.000,3.749 0.000,3.749 0.000,3.671 0.000,3.671 0.000,3.749 0.000,3.749 0.000,3.671 0.000,3.671 0.000,3.749 0.000,3.749 0.000,3.671 0.000,3.671 0.000,3.749 0.000,3.749 0.000,6.184 0.000,6.184 0.000,6.294 0.000,6.294 0.000,8.730 0.000,8.730 0.000,8.840 0.000,8.840 0.000,11.275 0.000,11.275 0.000,11.385 0.000,11.385 0.000,13.821 0.000,13.821 0.000,13.931 0.000,13.931 0.000,16.366 0.000,16.366 0.000,16.476 0.000,16.476 0.000,18.912 0.000,18.912 0.000,19.022 0.000,19.022 0.000,21.457 0.000,21.457 0.000,21.567 0.000,21.567 0.000,24.003 0.000,24.003 0.000,24.113 0.000,24.113 0.000,26.548 0.000,26.548 0.000,26.658 0.000,26.658 0.000,29.093 0.000,29.093 0.000,29.203 0.000,29.203 0.000,31.639 0.000,31.639 0.000,31.749 0.000,31.749 0.000,34.184 0.000,34.184 0.000,34.295 0.000,34.295 0.000,36.730 0.000,36.730 0.000,36.840 0.000,36.840 0.000,39.275 0.000,39.275 0.000,39.385 0.000,39.385 0.000,40.294 0.000,40.294 0.000,40.294 0.000,40.294 0.000,40.294 0.000,40.294 0.000,40.294 0.000,40.294 0.000,40.294 0.000,40.294 0.000,40.294 0.000,40.294 0.000,40.294 0.000,40.294 0.000,40.294 0.000,40.294 0.000,40.294 0.000,40.294 0.000,40.294 0.000,40.294 0.000,40.294 0.000,40.294 0.000,40.294 0.000,40.294 0.000,40.294 0.000,40.294 0.000,40.294 0.000,40.294 0.000,40.294 0.000,40.294 0.000,40.294"><title>fence</title></polygon></g><g id="wedgeGroup2" transform="translate(0, 0)"><path class="map-wedge" d="M 0 0 L -0.65 -1.55 A 1.68 1.68 0 0 1 0.65 -1.55 Z" transform="scale(3.242)" /></g><g class="map-dots"><g class="map-dot-wrap" data-index="29" role="button" tabindex="0" aria-label="Deck 1"><title>Deck 1</title><g transform="translate(6.166 28.924) scale(3.242)"><circle class="map-dot-hit" cx="0" cy="0" r="0.85" /><circle class="map-dot" cx="0" cy="0" r="0.44" /></g></g><g class="map-dot-wrap" data-index="30" role="button" tabindex="0" aria-label="Deck 2"><title>Deck 2</title><g transform="translate(11.347 26.181) scale(3.242)"><circle class="map-dot-hit" cx="0" cy="0" r="0.85" /><circle class="map-dot" cx="0" cy="0" r="0.44" /></g></g><g class="map-dot-wrap" data-index="31" role="button" tabindex="0" aria-label="Pool 1"><title>Pool 1</title><g transform="translate(3.321 22.726) scale(3.242)"><circle class="map-dot-hit" cx="0" cy="0" r="0.85" /><circle class="map-dot" cx="0" cy="0" r="0.44" /></g></g><g class="map-dot-wrap" data-index="32" role="button" tabindex="0" aria-label="Pool 2"><title>Pool 2</title><g transform="translate(6.013 15.360) scale(3.242)"><circle class="map-dot-hit" cx="0" cy="0" r="0.85" /><circle class="map-dot" cx="0" cy="0" r="0.44" /></g></g><g class="map-dot-wrap" data-index="33" role="button" tabindex="0" aria-label="Spa"><title>Spa</title><g transform="translate(13.379 20.339) scale(3.242)"><circle class="map-dot-hit" cx="0" cy="0" r="0.85" /><circle class="map-dot" cx="0" cy="0" r="0.44" /></g></g><g class="map-dot-wrap" data-index="34" role="button" tabindex="0" aria-label="Fire pit"><title>Fire pit</title><g transform="translate(16.021 18.764) scale(3.242)"><circle class="map-dot-hit" cx="0" cy="0" r="0.85" /><circle class="map-dot" cx="0" cy="0" r="0.44" /></g></g><g class="map-dot-wrap" data-index="35" role="button" tabindex="0" aria-label="Lawn"><title>Lawn</title><g transform="translate(18.154 11.093) scale(3.242)"><circle class="map-dot-hit" cx="0" cy="0" r="0.85" /><circle class="map-dot" cx="0" cy="0" r="0.44" /></g></g></g><g class="map-compass" transform="translate(20.55, 5.49) scale(3.242)"><line x1="0" y1="0.6" x2="0" y2="-0.6" stroke="#e0dbcd" stroke-width="0.08" /><polygon points="0,-0.7 -0.22,-0.25 0.22,-0.25" fill="#e0dbcd" /><text x="0" y="-0.9" font-size="0.65" text-anchor="middle" fill="#e0dbcd" font-weight="600">N</text></g></svg>
   </div>
   <div id="mapTooltip" class="map-tooltip" role="tooltip" aria-hidden="true"></div>
 </section>
@@ -1003,10 +1101,14 @@ h1.tour-title {
 
 <script>
 (()=>{
-const DATA = {"viewpoints":[{"name":"foyer 1","room":"foyer","label":"Foyer 1","x":4.2,"y":1.5,"z":1.5431,"slug":"foyer-1","links":[{"name":"stair 1","through_door":false,"show_hotspot":true},{"name":"living 1","through_door":false,"show_hotspot":true},{"name":"living 3","through_door":false,"show_hotspot":false},{"name":"dining 1","through_door":false,"show_hotspot":true},{"name":"dining 2","through_door":false,"show_hotspot":false},{"name":"breakfast nook 1","through_door":false,"show_hotspot":false}],"hotspots":["stair 1","living 1","dining 1"]},{"name":"foyer 2","room":"foyer","label":"Foyer 2","x":4.2,"y":4.2,"z":1.5431,"slug":"foyer-2","links":[{"name":"foyer 1","through_door":false,"show_hotspot":true},{"name":"stair 1","through_door":false,"show_hotspot":false},{"name":"living 1","through_door":false,"show_hotspot":true},{"name":"living 2","through_door":false,"show_hotspot":true},{"name":"living 3","through_door":false,"show_hotspot":false},{"name":"dining 1","through_door":false,"show_hotspot":true},{"name":"dining 2","through_door":false,"show_hotspot":false},{"name":"breakfast nook 1","through_door":false,"show_hotspot":false},{"name":"kitchen 1","through_door":false,"show_hotspot":false},{"name":"kitchen 2","through_door":false,"show_hotspot":true},{"name":"office 2","through_door":true,"show_hotspot":true}],"hotspots":["living 1","dining 1","foyer 1","office 2","living 2","kitchen 2"]},{"name":"stair 1","room":"stair","label":"Stair","x":4.48,"y":0.72,"z":1.5431,"slug":"stair-1","links":[{"name":"foyer 1","through_door":false,"show_hotspot":true},{"name":"foyer 2","through_door":false,"show_hotspot":true},{"name":"living 1","through_door":false,"show_hotspot":false},{"name":"living 3","through_door":false,"show_hotspot":false},{"name":"dining 1","through_door":false,"show_hotspot":true}],"hotspots":["foyer 1","foyer 2","dining 1"]},{"name":"office 2","room":"office","label":"Office","x":1.75,"y":2.1,"z":1.5431,"slug":"office-2","links":[{"name":"dining 1","through_door":false,"show_hotspot":false},{"name":"foyer 2","through_door":true,"show_hotspot":true}],"hotspots":["foyer 2"]},{"name":"living 1","room":"living","label":"Living room 1","x":4.3,"y":5.5,"z":1.5431,"slug":"living-1","links":[{"name":"foyer 1","through_door":false,"show_hotspot":false},{"name":"foyer 2","through_door":false,"show_hotspot":true},{"name":"stair 1","through_door":false,"show_hotspot":false},{"name":"living 2","through_door":false,"show_hotspot":true},{"name":"living 3","through_door":false,"show_hotspot":true},{"name":"dining 1","through_door":false,"show_hotspot":true},{"name":"dining 2","through_door":false,"show_hotspot":true},{"name":"breakfast nook 1","through_door":false,"show_hotspot":false},{"name":"kitchen 1","through_door":false,"show_hotspot":false},{"name":"kitchen 2","through_door":false,"show_hotspot":true},{"name":"kitchen 3","through_door":false,"show_hotspot":false}],"hotspots":["dining 1","foyer 2","living 3","living 2","kitchen 2","dining 2"]},{"name":"living 2","room":"living","label":"Living room 2","x":1.15,"y":7.2,"z":1.5431,"slug":"living-2","links":[{"name":"foyer 2","through_door":false,"show_hotspot":true},{"name":"living 1","through_door":false,"show_hotspot":true},{"name":"living 3","through_door":false,"show_hotspot":true},{"name":"dining 1","through_door":false,"show_hotspot":false},{"name":"dining 2","through_door":false,"show_hotspot":true},{"name":"breakfast nook 1","through_door":false,"show_hotspot":false},{"name":"kitchen 1","through_door":false,"show_hotspot":false},{"name":"kitchen 2","through_door":false,"show_hotspot":true},{"name":"kitchen 3","through_door":false,"show_hotspot":false}],"hotspots":["living 3","living 1","foyer 2","dining 2","kitchen 2"]},{"name":"living 3","room":"living","label":"Living room 3","x":3.9,"y":8.9,"z":1.5431,"slug":"living-3","links":[{"name":"foyer 1","through_door":false,"show_hotspot":false},{"name":"foyer 2","through_door":false,"show_hotspot":false},{"name":"stair 1","through_door":false,"show_hotspot":false},{"name":"living 1","through_door":false,"show_hotspot":true},{"name":"living 2","through_door":false,"show_hotspot":true},{"name":"dining 1","through_door":false,"show_hotspot":true},{"name":"dining 2","through_door":false,"show_hotspot":true},{"name":"breakfast nook 1","through_door":false,"show_hotspot":true},{"name":"kitchen 1","through_door":false,"show_hotspot":false},{"name":"kitchen 2","through_door":false,"show_hotspot":true},{"name":"kitchen 3","through_door":false,"show_hotspot":false}],"hotspots":["dining 2","breakfast nook 1","living 2","living 1","dining 1","kitchen 2"]},{"name":"dining 1","room":"dining","label":"Dining room 1","x":5.45,"y":5.6,"z":1.5431,"slug":"dining-1","links":[{"name":"foyer 1","through_door":false,"show_hotspot":true},{"name":"foyer 2","through_door":false,"show_hotspot":true},{"name":"stair 1","through_door":false,"show_hotspot":false},{"name":"office 2","through_door":false,"show_hotspot":false},{"name":"living 1","through_door":false,"show_hotspot":true},{"name":"living 2","through_door":false,"show_hotspot":false},{"name":"living 3","through_door":false,"show_hotspot":true},{"name":"dining 2","through_door":false,"show_hotspot":true},{"name":"breakfast nook 1","through_door":false,"show_hotspot":false},{"name":"kitchen 1","through_door":false,"show_hotspot":false},{"name":"kitchen 2","through_door":false,"show_hotspot":true},{"name":"kitchen 3","through_door":false,"show_hotspot":false}],"hotspots":["living 1","foyer 2","kitchen 2","dining 2","living 3","foyer 1"]},{"name":"dining 2","room":"dining","label":"Dining room 2","x":6.5,"y":8.75,"z":1.5431,"slug":"dining-2","links":[{"name":"foyer 1","through_door":false,"show_hotspot":false},{"name":"foyer 2","through_door":false,"show_hotspot":false},{"name":"living 1","through_door":false,"show_hotspot":true},{"name":"living 2","through_door":false,"show_hotspot":false},{"name":"living 3","through_door":false,"show_hotspot":true},{"name":"dining 1","through_door":false,"show_hotspot":true},{"name":"breakfast nook 1","through_door":false,"show_hotspot":true},{"name":"kitchen 1","through_door":false,"show_hotspot":true},{"name":"kitchen 2","through_door":false,"show_hotspot":true},{"name":"kitchen 3","through_door":false,"show_hotspot":false},{"name":"back hall 2","through_door":false,"show_hotspot":false}],"hotspots":["breakfast nook 1","kitchen 2","living 3","dining 1","kitchen 1","living 1"]},{"name":"breakfast nook 1","room":"breakfast nook","label":"Breakfast nook","x":6.5,"y":9.8,"z":1.5431,"slug":"breakfast-nook-1","links":[{"name":"foyer 1","through_door":false,"show_hotspot":false},{"name":"foyer 2","through_door":false,"show_hotspot":false},{"name":"living 1","through_door":false,"show_hotspot":true},{"name":"living 2","through_door":false,"show_hotspot":false},{"name":"living 3","through_door":false,"show_hotspot":true},{"name":"dining 1","through_door":false,"show_hotspot":true},{"name":"dining 2","through_door":false,"show_hotspot":true},{"name":"kitchen 1","through_door":false,"show_hotspot":true},{"name":"kitchen 2","through_door":false,"show_hotspot":true},{"name":"kitchen 3","through_door":false,"show_hotspot":false},{"name":"back hall 2","through_door":false,"show_hotspot":false}],"hotspots":["dining 2","living 3","kitchen 2","dining 1","kitchen 1","living 1"]},{"name":"kitchen 1","room":"kitchen","label":"Kitchen 1","x":9.9,"y":7.0,"z":1.5431,"slug":"kitchen-1","links":[{"name":"foyer 2","through_door":false,"show_hotspot":true},{"name":"living 1","through_door":false,"show_hotspot":false},{"name":"living 2","through_door":false,"show_hotspot":false},{"name":"living 3","through_door":false,"show_hotspot":false},{"name":"dining 1","through_door":false,"show_hotspot":false},{"name":"dining 2","through_door":false,"show_hotspot":true},{"name":"breakfast nook 1","through_door":false,"show_hotspot":true},{"name":"kitchen 2","through_door":false,"show_hotspot":true},{"name":"kitchen 3","through_door":false,"show_hotspot":true},{"name":"back hall 2","through_door":false,"show_hotspot":true}],"hotspots":["kitchen 3","kitchen 2","dining 2","back hall 2","breakfast nook 1","foyer 2"]},{"name":"kitchen 2","room":"kitchen","label":"Kitchen 2","x":7.9,"y":6.6,"z":1.5431,"slug":"kitchen-2","links":[{"name":"foyer 2","through_door":false,"show_hotspot":false},{"name":"living 1","through_door":false,"show_hotspot":false},{"name":"living 2","through_door":false,"show_hotspot":false},{"name":"living 3","through_door":false,"show_hotspot":true},{"name":"dining 1","through_door":false,"show_hotspot":true},{"name":"dining 2","through_door":false,"show_hotspot":true},{"name":"breakfast nook 1","through_door":false,"show_hotspot":false},{"name":"kitchen 1","through_door":false,"show_hotspot":true},{"name":"kitchen 3","through_door":false,"show_hotspot":true},{"name":"back hall 2","through_door":false,"show_hotspot":true}],"hotspots":["kitchen 1","kitchen 3","back hall 2","dining 2","dining 1","living 3"]},{"name":"kitchen 3","room":"kitchen","label":"Kitchen 3","x":9.75,"y":5.35,"z":1.5431,"slug":"kitchen-3","links":[{"name":"living 1","through_door":false,"show_hotspot":false},{"name":"living 2","through_door":false,"show_hotspot":false},{"name":"living 3","through_door":false,"show_hotspot":false},{"name":"dining 1","through_door":false,"show_hotspot":true},{"name":"dining 2","through_door":false,"show_hotspot":true},{"name":"breakfast nook 1","through_door":false,"show_hotspot":false},{"name":"kitchen 1","through_door":false,"show_hotspot":true},{"name":"kitchen 2","through_door":false,"show_hotspot":true},{"name":"pantry 1","through_door":true,"show_hotspot":true}],"hotspots":["kitchen 1","pantry 1","kitchen 2","dining 1","dining 2"]},{"name":"pantry 1","room":"pantry","label":"Pantry","x":10.62,"y":3.75,"z":1.5367,"slug":"pantry-1","links":[{"name":"kitchen 3","through_door":true,"show_hotspot":true}],"hotspots":["kitchen 3"]},{"name":"back hall 2","room":"back hall","label":"Back hall","x":7.08,"y":4.18,"z":1.5431,"slug":"back-hall-2","links":[{"name":"dining 2","through_door":false,"show_hotspot":true},{"name":"breakfast nook 1","through_door":false,"show_hotspot":false},{"name":"kitchen 1","through_door":false,"show_hotspot":true},{"name":"kitchen 2","through_door":false,"show_hotspot":true},{"name":"powder 1","through_door":false,"show_hotspot":true},{"name":"mudroom 3","through_door":true,"show_hotspot":true}],"hotspots":["powder 1","kitchen 2","kitchen 1","mudroom 3","dining 2"]},{"name":"powder 1","room":"powder","label":"Powder room","x":8.96,"y":3.63,"z":1.5367,"slug":"powder-1","links":[{"name":"back hall 2","through_door":false,"show_hotspot":true}],"hotspots":["back hall 2"]},{"name":"mudroom 3","room":"mudroom and laundry","label":"Mudroom","x":11.0,"y":1.8,"z":1.5367,"slug":"mudroom-3","links":[{"name":"back hall 2","through_door":true,"show_hotspot":true},{"name":"garage 1","through_door":false,"show_hotspot":true},{"name":"garage 2","through_door":false,"show_hotspot":true}],"hotspots":["garage 1","garage 2","back hall 2"]},{"name":"garage 1","room":"garage","label":"Garage 1","x":12.2,"y":1.75,"z":1.3399,"slug":"garage-1","links":[{"name":"mudroom 3","through_door":false,"show_hotspot":true},{"name":"garage 2","through_door":false,"show_hotspot":true}],"hotspots":["mudroom 3","garage 2"]},{"name":"garage 2","room":"garage","label":"Garage 2","x":14.71,"y":3.96,"z":1.3399,"slug":"garage-2","links":[{"name":"mudroom 3","through_door":false,"show_hotspot":false},{"name":"garage 1","through_door":false,"show_hotspot":true}],"hotspots":["garage 1"]}],"rooms":[{"room":"foyer","title":"Foyer","viewpoints":[{"index":0,"name":"foyer 1","label":"Foyer 1","slug":"foyer-1"},{"index":1,"name":"foyer 2","label":"Foyer 2","slug":"foyer-2"}]},{"room":"stair","title":"Stair","viewpoints":[{"index":2,"name":"stair 1","label":"Stair","slug":"stair-1"}]},{"room":"office","title":"Office","viewpoints":[{"index":3,"name":"office 2","label":"Office","slug":"office-2"}]},{"room":"living","title":"Living","viewpoints":[{"index":4,"name":"living 1","label":"Living room 1","slug":"living-1"},{"index":5,"name":"living 2","label":"Living room 2","slug":"living-2"},{"index":6,"name":"living 3","label":"Living room 3","slug":"living-3"}]},{"room":"dining","title":"Dining","viewpoints":[{"index":7,"name":"dining 1","label":"Dining room 1","slug":"dining-1"},{"index":8,"name":"dining 2","label":"Dining room 2","slug":"dining-2"}]},{"room":"breakfast nook","title":"Breakfast nook","viewpoints":[{"index":9,"name":"breakfast nook 1","label":"Breakfast nook","slug":"breakfast-nook-1"}]},{"room":"kitchen","title":"Kitchen","viewpoints":[{"index":10,"name":"kitchen 1","label":"Kitchen 1","slug":"kitchen-1"},{"index":11,"name":"kitchen 2","label":"Kitchen 2","slug":"kitchen-2"},{"index":12,"name":"kitchen 3","label":"Kitchen 3","slug":"kitchen-3"}]},{"room":"pantry","title":"Pantry","viewpoints":[{"index":13,"name":"pantry 1","label":"Pantry","slug":"pantry-1"}]},{"room":"back hall","title":"Back hall","viewpoints":[{"index":14,"name":"back hall 2","label":"Back hall","slug":"back-hall-2"}]},{"room":"powder","title":"Powder","viewpoints":[{"index":15,"name":"powder 1","label":"Powder room","slug":"powder-1"}]},{"room":"mudroom and laundry","title":"Mudroom and laundry","viewpoints":[{"index":16,"name":"mudroom 3","label":"Mudroom","slug":"mudroom-3"}]},{"room":"garage","title":"Garage","viewpoints":[{"index":17,"name":"garage 1","label":"Garage 1","slug":"garage-1"},{"index":18,"name":"garage 2","label":"Garage 2","slug":"garage-2"}]}],"svgCoords":[[4.6476,9.4632],[4.6476,6.7632],[4.9276,10.2432],[2.1976,8.863199999999999],[4.747599999999999,5.4632000000000005],[1.5976,3.7632000000000003],[4.3476,2.0632],[5.8976,5.363200000000001],[6.9475999999999996,2.2132000000000005],[6.9475999999999996,1.1631999999999998],[10.3476,3.9632000000000005],[8.3476,4.363200000000001],[10.1976,5.613200000000001],[11.067599999999999,7.2132000000000005],[7.5276,6.783200000000001],[9.4076,7.333200000000001],[11.4476,9.1632],[12.647599999999999,9.2132],[15.1576,7.0032000000000005]]};
+const DATA = {"viewpoints":[{"name":"foyer 1","room":"foyer","label":"Foyer 1","x":4.2,"y":1.5,"z":1.5431,"fz":0.0191,"slug":"foyer-1","floor":0,"dusk":false,"startYaw":null,"startPitch":null,"links":[{"name":"stair 1","throughDoor":false,"show":true},{"name":"living 1","throughDoor":false,"show":true},{"name":"living 3","throughDoor":false,"show":false},{"name":"dining 1","throughDoor":false,"show":true},{"name":"dining 2","throughDoor":false,"show":false},{"name":"breakfast nook 1","throughDoor":false,"show":false}]},{"name":"foyer 2","room":"foyer","label":"Foyer 2","x":4.2,"y":4.2,"z":1.5431,"fz":0.0191,"slug":"foyer-2","floor":0,"dusk":false,"startYaw":null,"startPitch":null,"links":[{"name":"foyer 1","throughDoor":false,"show":true},{"name":"stair 1","throughDoor":false,"show":false},{"name":"living 1","throughDoor":false,"show":true},{"name":"living 2","throughDoor":false,"show":true},{"name":"living 3","throughDoor":false,"show":false},{"name":"dining 1","throughDoor":false,"show":true},{"name":"dining 2","throughDoor":false,"show":false},{"name":"breakfast nook 1","throughDoor":false,"show":false},{"name":"kitchen 1","throughDoor":false,"show":false},{"name":"kitchen 2","throughDoor":false,"show":true},{"name":"office 2","throughDoor":true,"show":true}]},{"name":"stair 1","room":"stair","label":"Stair","x":4.48,"y":0.72,"z":1.5431,"fz":0.0191,"slug":"stair-1","floor":0,"dusk":false,"startYaw":28.891784,"startPitch":0,"links":[{"name":"foyer 1","throughDoor":false,"show":true},{"name":"foyer 2","throughDoor":false,"show":true},{"name":"living 1","throughDoor":false,"show":false},{"name":"living 3","throughDoor":false,"show":false},{"name":"dining 1","throughDoor":false,"show":true},{"name":"upstairs hall 1","throughDoor":false,"show":true}]},{"name":"office 2","room":"office","label":"Office","x":1.75,"y":2.1,"z":1.5431,"fz":0.0191,"slug":"office-2","floor":0,"dusk":false,"startYaw":null,"startPitch":null,"links":[{"name":"dining 1","throughDoor":false,"show":false},{"name":"foyer 2","throughDoor":true,"show":true}]},{"name":"living 1","room":"living","label":"Living room 1","x":4.3,"y":5.5,"z":1.5431,"fz":0.0191,"slug":"living-1","floor":0,"dusk":false,"startYaw":null,"startPitch":null,"links":[{"name":"foyer 1","throughDoor":false,"show":false},{"name":"foyer 2","throughDoor":false,"show":true},{"name":"stair 1","throughDoor":false,"show":false},{"name":"living 2","throughDoor":false,"show":true},{"name":"living 3","throughDoor":false,"show":true},{"name":"dining 1","throughDoor":false,"show":true},{"name":"dining 2","throughDoor":false,"show":true},{"name":"breakfast nook 1","throughDoor":false,"show":false},{"name":"kitchen 1","throughDoor":false,"show":false},{"name":"kitchen 2","throughDoor":false,"show":true},{"name":"kitchen 3","throughDoor":false,"show":false},{"name":"deck 1","throughDoor":true,"show":false}]},{"name":"living 2","room":"living","label":"Living room 2","x":1.15,"y":7.2,"z":1.5431,"fz":0.0191,"slug":"living-2","floor":0,"dusk":false,"startYaw":null,"startPitch":null,"links":[{"name":"foyer 2","throughDoor":false,"show":true},{"name":"living 1","throughDoor":false,"show":true},{"name":"living 3","throughDoor":false,"show":true},{"name":"dining 1","throughDoor":false,"show":false},{"name":"dining 2","throughDoor":false,"show":true},{"name":"breakfast nook 1","throughDoor":false,"show":false},{"name":"kitchen 1","throughDoor":false,"show":false},{"name":"kitchen 2","throughDoor":false,"show":true},{"name":"kitchen 3","throughDoor":false,"show":false},{"name":"deck 1","throughDoor":true,"show":true}]},{"name":"living 3","room":"living","label":"Living room 3","x":3.9,"y":8.9,"z":1.5431,"fz":0.0191,"slug":"living-3","floor":0,"dusk":false,"startYaw":null,"startPitch":null,"links":[{"name":"foyer 1","throughDoor":false,"show":false},{"name":"foyer 2","throughDoor":false,"show":false},{"name":"stair 1","throughDoor":false,"show":false},{"name":"living 1","throughDoor":false,"show":true},{"name":"living 2","throughDoor":false,"show":true},{"name":"dining 1","throughDoor":false,"show":true},{"name":"dining 2","throughDoor":false,"show":true},{"name":"breakfast nook 1","throughDoor":false,"show":true},{"name":"kitchen 1","throughDoor":false,"show":false},{"name":"kitchen 2","throughDoor":false,"show":false},{"name":"kitchen 3","throughDoor":false,"show":false},{"name":"deck 1","throughDoor":true,"show":true}]},{"name":"dining 1","room":"dining","label":"Dining room 1","x":5.45,"y":5.6,"z":1.5431,"fz":0.0191,"slug":"dining-1","floor":0,"dusk":false,"startYaw":null,"startPitch":null,"links":[{"name":"foyer 1","throughDoor":false,"show":true},{"name":"foyer 2","throughDoor":false,"show":true},{"name":"stair 1","throughDoor":false,"show":false},{"name":"office 2","throughDoor":false,"show":false},{"name":"living 1","throughDoor":false,"show":true},{"name":"living 2","throughDoor":false,"show":false},{"name":"living 3","throughDoor":false,"show":true},{"name":"dining 2","throughDoor":false,"show":true},{"name":"breakfast nook 1","throughDoor":false,"show":false},{"name":"kitchen 1","throughDoor":false,"show":false},{"name":"kitchen 2","throughDoor":false,"show":true},{"name":"kitchen 3","throughDoor":false,"show":false},{"name":"deck 1","throughDoor":true,"show":false}]},{"name":"dining 2","room":"dining","label":"Dining room 2","x":6.5,"y":8.75,"z":1.5431,"fz":0.0191,"slug":"dining-2","floor":0,"dusk":false,"startYaw":null,"startPitch":null,"links":[{"name":"foyer 1","throughDoor":false,"show":false},{"name":"foyer 2","throughDoor":false,"show":false},{"name":"living 1","throughDoor":false,"show":true},{"name":"living 2","throughDoor":false,"show":false},{"name":"living 3","throughDoor":false,"show":true},{"name":"dining 1","throughDoor":false,"show":true},{"name":"breakfast nook 1","throughDoor":false,"show":true},{"name":"kitchen 1","throughDoor":false,"show":true},{"name":"kitchen 2","throughDoor":false,"show":true},{"name":"kitchen 3","throughDoor":false,"show":false},{"name":"back hall 2","throughDoor":false,"show":false}]},{"name":"breakfast nook 1","room":"breakfast nook","label":"Breakfast nook","x":6.5,"y":9.8,"z":1.5431,"fz":0.0191,"slug":"breakfast-nook-1","floor":0,"dusk":false,"startYaw":null,"startPitch":null,"links":[{"name":"foyer 1","throughDoor":false,"show":false},{"name":"foyer 2","throughDoor":false,"show":false},{"name":"living 1","throughDoor":false,"show":true},{"name":"living 2","throughDoor":false,"show":false},{"name":"living 3","throughDoor":false,"show":true},{"name":"dining 1","throughDoor":false,"show":true},{"name":"dining 2","throughDoor":false,"show":true},{"name":"kitchen 1","throughDoor":false,"show":true},{"name":"kitchen 2","throughDoor":false,"show":true},{"name":"kitchen 3","throughDoor":false,"show":false},{"name":"back hall 2","throughDoor":false,"show":false}]},{"name":"kitchen 1","room":"kitchen","label":"Kitchen 1","x":9.9,"y":7.0,"z":1.5431,"fz":0.0191,"slug":"kitchen-1","floor":0,"dusk":false,"startYaw":null,"startPitch":null,"links":[{"name":"foyer 2","throughDoor":false,"show":true},{"name":"living 1","throughDoor":false,"show":false},{"name":"living 2","throughDoor":false,"show":false},{"name":"living 3","throughDoor":false,"show":false},{"name":"dining 1","throughDoor":false,"show":false},{"name":"dining 2","throughDoor":false,"show":true},{"name":"breakfast nook 1","throughDoor":false,"show":true},{"name":"kitchen 2","throughDoor":false,"show":true},{"name":"kitchen 3","throughDoor":false,"show":true},{"name":"back hall 2","throughDoor":false,"show":true}]},{"name":"kitchen 2","room":"kitchen","label":"Kitchen 2","x":7.9,"y":6.6,"z":1.5431,"fz":0.0191,"slug":"kitchen-2","floor":0,"dusk":false,"startYaw":null,"startPitch":null,"links":[{"name":"foyer 2","throughDoor":false,"show":false},{"name":"living 1","throughDoor":false,"show":false},{"name":"living 2","throughDoor":false,"show":false},{"name":"living 3","throughDoor":false,"show":true},{"name":"dining 1","throughDoor":false,"show":true},{"name":"dining 2","throughDoor":false,"show":true},{"name":"breakfast nook 1","throughDoor":false,"show":false},{"name":"kitchen 1","throughDoor":false,"show":true},{"name":"kitchen 3","throughDoor":false,"show":true},{"name":"back hall 2","throughDoor":false,"show":true}]},{"name":"kitchen 3","room":"kitchen","label":"Kitchen 3","x":9.75,"y":5.35,"z":1.5431,"fz":0.0191,"slug":"kitchen-3","floor":0,"dusk":false,"startYaw":null,"startPitch":null,"links":[{"name":"living 1","throughDoor":false,"show":false},{"name":"living 2","throughDoor":false,"show":false},{"name":"living 3","throughDoor":false,"show":false},{"name":"dining 1","throughDoor":false,"show":true},{"name":"dining 2","throughDoor":false,"show":true},{"name":"breakfast nook 1","throughDoor":false,"show":false},{"name":"kitchen 1","throughDoor":false,"show":true},{"name":"kitchen 2","throughDoor":false,"show":true},{"name":"pantry 1","throughDoor":true,"show":true}]},{"name":"pantry 1","room":"pantry","label":"Pantry","x":10.62,"y":3.75,"z":1.5367,"fz":0.0127,"slug":"pantry-1","floor":0,"dusk":false,"startYaw":null,"startPitch":null,"links":[{"name":"kitchen 3","throughDoor":true,"show":true}]},{"name":"back hall 2","room":"back hall","label":"Back hall","x":7.08,"y":4.18,"z":1.5431,"fz":0.0191,"slug":"back-hall-2","floor":0,"dusk":false,"startYaw":null,"startPitch":null,"links":[{"name":"dining 2","throughDoor":false,"show":true},{"name":"breakfast nook 1","throughDoor":false,"show":false},{"name":"kitchen 1","throughDoor":false,"show":true},{"name":"kitchen 2","throughDoor":false,"show":true},{"name":"powder 1","throughDoor":false,"show":true},{"name":"mudroom 3","throughDoor":true,"show":true,"aim":[8.3097,0.9491,0.0191]}]},{"name":"powder 1","room":"powder","label":"Powder room","x":8.96,"y":3.63,"z":1.5367,"fz":0.0127,"slug":"powder-1","floor":0,"dusk":false,"startYaw":null,"startPitch":null,"links":[{"name":"back hall 2","throughDoor":false,"show":true}]},{"name":"mudroom 3","room":"mudroom and laundry","label":"Mudroom","x":11.0,"y":1.8,"z":1.5367,"fz":0.0127,"slug":"mudroom-3","floor":0,"dusk":false,"startYaw":null,"startPitch":null,"links":[{"name":"back hall 2","throughDoor":true,"show":true,"aim":[7.5597,1.1684,0.0127]},{"name":"garage 1","throughDoor":false,"show":true},{"name":"garage 2","throughDoor":false,"show":true}]},{"name":"garage 1","room":"garage","label":"Garage 1","x":12.2,"y":1.75,"z":1.3399,"fz":-0.1841,"slug":"garage-1","floor":0,"dusk":false,"startYaw":null,"startPitch":null,"links":[{"name":"mudroom 3","throughDoor":false,"show":true},{"name":"garage 2","throughDoor":false,"show":true}]},{"name":"garage 2","room":"garage","label":"Garage 2","x":14.71,"y":3.96,"z":1.3399,"fz":-0.1841,"slug":"garage-2","floor":0,"dusk":false,"startYaw":null,"startPitch":null,"links":[{"name":"mudroom 3","throughDoor":false,"show":false},{"name":"garage 1","throughDoor":false,"show":true}]},{"name":"upstairs hall 1","room":"upstairs hall","label":"Upstairs hall 1","x":6.858,"y":5.0292,"z":4.6418,"fz":3.1178,"slug":"upstairs-hall-1","floor":1,"dusk":true,"startYaw":-150,"startPitch":null,"links":[{"name":"upstairs hall 2","throughDoor":false,"show":true},{"name":"hall bath 1","throughDoor":true,"show":true},{"name":"bedroom 2 1","throughDoor":true,"show":true,"aim":[3.4918,4.3219,3.1178]},{"name":"primary bed 1","throughDoor":true,"show":true,"aim":[4.0506,6.1578,3.1178]},{"name":"bedroom 3 1","throughDoor":true,"show":true,"aim":[8.3721,2.0552,3.1178]},{"name":"stair 1","throughDoor":false,"show":true}]},{"name":"upstairs hall 2","room":"upstairs hall","label":"Upstairs hall 2","x":7.3025,"y":1.4224,"z":4.6418,"fz":3.1178,"slug":"upstairs-hall-2","floor":1,"dusk":false,"startYaw":0,"startPitch":null,"links":[{"name":"upstairs hall 1","throughDoor":false,"show":true},{"name":"bedroom 3 1","throughDoor":true,"show":true,"aim":[8.1994,3.6418,3.1178]}]},{"name":"primary bed 1","room":"primary suite","label":"Primary bedroom 1","x":5.207,"y":7.62,"z":4.6418,"fz":3.1178,"slug":"primary-bed-1","floor":1,"dusk":false,"startYaw":-132,"startPitch":null,"links":[{"name":"primary bed 2","throughDoor":false,"show":true},{"name":"primary bath 1","throughDoor":true,"show":true},{"name":"upstairs hall 1","throughDoor":true,"show":true,"aim":[4.8548,4.7925,3.1178]}]},{"name":"primary bed 2","room":"primary suite","label":"Primary bedroom 2","x":4.5212,"y":9.0424,"z":4.6418,"fz":3.1178,"slug":"primary-bed-2","floor":1,"dusk":true,"startYaw":null,"startPitch":null,"links":[{"name":"primary bed 1","throughDoor":false,"show":true},{"name":"primary bath 1","throughDoor":true,"show":true}]},{"name":"primary bath 1","room":"primary suite","label":"Primary bath 1","x":7.4168,"y":8.001,"z":4.6355,"fz":3.1115,"slug":"primary-bath-1","floor":1,"dusk":false,"startYaw":null,"startPitch":null,"links":[{"name":"primary bed 1","throughDoor":true,"show":true},{"name":"primary bed 2","throughDoor":true,"show":true},{"name":"primary bath 2","throughDoor":false,"show":true}]},{"name":"primary bath 2","room":"primary suite","label":"Primary bath 2","x":9.779,"y":8.1788,"z":4.6355,"fz":3.1115,"slug":"primary-bath-2","floor":1,"dusk":false,"startYaw":null,"startPitch":null,"links":[{"name":"primary bath 1","throughDoor":false,"show":true}]},{"name":"bedroom 2 1","room":"bedroom 2","label":"Bedroom 2","x":3.9116,"y":3.7592,"z":4.6418,"fz":3.1178,"slug":"bedroom-2-1","floor":1,"dusk":true,"startYaw":140,"startPitch":null,"links":[{"name":"bedroom 2 2","throughDoor":false,"show":true},{"name":"upstairs hall 1","throughDoor":true,"show":true,"aim":[5.0586,5.3362,3.1178]}]},{"name":"bedroom 2 2","room":"bedroom 2","label":"Bedroom 2 corner","x":1.9304,"y":3.4544,"z":4.6418,"fz":3.1178,"slug":"bedroom-2-2","floor":1,"dusk":false,"startYaw":132,"startPitch":null,"links":[{"name":"bedroom 2 1","throughDoor":false,"show":true}]},{"name":"bedroom 3 1","room":"bedroom 3","label":"Bedroom 3","x":10.7696,"y":2.6416,"z":4.6418,"fz":3.1178,"slug":"bedroom-3-1","floor":1,"dusk":true,"startYaw":-95,"startPitch":null,"links":[{"name":"upstairs hall 1","throughDoor":true,"show":true,"aim":[6.9241,3.0527,3.1178]},{"name":"upstairs hall 2","throughDoor":true,"show":false,"aim":[6.9241,3.0527,3.1178]}]},{"name":"hall bath 1","room":"hall bath","label":"Hall bath","x":8.4455,"y":5.08,"z":4.6355,"fz":3.1115,"slug":"hall-bath-1","floor":1,"dusk":true,"startYaw":105,"startPitch":null,"links":[{"name":"upstairs hall 1","throughDoor":true,"show":true}]},{"name":"deck 1","room":"deck","label":"Deck 1","x":4.1656,"y":10.7696,"z":1.5049,"fz":-0.0191,"slug":"deck-1","floor":2,"dusk":true,"startYaw":16.46413,"startPitch":-5,"links":[{"name":"living 3","throughDoor":true,"show":true},{"name":"deck 2","throughDoor":false,"show":true},{"name":"pool 1","throughDoor":false,"show":true},{"name":"living 1","throughDoor":true,"show":false},{"name":"living 2","throughDoor":true,"show":true},{"name":"dining 1","throughDoor":true,"show":true}]},{"name":"deck 2","room":"deck","label":"Deck 2","x":9.3472,"y":13.5128,"z":1.505,"fz":-0.019,"slug":"deck-2","floor":2,"dusk":false,"startYaw":null,"startPitch":null,"links":[{"name":"deck 1","throughDoor":false,"show":true},{"name":"pool 1","throughDoor":false,"show":true},{"name":"spa 1","throughDoor":false,"show":true}]},{"name":"pool 1","room":"pool","label":"Pool 1","x":1.3208,"y":16.9672,"z":1.3208,"fz":-0.2032,"slug":"pool-1","floor":2,"dusk":false,"startYaw":null,"startPitch":null,"links":[{"name":"deck 1","throughDoor":false,"show":true},{"name":"deck 2","throughDoor":false,"show":true},{"name":"pool 2","throughDoor":false,"show":true},{"name":"spa 1","throughDoor":false,"show":true}]},{"name":"pool 2","room":"pool","label":"Pool 2","x":4.0132,"y":24.3332,"z":1.3208,"fz":-0.2032,"slug":"pool-2","floor":2,"dusk":true,"startYaw":null,"startPitch":null,"links":[{"name":"pool 1","throughDoor":false,"show":true},{"name":"spa 1","throughDoor":false,"show":true},{"name":"lawn 1","throughDoor":false,"show":true}]},{"name":"spa 1","room":"spa","label":"Spa","x":11.3792,"y":19.3548,"z":1.3289,"fz":-0.1951,"slug":"spa-1","floor":2,"dusk":true,"startYaw":null,"startPitch":null,"links":[{"name":"deck 2","throughDoor":false,"show":true},{"name":"pool 1","throughDoor":false,"show":true},{"name":"pool 2","throughDoor":false,"show":true},{"name":"fire pit 1","throughDoor":false,"show":true},{"name":"lawn 1","throughDoor":false,"show":true}]},{"name":"fire pit 1","room":"fire pit","label":"Fire pit","x":14.0208,"y":20.9296,"z":1.3322,"fz":-0.1918,"slug":"fire-pit-1","floor":2,"dusk":true,"startYaw":null,"startPitch":null,"links":[{"name":"spa 1","throughDoor":false,"show":true},{"name":"lawn 1","throughDoor":false,"show":true}]},{"name":"lawn 1","room":"lawn","label":"Lawn","x":16.1544,"y":28.6004,"z":1.368,"fz":-0.156,"slug":"lawn-1","floor":2,"dusk":false,"startYaw":-157,"startPitch":0,"links":[{"name":"pool 2","throughDoor":false,"show":true},{"name":"spa 1","throughDoor":false,"show":false},{"name":"fire pit 1","throughDoor":false,"show":true}]}],"rooms":[{"floor":0,"title":"Foyer","viewpoints":[{"index":0,"label":"Foyer 1","slug":"foyer-1"},{"index":1,"label":"Foyer 2","slug":"foyer-2"}]},{"floor":0,"title":"Stair","viewpoints":[{"index":2,"label":"Stair","slug":"stair-1"}]},{"floor":0,"title":"Office","viewpoints":[{"index":3,"label":"Office","slug":"office-2"}]},{"floor":0,"title":"Living","viewpoints":[{"index":4,"label":"Living room 1","slug":"living-1"},{"index":5,"label":"Living room 2","slug":"living-2"},{"index":6,"label":"Living room 3","slug":"living-3"}]},{"floor":0,"title":"Dining","viewpoints":[{"index":7,"label":"Dining room 1","slug":"dining-1"},{"index":8,"label":"Dining room 2","slug":"dining-2"}]},{"floor":0,"title":"Breakfast nook","viewpoints":[{"index":9,"label":"Breakfast nook","slug":"breakfast-nook-1"}]},{"floor":0,"title":"Kitchen","viewpoints":[{"index":10,"label":"Kitchen 1","slug":"kitchen-1"},{"index":11,"label":"Kitchen 2","slug":"kitchen-2"},{"index":12,"label":"Kitchen 3","slug":"kitchen-3"}]},{"floor":0,"title":"Pantry","viewpoints":[{"index":13,"label":"Pantry","slug":"pantry-1"}]},{"floor":0,"title":"Back hall","viewpoints":[{"index":14,"label":"Back hall","slug":"back-hall-2"}]},{"floor":0,"title":"Powder","viewpoints":[{"index":15,"label":"Powder room","slug":"powder-1"}]},{"floor":0,"title":"Mudroom and laundry","viewpoints":[{"index":16,"label":"Mudroom","slug":"mudroom-3"}]},{"floor":0,"title":"Garage","viewpoints":[{"index":17,"label":"Garage 1","slug":"garage-1"},{"index":18,"label":"Garage 2","slug":"garage-2"}]},{"floor":1,"title":"Upstairs hall","viewpoints":[{"index":19,"label":"Upstairs hall 1","slug":"upstairs-hall-1"},{"index":20,"label":"Upstairs hall 2","slug":"upstairs-hall-2"}]},{"floor":1,"title":"Primary suite","viewpoints":[{"index":21,"label":"Primary bedroom 1","slug":"primary-bed-1"},{"index":22,"label":"Primary bedroom 2","slug":"primary-bed-2"},{"index":23,"label":"Primary bath 1","slug":"primary-bath-1"},{"index":24,"label":"Primary bath 2","slug":"primary-bath-2"}]},{"floor":1,"title":"Bedroom 2","viewpoints":[{"index":25,"label":"Bedroom 2","slug":"bedroom-2-1"},{"index":26,"label":"Bedroom 2 corner","slug":"bedroom-2-2"}]},{"floor":1,"title":"Bedroom 3","viewpoints":[{"index":27,"label":"Bedroom 3","slug":"bedroom-3-1"}]},{"floor":1,"title":"Hall bath","viewpoints":[{"index":28,"label":"Hall bath","slug":"hall-bath-1"}]},{"floor":2,"title":"Deck","viewpoints":[{"index":29,"label":"Deck 1","slug":"deck-1"},{"index":30,"label":"Deck 2","slug":"deck-2"}]},{"floor":2,"title":"Pool","viewpoints":[{"index":31,"label":"Pool 1","slug":"pool-1"},{"index":32,"label":"Pool 2","slug":"pool-2"}]},{"floor":2,"title":"Spa","viewpoints":[{"index":33,"label":"Spa","slug":"spa-1"}]},{"floor":2,"title":"Fire pit","viewpoints":[{"index":34,"label":"Fire pit","slug":"fire-pit-1"}]},{"floor":2,"title":"Lawn","viewpoints":[{"index":35,"label":"Lawn","slug":"lawn-1"}]}],"floors":[{"name":"First floor","first":0,"view":{"yaw":-10.0,"pitch":-6.0}},{"name":"Second floor","first":19,"view":{"yaw":-150.0,"pitch":0.0}},{"name":"Yard","first":29,"view":{"yaw":16.46413,"pitch":-5.0}}],"svgCoords":[[4.648,9.463],[4.648,6.763],[4.928,10.243],[2.198,8.863],[4.748,5.463],[1.598,3.763],[4.348,2.063],[5.898,5.363],[6.948,2.213],[6.948,1.163],[10.348,3.963],[8.348,4.363],[10.198,5.613],[11.068,7.213],[7.528,6.783],[9.408,7.333],[11.448,9.163],[12.648,9.213],[15.158,7.003],[7.306,5.934],[7.75,9.541],[5.655,3.343],[4.969,1.921],[7.864,2.962],[10.227,2.784],[4.359,7.204],[2.378,7.509],[11.217,8.322],[8.893,5.883],[6.166,28.924],[11.347,26.181],[3.321,22.726],[6.013,15.36],[13.379,20.339],[16.021,18.764],[18.154,11.093]]};
 const scenes = DATA.viewpoints;
 const rooms = DATA.rooms;
 const svgCoords = DATA.svgCoords;
+const floors = DATA.floors;
+let duskOn = false;
+let shownDusk = false;
+let lightDirty = false;
 
 const canvas = document.getElementById('view');
 let gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' });
@@ -1184,7 +1286,7 @@ function loadImage(url, lowPriority) {
 
 function getSceneImageUrl(sc) {
   const highRes = use6144 && window.innerWidth > 1024;
-  return 'img/' + sc.slug + (highRes ? '-360-6144.jpg' : '-4096.jpg');
+  return 'img/' + sc.slug + (duskOn && sc.dusk ? '-dusk' : '') + (highRes ? '-360-6144.jpg' : '-4096.jpg');
 }
 
 function draw() {
@@ -1225,16 +1327,23 @@ function resize() {
   draw();
 }
 
-function calculateHotspotVector(src, dest) {
-  const dx = dest.x - src.x;
-  const dy = dest.y - src.y;
+// 3D direction from the eye to the floor point of the target (or to a doorway aim point):
+// pitch = -atan2(eye z minus target floor z, horizontal distance), so a target on a higher floor looks up.
+function calculateHotspotVector(src, dest, link) {
+  const aim = link && link.aim;
+  const tx = aim ? aim[0] : dest.x;
+  const ty = aim ? aim[1] : dest.y;
+  const tfz = aim ? aim[2] : dest.fz;
+  const dx = tx - src.x;
+  const dy = ty - src.y;
   const dist = Math.hypot(dx, dy);
   const targetYaw = Math.atan2(dx, dy);
-  let targetPitch = -Math.atan2(1.524, Math.max(0.1, dist));
+  const drop = src.z - tfz;
+  let targetPitch = -Math.atan2(drop, Math.max(0.1, dist));
   const maxPitch = -4 * Math.PI / 180;
-  if (targetPitch > maxPitch) targetPitch = maxPitch;
-  const minPitch = -80 * Math.PI / 180;
-  if (targetPitch < minPitch) targetPitch = minPitch;
+  if (drop > 0 && targetPitch > maxPitch) targetPitch = maxPitch;
+  const lim = 80 * Math.PI / 180;
+  targetPitch = Math.max(-lim, Math.min(lim, targetPitch));
   return { targetYaw, targetPitch, dist };
 }
 
@@ -1244,27 +1353,27 @@ function project(targetYaw, targetPitch) {
   const ct = Math.cos(targetPitch), st = Math.sin(targetPitch);
   const cr = Math.cos(rel), sr = Math.sin(rel);
 
-  const z_cam = st * sp + ct * cr * cp;
+  const zCam = st * sp + ct * cr * cp;
 
-  const d_x = sr * ct;
-  const d_y = st * cp - ct * cr * sp;
+  const dX = sr * ct;
+  const dY = st * cp - ct * cr * sp;
 
-  // camera-space direction is (d_x, d_y, -z_cam), forward is -z
-  const tAng = Math.acos(Math.max(-1, Math.min(1, z_cam)));
+  // camera-space direction is (dX, dY, -zCam), forward is -z
+  const tAng = Math.acos(Math.max(-1, Math.min(1, zCam)));
   if (projS + Math.cos(tAng) <= 0.02) return null;
   const rP = projR(tAng, projS);
-  const L = Math.hypot(d_x, d_y) || 1e-9;
+  const L = Math.hypot(dX, dY) || 1e-9;
   const aspect = canvas.width / Math.max(1, canvas.height);
   const nA = Math.hypot(aspect, 1);
-  const nx = d_x / L * rP * nA / (projRc * aspect);
-  const ny = d_y / L * rP * nA / projRc;
+  const nx = dX / L * rP * nA / (projRc * aspect);
+  const ny = dY / L * rP * nA / projRc;
 
   if (Math.abs(nx) > 1.25 || Math.abs(ny) > 1.25) return null;
 
   const x = (nx + 1) * window.innerWidth * 0.5;
   const y = (1 - ny) * window.innerHeight * 0.5;
 
-  const angleDeg = Math.acos(Math.min(1, Math.max(-1, z_cam))) * 180 / Math.PI;
+  const angleDeg = Math.acos(Math.min(1, Math.max(-1, zCam))) * 180 / Math.PI;
   return { x, y, angleDeg, inCenter: angleDeg <= 40 };
 }
 
@@ -1277,7 +1386,7 @@ function updateHotspotPositions() {
   buttons.forEach(btn => {
     const targetIdx = parseInt(btn.dataset.targetIndex, 10);
     const dest = scenes[targetIdx];
-    const vec = calculateHotspotVector(currentScene, dest);
+    const vec = calculateHotspotVector(currentScene, dest, btn.hsLink);
     const pt = project(vec.targetYaw, vec.targetPitch);
     btn.classList.remove('near-center');
     if (!pt) {
@@ -1302,7 +1411,7 @@ function renderHotspots() {
   if (!currentScene.links) return;
 
   currentScene.links.forEach(link => {
-    if (link.show_hotspot === false) return;
+    if (!link.show) return;
     const targetIdx = sceneMap.get(link.name);
     if (targetIdx === undefined) return;
     const dest = scenes[targetIdx];
@@ -1310,11 +1419,14 @@ function renderHotspots() {
     const btn = document.createElement('button');
     btn.className = 'hotspot';
     btn.dataset.targetIndex = targetIdx;
+    btn.hsLink = link;
     btn.setAttribute('aria-label', 'Go to ' + dest.label);
 
-    const vec = calculateHotspotVector(currentScene, dest);
+    const vec = calculateHotspotVector(currentScene, dest, link);
+    // arrive facing the way you walked; through a doorway aim, that is from the doorway to the spot
+    const arriveYaw = link.aim ? Math.atan2(dest.x - link.aim[0], dest.y - link.aim[1]) : vec.targetYaw;
 
-    if (link.through_door) {
+    if (link.throughDoor) {
       btn.innerHTML = '<span class="hotspot-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 21h14M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M14 12v.01"/></svg></span>' +
                       '<span class="hotspot-label">' + dest.label + '</span>';
     } else {
@@ -1323,7 +1435,7 @@ function renderHotspots() {
     }
 
     btn.addEventListener('click', () => {
-      navigateToScene(targetIdx, vec.targetYaw);
+      navigateToScene(targetIdx, arriveYaw);
     });
 
     container.appendChild(btn);
@@ -1336,7 +1448,7 @@ function preloadNextScenes(currIdx) {
   if (!curr.links) return;
   const candidates = [];
   curr.links.forEach(link => {
-    if (link.show_hotspot === false) return;
+    if (!link.show) return;
     const idx = sceneMap.get(link.name);
     if (idx !== undefined) {
       const targetScene = scenes[idx];
@@ -1359,21 +1471,25 @@ function finishTransition() {
   if (pendingNav) {
     const next = pendingNav;
     pendingNav = null;
-    navigateToScene(next.destIdx, next.arrivalYaw);
+    navigateToScene(next.destIdx, next.arrivalYaw, next.opts);
+  } else if (lightDirty) {
+    lightDirty = false;
+    if (shownDusk !== (duskOn && !!scenes[active].dusk)) navigateToScene(active, null, { force: true });
   }
 }
 
-function navigateToScene(destIdx, arrivalYaw) {
+function navigateToScene(destIdx, arrivalYaw, opts) {
   if (arrivalYaw === undefined) arrivalYaw = null;
+  opts = opts || {};
   if (transitioning) {
-    pendingNav = { destIdx, arrivalYaw };
+    pendingNav = { destIdx, arrivalYaw, opts };
     const warmUrl = getSceneImageUrl(scenes[destIdx]);
     if (!imageCache.has(warmUrl) && !loadingImages.has(warmUrl)) {
       loadImage(warmUrl, false).catch(() => {});
     }
     return;
   }
-  if (sceneLoaded && destIdx === active && arrivalYaw === null) {
+  if (sceneLoaded && destIdx === active && arrivalYaw === null && !opts.force) {
     return;
   }
 
@@ -1383,23 +1499,24 @@ function navigateToScene(destIdx, arrivalYaw) {
   const bar = document.getElementById('loadingBar');
 
   if (imageCache.has(url)) {
-    applyScene(destIdx, imageCache.get(url), arrivalYaw);
+    applyScene(destIdx, imageCache.get(url), arrivalYaw, opts.pitch, url, opts.jump);
     return;
   }
 
   bar.classList.add('active');
   loadImage(url, false).then(img => {
     bar.classList.remove('active');
-    applyScene(destIdx, img, arrivalYaw);
+    applyScene(destIdx, img, arrivalYaw, opts.pitch, url, opts.jump);
   }).catch(() => {
     bar.classList.remove('active');
     finishTransition();
   });
 }
 
-function applyScene(newIndex, img, arrivalYaw) {
+function applyScene(newIndex, img, arrivalYaw, arrivalPitch, url, jump) {
   active = newIndex;
   sceneLoaded = true;
+  shownDusk = url.indexOf('-dusk-') >= 0;
 
   const temp = texPrev;
   texPrev = texCurrent;
@@ -1411,10 +1528,17 @@ function applyScene(newIndex, img, arrivalYaw) {
 
   if (arrivalYaw !== null) {
     yaw = arrivalYaw;
+    pitch = arrivalPitch || 0;
+  } else if (jump) {
     pitch = 0;
+  }
+  if (jump) {
+    zoom = 1;
+    setFov();
   }
 
   document.getElementById('currentLabel').textContent = scenes[newIndex].label;
+  syncFloorUi(newIndex);
 
   document.querySelectorAll('.vp-btn').forEach(b => {
     b.setAttribute('aria-current', parseInt(b.dataset.sceneIndex, 10) === newIndex ? 'true' : 'false');
@@ -1457,13 +1581,20 @@ function applyScene(newIndex, img, arrivalYaw) {
 function updateWedge() {
   const pt = svgCoords[active];
   if (!pt) return;
-  const wedgeGroup = document.getElementById('wedgeGroup');
+  const wedgeGroup = document.getElementById('wedgeGroup' + scenes[active].floor);
   if (!wedgeGroup) return;
   const deg = (yaw * 180 / Math.PI);
   wedgeGroup.setAttribute('transform', 'translate(' + pt[0].toFixed(3) + ',' + pt[1].toFixed(3) + ') rotate(' + deg.toFixed(2) + ')');
 }
 
 const roomContainer = document.getElementById('roomContainer');
+const floorSections = floors.map(f => {
+  const fs = document.createElement('div');
+  fs.className = 'floor-section';
+  fs.innerHTML = '<div class="floor-name">' + f.name + '</div>';
+  roomContainer.appendChild(fs);
+  return fs;
+});
 rooms.forEach(rg => {
   const sec = document.createElement('div');
   sec.className = 'room-section';
@@ -1479,12 +1610,12 @@ rooms.forEach(rg => {
                     '<span class="vp-text">' + vp.label + '</span>';
     btn.addEventListener('click', () => {
       if (isNarrow()) setMenuOpen(false);
-      navigateToScene(vp.index);
+      jumpTo(vp.index);
     });
     list.appendChild(btn);
   });
   sec.appendChild(list);
-  roomContainer.appendChild(sec);
+  floorSections[rg.floor].appendChild(sec);
 });
 
 const mapTooltip = document.getElementById('mapTooltip');
@@ -1513,23 +1644,71 @@ function hideMapTooltip() {
   mapTooltip.classList.remove('visible');
 }
 
+// The hit circles of close dots overlap, so a pointer picks the dot whose center is nearest,
+// within the hit radius, instead of whichever hit circle is painted last.
+function nearestMapDot(svg, e) {
+  const ctm = svg.getScreenCTM();
+  if (!ctm) return null;
+  const pt = svg.createSVGPoint();
+  pt.x = e.clientX;
+  pt.y = e.clientY;
+  const p = pt.matrixTransform(ctm.inverse());
+  const reach = 0.85 * (parseFloat(svg.style.getPropertyValue('--k')) || 1);
+  let best = null;
+  let bestD = reach;
+  svg.querySelectorAll('.map-dot-wrap').forEach(dot => {
+    const c = svgCoords[parseInt(dot.dataset.index, 10)];
+    const d = Math.hypot(p.x - c[0], p.y - c[1]);
+    if (d <= bestD) {
+      bestD = d;
+      best = dot;
+    }
+  });
+  return best;
+}
+
+function markNearDot(dot) {
+  document.querySelectorAll('.map-dot-wrap.near').forEach(d => {
+    if (d !== dot) d.classList.remove('near');
+  });
+  if (dot) dot.classList.add('near');
+}
+
+document.querySelectorAll('.floor-plan-svg').forEach(svg => {
+  svg.addEventListener('pointermove', e => {
+    const dot = nearestMapDot(svg, e);
+    if (dot && !dot.classList.contains('near')) {
+      showMapTooltip(dot.querySelector('.map-dot') || dot, scenes[parseInt(dot.dataset.index, 10)].label);
+    } else if (!dot && document.querySelector('.map-dot-wrap.near')) {
+      hideMapTooltip();
+    }
+    markNearDot(dot);
+    svg.style.cursor = dot ? 'pointer' : '';
+  });
+  svg.addEventListener('pointerleave', () => {
+    markNearDot(null);
+    hideMapTooltip();
+  });
+  svg.addEventListener('click', e => {
+    const dot = nearestMapDot(svg, e);
+    if (!dot) return;
+    markNearDot(null);
+    hideMapTooltip();
+    jumpTo(parseInt(dot.dataset.index, 10));
+  });
+});
+
 document.querySelectorAll('.map-dot-wrap').forEach(dot => {
   const idx = parseInt(dot.dataset.index, 10);
   const label = scenes[idx].label;
   const visualDot = dot.querySelector('.map-dot') || dot;
-  dot.addEventListener('mouseenter', () => showMapTooltip(visualDot, label));
-  dot.addEventListener('mouseleave', hideMapTooltip);
   dot.addEventListener('focus', () => showMapTooltip(visualDot, label));
   dot.addEventListener('blur', hideMapTooltip);
-  dot.addEventListener('click', () => {
-    hideMapTooltip();
-    navigateToScene(idx);
-  });
   dot.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       hideMapTooltip();
-      navigateToScene(idx);
+      jumpTo(idx);
     }
   });
 });
@@ -1582,7 +1761,7 @@ canvas.addEventListener('pointerdown', e => {
     pinching = true;
     return;
   }
-  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
   drag = { x: e.clientX, y: e.clientY, pointer: e.pointerId };
   canvas.style.cursor = 'grabbing';
 });
@@ -1683,6 +1862,71 @@ fsBtn.addEventListener('click', () => {
   } catch (err) {}
 });
 
+// jumps from Rooms, the map and the floor tabs use the spot's start view when it has one;
+// without one they keep the yaw and look level. Every such jump resets the zoom.
+function jumpTo(idx) {
+  const sc = scenes[idx];
+  if (sc.startYaw !== null && sc.startYaw !== undefined) {
+    navigateToScene(idx, sc.startYaw * RAD, { pitch: (sc.startPitch || 0) * RAD, jump: true });
+  } else {
+    navigateToScene(idx, null, { jump: true });
+  }
+}
+
+const floorTabs = document.getElementById('floorTabs');
+const lightSwitch = document.getElementById('lightSwitch');
+
+function showFloor(f) {
+  document.querySelectorAll('.floor-plan-svg').forEach(svg => {
+    svg.toggleAttribute('hidden', Number(svg.dataset.floor) !== f);
+  });
+  floorTabs.querySelectorAll('.floor-tab').forEach(b => {
+    b.setAttribute('aria-selected', parseInt(b.dataset.floor, 10) === f ? 'true' : 'false');
+  });
+  hideMapTooltip();
+}
+
+function syncFloorUi(idx) {
+  showFloor(scenes[idx].floor);
+  lightSwitch.hidden = !scenes[idx].dusk;
+}
+
+floors.forEach((f, i) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'floor-tab';
+  b.setAttribute('role', 'tab');
+  b.dataset.floor = i;
+  b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+  b.textContent = f.name;
+  b.addEventListener('click', () => {
+    if (sceneLoaded && !transitioning && scenes[active].floor === i) return;
+    showFloor(i);
+    if (f.view) {
+      navigateToScene(f.first, f.view.yaw * RAD, { pitch: f.view.pitch * RAD, jump: true });
+    } else {
+      navigateToScene(f.first, null, { jump: true });
+    }
+  });
+  floorTabs.appendChild(b);
+});
+
+function setDusk(on) {
+  if (duskOn === on) return;
+  duskOn = on;
+  lightSwitch.querySelectorAll('button').forEach(b => {
+    b.setAttribute('aria-pressed', String((b.dataset.light === 'dusk') === on));
+  });
+  if (transitioning) {
+    lightDirty = true;
+  } else if (scenes[active].dusk) {
+    navigateToScene(active, null, { force: true });
+  }
+}
+lightSwitch.querySelectorAll('button').forEach(b => {
+  b.addEventListener('click', () => setDusk(b.dataset.light === 'dusk'));
+});
+
 window.addEventListener('resize', resize);
 resize();
 
@@ -1692,11 +1936,12 @@ navigateToScene(0, null);
 
 // onboarding, rotate prompt, and tutorials (same behavior and storage rule as the walkthrough houses)
 (() => {
-  const $ = id => document.getElementById(id);
-  const intro = $('intro');
-  const tutm = $('tutm');
-  const tutd = $('tutd');
-  const helpBtn = $('helpBtn');
+  const byId = id => document.getElementById(id);
+  const intro = byId('intro');
+  const tutm = byId('tutm');
+  const tutd = byId('tutd');
+  const helpBtn = byId('helpBtn');
+  const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
   const isTouch = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && Math.min(innerWidth, innerHeight) < 600);
   const land = () => innerWidth > innerHeight;
 
@@ -1716,7 +1961,8 @@ navigateToScene(0, null);
 
   function open(el, auto, opener) {
     close();
-    cur = { el, at: performance.now(), t: auto ? setTimeout(close, auto) : 0, opener: opener || null };
+    const back = opener || (document.activeElement !== document.body ? document.activeElement : null);
+    cur = { el, at: performance.now(), t: auto ? setTimeout(close, auto) : 0, opener: back };
     el.querySelectorAll('[data-demo]').forEach(n => {
       n.innerHTML = DEMO[n.dataset.demo] || '';
     });
@@ -1755,7 +2001,7 @@ navigateToScene(0, null);
     }
   }
 
-  $('introgo').addEventListener('click', finishIntro);
+  byId('introgo').addEventListener('click', finishIntro);
   document.querySelectorAll('[data-close]').forEach(b => {
     b.addEventListener('click', close);
   });
@@ -1764,10 +2010,19 @@ navigateToScene(0, null);
   });
 
   window.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && cur) {
+    if (e.key === 'Tab' && cur) {
+      // focus trap: Tab and Shift+Tab cycle inside the open dialog
+      const items = Array.from(cur.el.querySelectorAll('button, [href], [tabindex]:not([tabindex="-1"])'))
+        .filter(n => !n.disabled && n.getClientRects().length);
+      e.preventDefault();
+      if (!items.length) return;
+      const at = items.indexOf(document.activeElement);
+      const next = at < 0 ? 0 : (at + (e.shiftKey ? items.length - 1 : 1)) % items.length;
+      items[next].focus({ preventScroll: true });
+    } else if (e.key === 'Escape' && cur) {
       if (cur.el === intro) finishIntro();
       else close();
-    } else if (cur && cur.el === tutd && /^Arrow(Up|Down|Left|Right)$/.test(e.key) && performance.now() - cur.at > 1500) {
+    } else if (cur && cur.el === tutd && ARROWS.indexOf(e.key) >= 0 && performance.now() - cur.at > 1500) {
       close();
     }
   });
