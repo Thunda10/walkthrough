@@ -689,8 +689,10 @@ dialog.lightbox[open] { display: flex; flex-direction: column; gap: 0.875rem; }
   align-items: center;
   min-height: 44px;
   overflow-wrap: anywhere;
+  white-space: nowrap;
   color: var(--accent);
 }
+.hero-cta { margin-top: 1rem; }
 .site-footer a:hover { color: var(--accent-hover); }
 
 /* Responsive */
