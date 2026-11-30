@@ -539,6 +539,83 @@ h1.tour-title {
   background: var(--accent);
   color: #121312;
 }
+/* T46: Day / Dusk tip, dropped down from the switch (placed by placeDuskTip) */
+.light-switch.pulse {
+  animation: lightPulse 1.6s ease-in-out infinite;
+}
+@keyframes lightPulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(229, 185, 103, 0.75), 0 0 10px 2px rgba(229, 185, 103, 0.3); }
+  50% { box-shadow: 0 0 0 5px rgba(229, 185, 103, 0.35), 0 0 22px 8px rgba(229, 185, 103, 0.45); }
+}
+.dusk-tip {
+  position: fixed;
+  z-index: 31;
+  width: min(360px, 88vw);
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1px solid var(--panel-border);
+  background: rgba(22, 24, 23, 0.95);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.65);
+  cursor: pointer;
+  touch-action: manipulation;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-16px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.dusk-tip.show {
+  pointer-events: auto;
+  opacity: 1;
+  transform: none;
+}
+.dusk-tip::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: var(--notch, 60px);
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  transform: rotate(45deg);
+  border: solid var(--panel-border);
+  border-width: 1px 0 0 1px;
+  background: rgb(22, 24, 23);
+}
+.dusk-tip-title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.dusk-tip-body {
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.dusk-tip button {
+  display: block;
+  min-width: 88px;
+  min-height: 44px;
+  margin: 14px 0 0 auto;
+  padding: 8px 20px;
+  border-radius: 22px;
+  background: var(--accent);
+  color: #121312;
+  font-size: 15px;
+  font-weight: 600;
+}
+.dusk-tip button:hover {
+  background: #efca80;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dusk-tip {
+    transform: none;
+    transition: opacity 0.25s ease;
+  }
+  .light-switch.pulse {
+    animation: none;
+    box-shadow: 0 0 0 3px rgba(229, 185, 103, 0.6);
+  }
+}
 .map-wedge {
   fill: rgba(229, 185, 103, 0.38);
   stroke: rgba(229, 185, 103, 0.9);
@@ -711,7 +788,7 @@ h1.tour-title {
   .action-btn, .menu-panel, .map-panel, .ov .box, .home-pill, .light-switch { background: #1c1d1b !important; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .action-btn, .menu-panel, .map-panel, .ov .box, .home-pill, .light-switch { background: #1c1d1b !important; }
+  .action-btn, .menu-panel, .map-panel, .ov .box, .home-pill, .light-switch, .dusk-tip { background: #1c1d1b !important; }
   .action-btn, .menu-panel, .map-panel, .ov .box, .home-pill, .light-switch { backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 @media (max-width: 720px) {
@@ -1067,6 +1144,12 @@ h1.tour-title {
   </div>
 </header>
 
+<div id="duskTip" class="dusk-tip" role="status" hidden>
+  <p class="dusk-tip-title">Try Dusk mode</p>
+  <p class="dusk-tip-body">Switch between Day and Dusk here to see the yard at evening.</p>
+  <button type="button">OK</button>
+</div>
+
 <a class="home-pill" href="../../">Home</a>
 
 <div id="hotspots" aria-label="Scene navigation hotspots"></div>
@@ -1149,6 +1232,8 @@ const floors = DATA.floors;
 let duskOn = false;
 let shownDusk = false;
 let lightDirty = false;
+let duskTipDone = false;
+let duskTipTimer = 0;
 
 const canvas = document.getElementById('view');
 let gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' });
@@ -1550,6 +1635,7 @@ function finishTransition() {
     lightDirty = false;
     if (shownDusk !== (duskOn && !!scenes[active].dusk)) navigateToScene(active, null, { force: true });
   }
+  showDuskTip();
 }
 
 function navigateToScene(destIdx, arrivalYaw, opts) {
@@ -1588,6 +1674,7 @@ function navigateToScene(destIdx, arrivalYaw, opts) {
 }
 
 function applyScene(newIndex, img, arrivalYaw, arrivalPitch, url, jump) {
+  if (newIndex !== active) closeDuskTip();
   active = newIndex;
   sceneLoaded = true;
   shownDusk = url.indexOf('-dusk-') >= 0;
@@ -1998,8 +2085,52 @@ function setDusk(on) {
   }
 }
 lightSwitch.querySelectorAll('button').forEach(b => {
-  b.addEventListener('click', () => setDusk(b.dataset.light === 'dusk'));
+  b.addEventListener('click', () => {
+    // using the switch in the yard closes the tip, or means it is not needed if it was still waiting
+    if (scenes[active].floor === 2) duskTipDone = true;
+    closeDuskTip();
+    setDusk(b.dataset.light === 'dusk');
+  });
 });
+
+// T46: once per page load, on the first yard scene with the switch, after any intro or tutorial closes
+const duskTip = document.getElementById('duskTip');
+
+function placeDuskTip() {
+  if (duskTip.hidden || lightSwitch.hidden) return;
+  const sw = lightSwitch.getBoundingClientRect();
+  const home = document.querySelector('.home-pill').getBoundingClientRect();
+  let top = sw.bottom + 16;
+  // on narrow screens the Home pill sits above the tip: stay below its 44px tap area
+  if (sw.left + duskTip.offsetWidth > home.left) top = Math.max(top, home.bottom + 14);
+  duskTip.style.left = sw.left + 'px';
+  duskTip.style.top = top + 'px';
+  duskTip.style.setProperty('--notch', sw.width / 2 + 'px');
+}
+
+function showDuskTip() {
+  const sc = scenes[active];
+  if (duskTipDone || !sceneLoaded || transitioning || sc.floor !== 2 || !sc.dusk) return;
+  if (document.querySelector('.ov:not([hidden])')) return;
+  duskTipDone = true;
+  duskTip.hidden = false;
+  placeDuskTip();
+  duskTip.getBoundingClientRect(); // start the transition from the closed state
+  duskTip.classList.add('show');
+  lightSwitch.classList.add('pulse');
+  duskTipTimer = setTimeout(closeDuskTip, 8000);
+}
+
+function closeDuskTip() {
+  if (!duskTip.classList.contains('show')) return;
+  clearTimeout(duskTipTimer);
+  duskTip.classList.remove('show');
+  lightSwitch.classList.remove('pulse');
+  setTimeout(() => { duskTip.hidden = true; }, 260);
+}
+
+duskTip.addEventListener('click', closeDuskTip);
+window.addEventListener('resize', placeDuskTip);
 
 window.addEventListener('resize', resize);
 resize();
@@ -2056,6 +2187,7 @@ navigateToScene(0, null);
       n.textContent = '';
     });
     if (c.opener) c.opener.focus({ preventScroll: true });
+    setTimeout(showDuskTip, 0); // after this click, so an intro that hands over to a tutorial keeps it waiting
   }
 
   function openTutorial(auto, opener) {
