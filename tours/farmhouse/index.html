@@ -802,6 +802,67 @@ h1.tour-title {
     top: max(116px, calc(env(safe-area-inset-top) + 104px));
   }
 }
+/* T47: the floor plan always stays below the top right buttons. Windows a little too short for the
+   whole Yard plan only shrink that drawing. */
+@media (min-width: 720px) and (min-height: 500.02px) {
+  .floor-plan-svg {
+    max-height: calc(100dvh - max(92px, env(safe-area-inset-top) + 80px) - 110px - max(14px, env(safe-area-inset-bottom)));
+  }
+}
+/* Sideways phones get a compact panel between the buttons and the bottom edge, the same size on every
+   floor, with the close button beside the title and tabs. Its width leaves room for the Dusk tip. */
+@media (max-height: 500px) {
+  .top-bar {
+    align-items: flex-start;
+  }
+  .map-panel {
+    --edge: max(14px, env(safe-area-inset-right));
+    left: auto;
+    right: var(--edge);
+    top: max(64px, calc(env(safe-area-inset-top) + 52px));
+    transform: none;
+    width: min(380px, calc(100vw - 382px - var(--edge)));
+    max-width: none;
+    max-height: none;
+    padding: 6px 8px;
+    display: grid;
+    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) 44px;
+    gap: 2px 4px;
+  }
+  .map-head {
+    display: contents;
+  }
+  .map-panel .close-btn {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+  }
+  .floor-tabs {
+    grid-area: 2 / 1 / 3 / 2;
+  }
+  .floor-tab {
+    padding: 2px 4px;
+    font-size: 10px;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    white-space: normal;
+  }
+  .map-panel .map-svg-wrap {
+    grid-area: 3 / 1 / 4 / 3;
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: auto;
+    margin-top: 2px;
+  }
+  .map-dot-hit {
+    r: 1.3px;
+  }
+}
+@media (max-height: 500px) and (max-width: 720px) {
+  .map-panel {
+    /* the Home pill is in the second row here: stay to its right */
+    width: calc(50vw - 48px - var(--edge));
+  }
+}
 /* overlays: tutorials let clicks through, modal screens do not */
 .ov {
   position: fixed;
@@ -1814,7 +1875,9 @@ function nearestMapDot(svg, e) {
   pt.x = e.clientX;
   pt.y = e.clientY;
   const p = pt.matrixTransform(ctm.inverse());
-  const reach = 0.85 * (parseFloat(svg.style.getPropertyValue('--k')) || 1);
+  // the hit radius comes from the stylesheet, which makes it larger on short screens
+  const hitR = parseFloat(getComputedStyle(svg.querySelector('.map-dot-hit')).r) || 0.85;
+  const reach = hitR * (parseFloat(svg.style.getPropertyValue('--k')) || 1);
   let best = null;
   let bestD = reach;
   svg.querySelectorAll('.map-dot-wrap').forEach(dot => {
@@ -2253,7 +2316,7 @@ navigateToScene(0, null);
 <div id="credit">experience built by Jared Pearlstein</div>
 <script>
 (function () {
-  var c = document.getElementById('credit'), o = [document.getElementById('mapPanel')];
+  var c = document.getElementById('credit'), o = [document.getElementById('mapPanel'), document.getElementById('duskTip')];
   function place() {
     c.style.bottom = '';
     for (var i = 0; i < 4; i++) {
@@ -2262,12 +2325,14 @@ navigateToScene(0, null);
         var b = e.getBoundingClientRect();
         if (b.width && b.height && a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom) d = Math.max(d, a.bottom - b.top + 6);
       });
-      if (!d) break;
+      // never climb onto the Day / Dusk switch when there is no clear space
+      if (!d || a.top - d < document.getElementById('lightSwitch').getBoundingClientRect().bottom) break;
       c.style.bottom = (parseFloat(getComputedStyle(c).bottom) + d) + 'px';
     }
   }
   addEventListener('resize', place);
   if (window.ResizeObserver) o.forEach(function (e) { new ResizeObserver(place).observe(e); });
+  o[1].addEventListener('transitionend', place); // the tip slides into its final place
   place();
 })();
 </script>
