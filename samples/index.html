@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#121312">
 <title>Renders | Already Made Studio</title>
-<meta name="description" content="Photoreal renders, finish comparisons and 3D floor plans built from architectural plans by Already Made Studio.">
+<meta name="description" content="Renders, finish comparisons and 3D floor plans built from architectural plans by Already Made Studio.">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/site.css">
 <style>
@@ -35,8 +35,7 @@
   .render-card:focus-visible .render-media { border-color: var(--accent); }
   .render-media img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
   .render-grid.lead-first figure:first-child .render-media img { aspect-ratio: 16 / 10; }
-  .render-media.fit-plan { background: #b2b2b0; }
-  .render-media.fit-plan img { object-fit: contain; }
+  .render-media.fit-wide img { aspect-ratio: auto; }
   .render-card figcaption {
     padding: 0.5rem 0 0;
     font-size: 0.9375rem;
@@ -81,24 +80,30 @@
   <section class="render-section" id="farmhouse-exterior" aria-labelledby="farmhouse-heading">
     <div class="wrap">
       <h2 id="farmhouse-heading">Farmhouse exterior</h2>
-      <p class="render-desc">Front and rear views.</p>
+      <p class="render-desc">Front and rear views, day and dusk.</p>
       <div class="render-grid lead-first">
         <figure>
           <a class="render-card" href="../images/samples/farmhouse-front.jpg">
-            <span class="render-media"><img src="../images/samples/farmhouse-front.jpg" srcset="../images/samples/farmhouse-front-800.jpg 800w, ../images/samples/farmhouse-front.jpg 1600w" sizes="(min-width: 1028px) 980px, calc(100vw - 48px)" width="1600" height="1067" alt="Farmhouse front, seen from a three-quarter angle" decoding="async" fetchpriority="high"></span>
-            <figcaption>Front, three-quarter view</figcaption>
-          </a>
-        </figure>
-        <figure>
-          <a class="render-card" href="../images/samples/farmhouse-front-straight.jpg">
-            <span class="render-media"><img src="../images/samples/farmhouse-front-straight.jpg" srcset="../images/samples/farmhouse-front-straight-800.jpg 800w, ../images/samples/farmhouse-front-straight.jpg 1600w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="1600" height="1067" alt="Farmhouse front, seen straight on" decoding="async"></span>
-            <figcaption>Front, straight on</figcaption>
+            <span class="render-media"><img src="../images/samples/farmhouse-front.jpg" srcset="../images/samples/farmhouse-front-1200.jpg 1200w, ../images/samples/farmhouse-front.jpg 2400w" sizes="(min-width: 1028px) 980px, calc(100vw - 48px)" width="2400" height="1600" alt="White farmhouse with a metal roof, front porch and attached garage, seen from the front" decoding="async" fetchpriority="high"></span>
+            <figcaption>Front, day</figcaption>
           </a>
         </figure>
         <figure>
           <a class="render-card" href="../images/samples/farmhouse-rear.jpg">
-            <span class="render-media"><img src="../images/samples/farmhouse-rear.jpg" srcset="../images/samples/farmhouse-rear-800.jpg 800w, ../images/samples/farmhouse-rear.jpg 1600w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="1600" height="1067" alt="Farmhouse rear, seen from a three-quarter angle" decoding="async"></span>
-            <figcaption>Rear, three-quarter view</figcaption>
+            <span class="render-media"><img src="../images/samples/farmhouse-rear.jpg" srcset="../images/samples/farmhouse-rear-1200.jpg 1200w, ../images/samples/farmhouse-rear.jpg 2400w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="2400" height="1600" alt="Back of the farmhouse seen across the spa and pool in daylight" loading="lazy" decoding="async"></span>
+            <figcaption>Rear, day</figcaption>
+          </a>
+        </figure>
+        <figure>
+          <a class="render-card" href="../images/samples/farmhouse-rear-dusk.jpg">
+            <span class="render-media"><img src="../images/samples/farmhouse-rear-dusk.jpg" srcset="../images/samples/farmhouse-rear-dusk-1200.jpg 1200w, ../images/samples/farmhouse-rear-dusk.jpg 2400w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="2400" height="1600" alt="Back of the farmhouse at dusk with lit windows and a lit spa" loading="lazy" decoding="async"></span>
+            <figcaption>Rear, dusk</figcaption>
+          </a>
+        </figure>
+        <figure class="render-span">
+          <a class="render-card" href="../images/samples/farmhouse-pool.jpg">
+            <span class="render-media"><img src="../images/samples/farmhouse-pool.jpg" srcset="../images/samples/farmhouse-pool-1200.jpg 1200w, ../images/samples/farmhouse-pool.jpg 2400w" sizes="(min-width: 1028px) 980px, calc(100vw - 48px)" width="2400" height="1600" alt="Pool with a rock waterfall, raised spa, lounge chairs and umbrella" loading="lazy" decoding="async"></span>
+            <figcaption>Pool and spa, day</figcaption>
           </a>
         </figure>
       </div>
@@ -108,18 +113,96 @@
   <section class="render-section" id="kitchen-finishes" aria-labelledby="kitchen-heading">
     <div class="wrap">
       <h2 id="kitchen-heading">Kitchen finish options</h2>
-      <p class="render-desc">The same kitchen shown in two cabinet and hardware finishes.</p>
+      <p class="render-desc">The same kitchen shown in two finishes.</p>
       <div class="render-grid">
-        <figure>
-          <a class="render-card" href="../images/samples/kitchen-option-a.jpg">
-            <span class="render-media"><img src="../images/samples/kitchen-option-a.jpg" srcset="../images/samples/kitchen-option-a-800.jpg 800w, ../images/samples/kitchen-option-a.jpg 1600w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="1600" height="1066" alt="Kitchen with white cabinets, white counters, wood-top island stools and chrome hardware" loading="lazy" decoding="async"></span>
-            <figcaption>Option A: white cabinets with chrome hardware</figcaption>
+        <figure class="render-span">
+          <a class="render-card" href="../images/samples/farmhouse-kitchen-finishes.jpg">
+            <span class="render-media fit-wide"><img src="../images/samples/farmhouse-kitchen-finishes.jpg" srcset="../images/samples/farmhouse-kitchen-finishes-1200.jpg 1200w, ../images/samples/farmhouse-kitchen-finishes.jpg 2400w" sizes="(min-width: 1028px) 980px, calc(100vw - 48px)" width="2400" height="851" alt="The same kitchen in two finishes: white cabinets on the left, green and oak cabinets on the right" loading="lazy" decoding="async"></span>
+            <figcaption>Finish A and finish B, side by side</figcaption>
           </a>
         </figure>
         <figure>
-          <a class="render-card" href="../images/samples/kitchen-option-b.jpg">
-            <span class="render-media"><img src="../images/samples/kitchen-option-b.jpg" srcset="../images/samples/kitchen-option-b-800.jpg 800w, ../images/samples/kitchen-option-b.jpg 1600w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="1600" height="1066" alt="Kitchen with green lower cabinets, light oak upper cabinets, brass hardware and wood-top island stools" loading="lazy" decoding="async"></span>
-            <figcaption>Option B: green and oak cabinets with brass hardware</figcaption>
+          <a class="render-card" href="../images/samples/farmhouse-kitchen-finish-a.jpg">
+            <span class="render-media"><img src="../images/samples/farmhouse-kitchen-finish-a.jpg" srcset="../images/samples/farmhouse-kitchen-finish-a-1200.jpg 1200w, ../images/samples/farmhouse-kitchen-finish-a.jpg 2400w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="2400" height="1600" alt="Kitchen with white cabinets, white counters, a steel hood and round leather stools" loading="lazy" decoding="async"></span>
+            <figcaption>Finish A: white cabinets with a steel hood</figcaption>
+          </a>
+        </figure>
+        <figure>
+          <a class="render-card" href="../images/samples/farmhouse-kitchen-finish-b.jpg">
+            <span class="render-media"><img src="../images/samples/farmhouse-kitchen-finish-b.jpg" srcset="../images/samples/farmhouse-kitchen-finish-b-1200.jpg 1200w, ../images/samples/farmhouse-kitchen-finish-b.jpg 2400w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="2400" height="1600" alt="Kitchen with green lower cabinets, oak upper cabinets, marble counters and a brass hood" loading="lazy" decoding="async"></span>
+            <figcaption>Finish B: green and oak cabinets with a brass hood</figcaption>
+          </a>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="render-section" id="farmhouse-interiors" aria-labelledby="interiors-heading">
+    <div class="wrap">
+      <h2 id="interiors-heading">Farmhouse interiors</h2>
+      <p class="render-desc">Living room, kitchen, dining room, primary bedroom and primary bath.</p>
+      <div class="render-grid">
+        <figure class="render-span">
+          <a class="render-card" href="../images/samples/farmhouse-living.jpg">
+            <span class="render-media"><img src="../images/samples/farmhouse-living.jpg" srcset="../images/samples/farmhouse-living-1200.jpg 1200w, ../images/samples/farmhouse-living.jpg 2400w" sizes="(min-width: 1028px) 980px, calc(100vw - 48px)" width="2400" height="1600" alt="Living room with a dark leather sofa, a wood and stone coffee table and an armchair" loading="lazy" decoding="async"></span>
+            <figcaption>Living room</figcaption>
+          </a>
+        </figure>
+        <figure>
+          <a class="render-card" href="../images/samples/farmhouse-kitchen.jpg">
+            <span class="render-media"><img src="../images/samples/farmhouse-kitchen.jpg" srcset="../images/samples/farmhouse-kitchen-1200.jpg 1200w, ../images/samples/farmhouse-kitchen.jpg 2400w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="2400" height="1600" alt="White farmhouse kitchen with an island, three stools and globe pendant lights" loading="lazy" decoding="async"></span>
+            <figcaption>Kitchen</figcaption>
+          </a>
+        </figure>
+        <figure>
+          <a class="render-card" href="../images/samples/farmhouse-kitchen-range.jpg">
+            <span class="render-media"><img src="../images/samples/farmhouse-kitchen-range.jpg" srcset="../images/samples/farmhouse-kitchen-range-1200.jpg 1200w, ../images/samples/farmhouse-kitchen-range.jpg 2400w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="2400" height="1600" alt="Range and metal hood between white cabinets, with the island in front" loading="lazy" decoding="async"></span>
+            <figcaption>Kitchen island and range</figcaption>
+          </a>
+        </figure>
+        <figure>
+          <a class="render-card" href="../images/samples/farmhouse-dining.jpg">
+            <span class="render-media"><img src="../images/samples/farmhouse-dining.jpg" srcset="../images/samples/farmhouse-dining-1200.jpg 1200w, ../images/samples/farmhouse-dining.jpg 2400w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="2400" height="1600" alt="Wood dining table with dark upholstered chairs and a breakfast nook by the bay window" loading="lazy" decoding="async"></span>
+            <figcaption>Dining room and nook</figcaption>
+          </a>
+        </figure>
+        <figure>
+          <a class="render-card" href="../images/samples/farmhouse-primary-bedroom.jpg">
+            <span class="render-media"><img src="../images/samples/farmhouse-primary-bedroom.jpg" srcset="../images/samples/farmhouse-primary-bedroom-1200.jpg 1200w, ../images/samples/farmhouse-primary-bedroom.jpg 2400w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="2400" height="1600" alt="Primary bedroom with a wood slat wall, low wood bed, bench and paper lantern lights" loading="lazy" decoding="async"></span>
+            <figcaption>Primary bedroom</figcaption>
+          </a>
+        </figure>
+        <figure>
+          <a class="render-card" href="../images/samples/farmhouse-primary-bath.jpg">
+            <span class="render-media"><img src="../images/samples/farmhouse-primary-bath.jpg" srcset="../images/samples/farmhouse-primary-bath-1200.jpg 1200w, ../images/samples/farmhouse-primary-bath.jpg 2400w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="2400" height="1600" alt="Primary bath with a freestanding tub, brass tub filler and glass shower" loading="lazy" decoding="async"></span>
+            <figcaption>Primary bath</figcaption>
+          </a>
+        </figure>
+        <figure>
+          <a class="render-card" href="../images/samples/farmhouse-primary-vanity.jpg">
+            <span class="render-media"><img src="../images/samples/farmhouse-primary-vanity.jpg" srcset="../images/samples/farmhouse-primary-vanity-1200.jpg 1200w, ../images/samples/farmhouse-primary-vanity.jpg 2400w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="2400" height="1600" alt="Fluted wood vanity with two vessel sinks, brass faucets and two round mirrors" loading="lazy" decoding="async"></span>
+            <figcaption>Primary bath vanity</figcaption>
+          </a>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="render-section" id="yard-dusk" aria-labelledby="yard-heading">
+    <div class="wrap">
+      <h2 id="yard-heading">Yard at dusk</h2>
+      <p class="render-desc">Fire pit and deck in evening light.</p>
+      <div class="render-grid">
+        <figure>
+          <a class="render-card" href="../images/samples/farmhouse-fire-pit-dusk.jpg">
+            <span class="render-media"><img src="../images/samples/farmhouse-fire-pit-dusk.jpg" srcset="../images/samples/farmhouse-fire-pit-dusk-1200.jpg 1200w, ../images/samples/farmhouse-fire-pit-dusk.jpg 2400w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="2400" height="1600" alt="Lit fire pit with four chairs and a curved stone seat wall behind the farmhouse at dusk" loading="lazy" decoding="async"></span>
+            <figcaption>Fire pit</figcaption>
+          </a>
+        </figure>
+        <figure>
+          <a class="render-card" href="../images/samples/farmhouse-deck-dusk.jpg">
+            <span class="render-media"><img src="../images/samples/farmhouse-deck-dusk.jpg" srcset="../images/samples/farmhouse-deck-dusk-1200.jpg 1200w, ../images/samples/farmhouse-deck-dusk.jpg 2400w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="2400" height="1600" alt="Farmhouse deck at dusk with outdoor seating and a lit pergola" loading="lazy" decoding="async"></span>
+            <figcaption>Deck</figcaption>
           </a>
         </figure>
       </div>
@@ -132,32 +215,32 @@
       <p class="render-desc">Dental practice: exterior, waiting room, operatory and 3D floor plan.</p>
       <div class="render-grid">
         <figure>
-          <a class="render-card" href="../images/samples/dental-entry.jpg">
-            <span class="render-media"><img src="../images/samples/dental-entry.jpg" srcset="../images/samples/dental-entry-800.jpg 800w, ../images/samples/dental-entry.jpg 1600w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="1600" height="1067" alt="Dental office exterior at the front entry" loading="lazy" decoding="async"></span>
+          <a class="render-card" href="../images/samples/dental-front-entry.jpg">
+            <span class="render-media"><img src="../images/samples/dental-front-entry.jpg" srcset="../images/samples/dental-front-entry-1200.jpg 1200w, ../images/samples/dental-front-entry.jpg 2400w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="2400" height="1600" alt="Dental office exterior with wood siding, a covered front entry and parking" loading="lazy" decoding="async"></span>
             <figcaption>Front entry</figcaption>
           </a>
         </figure>
         <figure>
           <a class="render-card" href="../images/samples/dental-aerial.jpg">
-            <span class="render-media"><img src="../images/samples/dental-aerial.jpg" srcset="../images/samples/dental-aerial-800.jpg 800w, ../images/samples/dental-aerial.jpg 1600w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="1600" height="1067" alt="Dental office building seen from above" loading="lazy" decoding="async"></span>
+            <span class="render-media"><img src="../images/samples/dental-aerial.jpg" srcset="../images/samples/dental-aerial-1200.jpg 1200w, ../images/samples/dental-aerial.jpg 2400w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="2400" height="1600" alt="Dental office building and parking lot seen from above" loading="lazy" decoding="async"></span>
             <figcaption>Aerial view</figcaption>
           </a>
         </figure>
         <figure>
           <a class="render-card" href="../images/samples/dental-waiting-room.jpg">
-            <span class="render-media"><img src="../images/samples/dental-waiting-room.jpg" srcset="../images/samples/dental-waiting-room-800.jpg 800w, ../images/samples/dental-waiting-room.jpg 1600w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="1600" height="1067" alt="Dental office waiting room with seating and front desk" loading="lazy" decoding="async"></span>
+            <span class="render-media"><img src="../images/samples/dental-waiting-room.jpg" srcset="../images/samples/dental-waiting-room-1200.jpg 1200w, ../images/samples/dental-waiting-room.jpg 2400w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="2400" height="1600" alt="Dental office waiting room with green chairs, a wall of windows and the front desk beyond" loading="lazy" decoding="async"></span>
             <figcaption>Waiting room</figcaption>
           </a>
         </figure>
         <figure>
           <a class="render-card" href="../images/samples/dental-operatory.jpg">
-            <span class="render-media"><img src="../images/samples/dental-operatory.jpg" srcset="../images/samples/dental-operatory-800.jpg 800w, ../images/samples/dental-operatory.jpg 1600w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="1600" height="1067" alt="Dental operatory with patient chair and equipment" loading="lazy" decoding="async"></span>
+            <span class="render-media"><img src="../images/samples/dental-operatory.jpg" srcset="../images/samples/dental-operatory-1200.jpg 1200w, ../images/samples/dental-operatory.jpg 2400w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="2400" height="1600" alt="Dental operatory with a green patient chair, oak cabinets and corner windows" loading="lazy" decoding="async"></span>
             <figcaption>Operatory</figcaption>
           </a>
         </figure>
         <figure class="render-span">
           <a class="render-card" href="../images/samples/dental-floor-plan.jpg">
-            <span class="render-media"><img src="../images/samples/dental-floor-plan.jpg" srcset="../images/samples/dental-floor-plan-800.jpg 800w, ../images/samples/dental-floor-plan.jpg 1600w" sizes="(min-width: 1028px) 980px, calc(100vw - 48px)" width="1600" height="1067" alt="3D floor plan of the dental office" loading="lazy" decoding="async"></span>
+            <span class="render-media"><img src="../images/samples/dental-floor-plan.jpg" srcset="../images/samples/dental-floor-plan-1200.jpg 1200w, ../images/samples/dental-floor-plan.jpg 2400w" sizes="(min-width: 1028px) 980px, calc(100vw - 48px)" width="2400" height="1600" alt="3D floor plan of the dental office with each room labeled" loading="lazy" decoding="async"></span>
             <figcaption>3D floor plan</figcaption>
           </a>
         </figure>
@@ -172,49 +255,49 @@
       <div class="render-grid">
         <figure>
           <a class="render-card" href="../images/samples/apartment-plan-top.jpg">
-            <span class="render-media fit-plan"><img src="../images/samples/apartment-plan-top.jpg" srcset="../images/samples/apartment-plan-top-800.jpg 800w, ../images/samples/apartment-plan-top.jpg 1600w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="1600" height="1600" alt="3D floor plan of the two-bedroom apartment, seen from above" loading="lazy" decoding="async"></span>
+            <span class="render-media"><img src="../images/samples/apartment-plan-top.jpg" srcset="../images/samples/apartment-plan-top-1200.jpg 1200w, ../images/samples/apartment-plan-top.jpg 2400w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="2400" height="1600" alt="3D floor plan of the two-bedroom apartment, seen from above" loading="lazy" decoding="async"></span>
             <figcaption>3D floor plan, top view</figcaption>
           </a>
         </figure>
         <figure>
           <a class="render-card" href="../images/samples/apartment-plan-angled.jpg">
-            <span class="render-media"><img src="../images/samples/apartment-plan-angled.jpg" srcset="../images/samples/apartment-plan-angled-800.jpg 800w, ../images/samples/apartment-plan-angled.jpg 1600w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="1600" height="1067" alt="3D floor plan of the apartment, seen from an angle" loading="lazy" decoding="async"></span>
+            <span class="render-media"><img src="../images/samples/apartment-plan-angled.jpg" srcset="../images/samples/apartment-plan-angled-1200.jpg 1200w, ../images/samples/apartment-plan-angled.jpg 2400w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="2400" height="1600" alt="3D floor plan of the apartment and its balcony, seen from an angle" loading="lazy" decoding="async"></span>
             <figcaption>3D floor plan, angled view</figcaption>
           </a>
         </figure>
         <figure>
           <a class="render-card" href="../images/samples/apartment-living.jpg">
-            <span class="render-media"><img src="../images/samples/apartment-living.jpg" srcset="../images/samples/apartment-living-800.jpg 800w, ../images/samples/apartment-living.jpg 1600w" sizes="(min-width: 1028px) 476px, (min-width: 720px) calc(50vw - 38px), calc(100vw - 48px)" width="1600" height="1067" alt="Furnished living room with sofa, accent chair, TV console and balcony doors" loading="lazy" decoding="async"></span>
+            <span class="render-media"><img src="../images/samples/apartment-living.jpg" srcset="../images/samples/apartment-living-1200.jpg 1200w, ../images/samples/apartment-living.jpg 2400w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="2400" height="1600" alt="Living room with a light sofa, leather armchair, TV console and balcony doors" loading="lazy" decoding="async"></span>
             <figcaption>Living room</figcaption>
           </a>
         </figure>
         <figure>
           <a class="render-card" href="../images/samples/apartment-kitchen.jpg">
-            <span class="render-media"><img src="../images/samples/apartment-kitchen.jpg" srcset="../images/samples/apartment-kitchen-800.jpg 800w, ../images/samples/apartment-kitchen.jpg 1600w" sizes="(min-width: 1028px) 476px, (min-width: 720px) calc(50vw - 38px), calc(100vw - 48px)" width="1600" height="1067" alt="Apartment kitchen with cabinets and counters" loading="lazy" decoding="async"></span>
+            <span class="render-media"><img src="../images/samples/apartment-kitchen.jpg" srcset="../images/samples/apartment-kitchen-1200.jpg 1200w, ../images/samples/apartment-kitchen.jpg 2400w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="2400" height="1600" alt="Apartment kitchen with white upper cabinets, a fluted wood island and three stools" loading="lazy" decoding="async"></span>
             <figcaption>Kitchen</figcaption>
           </a>
         </figure>
         <figure>
           <a class="render-card" href="../images/samples/apartment-dining.jpg">
-            <span class="render-media"><img src="../images/samples/apartment-dining.jpg" srcset="../images/samples/apartment-dining-800.jpg 800w, ../images/samples/apartment-dining.jpg 1600w" sizes="(min-width: 1028px) 476px, (min-width: 720px) calc(50vw - 38px), calc(100vw - 48px)" width="1600" height="1067" alt="Dining area with table and chairs" loading="lazy" decoding="async"></span>
+            <span class="render-media"><img src="../images/samples/apartment-dining.jpg" srcset="../images/samples/apartment-dining-1200.jpg 1200w, ../images/samples/apartment-dining.jpg 2400w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="2400" height="1600" alt="Dining table with light chairs, with the living room and balcony doors beyond" loading="lazy" decoding="async"></span>
             <figcaption>Dining</figcaption>
           </a>
         </figure>
         <figure>
           <a class="render-card" href="../images/samples/apartment-primary-bedroom.jpg">
-            <span class="render-media"><img src="../images/samples/apartment-primary-bedroom.jpg" srcset="../images/samples/apartment-primary-bedroom-800.jpg 800w, ../images/samples/apartment-primary-bedroom.jpg 1600w" sizes="(min-width: 1028px) 476px, (min-width: 720px) calc(50vw - 38px), calc(100vw - 48px)" width="1600" height="1067" alt="Furnished primary bedroom" loading="lazy" decoding="async"></span>
+            <span class="render-media"><img src="../images/samples/apartment-primary-bedroom.jpg" srcset="../images/samples/apartment-primary-bedroom-1200.jpg 1200w, ../images/samples/apartment-primary-bedroom.jpg 2400w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="2400" height="1600" alt="Primary bedroom with a green throw on the bed, wood nightstands and a large window" loading="lazy" decoding="async"></span>
             <figcaption>Primary bedroom</figcaption>
           </a>
         </figure>
         <figure>
           <a class="render-card" href="../images/samples/apartment-bedroom-2.jpg">
-            <span class="render-media"><img src="../images/samples/apartment-bedroom-2.jpg" srcset="../images/samples/apartment-bedroom-2-800.jpg 800w, ../images/samples/apartment-bedroom-2.jpg 1600w" sizes="(min-width: 1028px) 476px, (min-width: 720px) calc(50vw - 38px), calc(100vw - 48px)" width="1600" height="1067" alt="Furnished second bedroom" loading="lazy" decoding="async"></span>
+            <span class="render-media"><img src="../images/samples/apartment-bedroom-2.jpg" srcset="../images/samples/apartment-bedroom-2-1200.jpg 1200w, ../images/samples/apartment-bedroom-2.jpg 2400w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="2400" height="1600" alt="Second bedroom with an orange throw on the bed and a wood desk and chair" loading="lazy" decoding="async"></span>
             <figcaption>Bedroom 2</figcaption>
           </a>
         </figure>
         <figure>
           <a class="render-card" href="../images/samples/apartment-primary-bath.jpg">
-            <span class="render-media"><img src="../images/samples/apartment-primary-bath.jpg" srcset="../images/samples/apartment-primary-bath-800.jpg 800w, ../images/samples/apartment-primary-bath.jpg 1600w" sizes="(min-width: 1028px) 476px, (min-width: 720px) calc(50vw - 38px), calc(100vw - 48px)" width="1600" height="1067" alt="Primary bathroom with a long wood vanity and mirror" loading="lazy" decoding="async"></span>
+            <span class="render-media"><img src="../images/samples/apartment-primary-bath.jpg" srcset="../images/samples/apartment-primary-bath-1200.jpg 1200w, ../images/samples/apartment-primary-bath.jpg 2400w" sizes="(min-width: 1028px) 478px, (min-width: 720px) calc(50vw - 36px), calc(100vw - 48px)" width="2400" height="1600" alt="Primary bath with a long wood vanity, wide mirror and green tile shower" loading="lazy" decoding="async"></span>
             <figcaption>Primary bath</figcaption>
           </a>
         </figure>
