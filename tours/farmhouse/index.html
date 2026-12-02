@@ -182,7 +182,7 @@ h1.tour-title {
   position: absolute;
   pointer-events: auto;
   transform: translate(-50%, -50%);
-  /* T35: the drawn marker is --hs wide (26px near, smaller far away); the button itself stays a
+  /* The drawn marker is --hs wide (26px near, smaller far away); the button itself stays a
      larger invisible tap target */
   --hs: 26px;
   width: 34px;
@@ -293,7 +293,7 @@ h1.tour-title {
     max-width: 16ch;
   }
 }
-/* T35: a label that would cover a nearer spot's label stays hidden until hover or focus */
+/* A label that would cover a nearer spot's label stays hidden until hover or focus */
 .hotspot.label-yield .hotspot-label {
   opacity: 0;
 }
@@ -539,7 +539,7 @@ h1.tour-title {
   background: var(--accent);
   color: #121312;
 }
-/* T46: Day / Dusk tip, dropped down from the switch (placed by placeDuskTip) */
+/* Day / Dusk tip, dropped down from the switch (placed by placeDuskTip) */
 .light-switch.pulse {
   animation: lightPulse 1.6s ease-in-out infinite;
 }
@@ -802,7 +802,7 @@ h1.tour-title {
     top: max(116px, calc(env(safe-area-inset-top) + 104px));
   }
 }
-/* T47: the floor plan always stays below the top right buttons. Windows a little too short for the
+/* The floor plan always stays below the top right buttons. Windows a little too short for the
    whole Yard plan only shrink that drawing. */
 @media (min-width: 720px) and (min-height: 500.02px) {
   .floor-plan-svg {
@@ -1298,7 +1298,7 @@ let duskTipTimer = 0;
 let duskTipUntil = 0;
 let duskTipLeft = 0;
 let duskTipHeld = false;
-let duskTipWaiting = false; // T50b: the yard tip is due, but Rooms is covering the switch
+let duskTipWaiting = false; // the yard tip is due, but Rooms is covering the switch
 
 const canvas = document.getElementById('view');
 let gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' });
@@ -1595,7 +1595,7 @@ function updateHotspotPositions() {
   resolveLabelOverlap();
 }
 
-// T35: where two shown labels would overlap, only the nearer spot keeps its label; the other keeps
+// Where two shown labels would overlap, only the nearer spot keeps its label; the other keeps
 // its marker and shows its label on hover or focus (.label-yield).
 const coarsePointer = window.matchMedia('(pointer: coarse)');
 function resolveLabelOverlap() {
@@ -1616,7 +1616,7 @@ function resolveLabelOverlap() {
   });
 }
 
-// T35: far markers are drawn a little smaller (perspective), 26px at 2 m or nearer down to 20px at 9 m or more
+// Far markers are drawn a little smaller (perspective), 26px at 2 m or nearer down to 20px at 9 m or more
 function markerSize(dist) {
   const t = Math.max(0, Math.min(1, (dist - 2) / 7));
   return Math.round(26 - 6 * t);
@@ -1643,7 +1643,7 @@ function renderHotspots() {
     const vec = calculateHotspotVector(currentScene, dest, link);
     btn.hsDist = vec.dist;
     btn.style.setProperty('--hs', markerSize(vec.dist) + 'px');
-    // T43: arrive on the destination's start view (the view Rooms and the map open on); a scene
+    // Arrive on the destination's start view (the view Rooms and the map open on); a scene
     // without one keeps arriving facing the way you walked (from the doorway aim to the spot)
     const hasStart = dest.startYaw !== null && dest.startYaw !== undefined;
     const arriveYaw = hasStart ? dest.startYaw * RAD
@@ -1956,7 +1956,7 @@ function setMenuOpen(open) {
   toggleMenuBtn.setAttribute('aria-expanded', String(open));
   menuPanel.hidden = !open;
   fitLightSwitch();
-  // T50: if Rooms just covered the switch, tuck the open dusk tip away until the panel closes
+  // If Rooms just covered the switch, tuck the open dusk tip away until the panel closes
   if (open && scenes[active] && scenes[active].dusk && lightSwitch.hidden) holdDuskTipForMenu();
 }
 
@@ -2163,14 +2163,14 @@ lightSwitch.querySelectorAll('button').forEach(b => {
   });
 });
 
-// T46: once per page load, on the first yard scene with the switch, after any intro or tutorial closes
+// Once per page load, on the first yard scene with the switch, after any intro or tutorial closes
 const duskTip = document.getElementById('duskTip');
 
 function boxesMeet(a, b) {
   return a.width > 0 && b.width > 0 && a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom;
 }
 
-// T50: the switch lives in the top bar, which paints over the Rooms panel. Hide it only while that panel covers it.
+// The switch lives in the top bar, which paints over the Rooms panel. Hide it only while that panel covers it.
 function fitLightSwitch() {
   const want = !!(scenes[active] && scenes[active].dusk);
   if (!want) {
@@ -2183,7 +2183,7 @@ function fitLightSwitch() {
   lightSwitch.hidden = cover;
   if (!cover) {
     releaseDuskTipForMenu();
-    // T50b: a tip that waited for Rooms now gets its full 8 seconds
+    // A tip that waited for Rooms now gets its full 8 seconds
     if (duskTipWaiting) showDuskTip();
   }
 }
@@ -2227,7 +2227,7 @@ function showDuskTip() {
   const sc = scenes[active];
   if (duskTipDone || !sceneLoaded || transitioning || sc.floor !== 2 || !sc.dusk) return;
   if (document.querySelector('.ov:not([hidden])')) return;
-  // T50b: Rooms is already open and covering the switch. Hold the tip. It has not been seen yet.
+  // Rooms is already open and covering the switch. Hold the tip. It has not been seen yet.
   lightSwitch.hidden = false;
   const cover = !menuPanel.hidden && boxesMeet(lightSwitch.getBoundingClientRect(), menuPanel.getBoundingClientRect());
   if (cover) {
