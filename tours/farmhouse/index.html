@@ -1295,6 +1295,10 @@ let shownDusk = false;
 let lightDirty = false;
 let duskTipDone = false;
 let duskTipTimer = 0;
+let duskTipUntil = 0;
+let duskTipLeft = 0;
+let duskTipHeld = false;
+let duskTipWaiting = false; // T50b: the yard tip is due, but Rooms is covering the switch
 
 const canvas = document.getElementById('view');
 let gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' });
@@ -1951,6 +1955,9 @@ function setMenuOpen(open) {
   if (open && isNarrow()) setMapOpen(false);
   toggleMenuBtn.setAttribute('aria-expanded', String(open));
   menuPanel.hidden = !open;
+  fitLightSwitch();
+  // T50: if Rooms just covered the switch, tuck the open dusk tip away until the panel closes
+  if (open && scenes[active] && scenes[active].dusk && lightSwitch.hidden) holdDuskTipForMenu();
 }
 
 function setMapOpen(open) {
@@ -2112,7 +2119,7 @@ function showFloor(f) {
 
 function syncFloorUi(idx) {
   showFloor(scenes[idx].floor);
-  lightSwitch.hidden = !scenes[idx].dusk;
+  fitLightSwitch();
 }
 
 floors.forEach((f, i) => {
@@ -2159,6 +2166,51 @@ lightSwitch.querySelectorAll('button').forEach(b => {
 // T46: once per page load, on the first yard scene with the switch, after any intro or tutorial closes
 const duskTip = document.getElementById('duskTip');
 
+function boxesMeet(a, b) {
+  return a.width > 0 && b.width > 0 && a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom;
+}
+
+// T50: the switch lives in the top bar, which paints over the Rooms panel. Hide it only while that panel covers it.
+function fitLightSwitch() {
+  const want = !!(scenes[active] && scenes[active].dusk);
+  if (!want) {
+    lightSwitch.hidden = true;
+    return;
+  }
+  lightSwitch.hidden = false;
+  const cover = !menuPanel.hidden && boxesMeet(lightSwitch.getBoundingClientRect(), menuPanel.getBoundingClientRect());
+  if (!duskTip.hidden) placeDuskTip();
+  lightSwitch.hidden = cover;
+  if (!cover) {
+    releaseDuskTipForMenu();
+    // T50b: a tip that waited for Rooms now gets its full 8 seconds
+    if (duskTipWaiting) showDuskTip();
+  }
+}
+
+function holdDuskTipForMenu() {
+  if (duskTipHeld || !duskTip.classList.contains('show')) return;
+  duskTipHeld = true;
+  duskTipLeft = Math.max(0, duskTipUntil - performance.now());
+  clearTimeout(duskTipTimer);
+  duskTip.classList.remove('show');
+  lightSwitch.classList.remove('pulse');
+  duskTip.hidden = true;
+}
+
+function releaseDuskTipForMenu() {
+  if (!duskTipHeld || lightSwitch.hidden) return;
+  duskTipHeld = false;
+  if (duskTipLeft <= 40) return;
+  duskTip.hidden = false;
+  placeDuskTip();
+  duskTip.getBoundingClientRect();
+  duskTip.classList.add('show');
+  lightSwitch.classList.add('pulse');
+  duskTipUntil = performance.now() + duskTipLeft;
+  duskTipTimer = setTimeout(closeDuskTip, duskTipLeft);
+}
+
 function placeDuskTip() {
   if (duskTip.hidden || lightSwitch.hidden) return;
   const sw = lightSwitch.getBoundingClientRect();
@@ -2175,16 +2227,37 @@ function showDuskTip() {
   const sc = scenes[active];
   if (duskTipDone || !sceneLoaded || transitioning || sc.floor !== 2 || !sc.dusk) return;
   if (document.querySelector('.ov:not([hidden])')) return;
+  // T50b: Rooms is already open and covering the switch. Hold the tip. It has not been seen yet.
+  lightSwitch.hidden = false;
+  const cover = !menuPanel.hidden && boxesMeet(lightSwitch.getBoundingClientRect(), menuPanel.getBoundingClientRect());
+  if (cover) {
+    lightSwitch.hidden = true;
+    duskTipWaiting = true;
+    return;
+  }
+  duskTipWaiting = false;
   duskTipDone = true;
   duskTip.hidden = false;
   placeDuskTip();
   duskTip.getBoundingClientRect(); // start the transition from the closed state
   duskTip.classList.add('show');
   lightSwitch.classList.add('pulse');
+  duskTipUntil = performance.now() + 8000;
   duskTipTimer = setTimeout(closeDuskTip, 8000);
+  fitLightSwitch();
 }
 
 function closeDuskTip() {
+  // Leaving drops a tip that was only waiting, so a later yard spot can still show it.
+  duskTipWaiting = false;
+  if (duskTipHeld) {
+    duskTipHeld = false;
+    clearTimeout(duskTipTimer);
+    duskTip.classList.remove('show');
+    lightSwitch.classList.remove('pulse');
+    duskTip.hidden = true;
+    return;
+  }
   if (!duskTip.classList.contains('show')) return;
   clearTimeout(duskTipTimer);
   duskTip.classList.remove('show');
@@ -2193,7 +2266,10 @@ function closeDuskTip() {
 }
 
 duskTip.addEventListener('click', closeDuskTip);
-window.addEventListener('resize', placeDuskTip);
+window.addEventListener('resize', () => {
+  fitLightSwitch();
+  placeDuskTip();
+});
 
 window.addEventListener('resize', resize);
 resize();
