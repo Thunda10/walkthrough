@@ -1329,6 +1329,7 @@ let duskTipUntil = 0;
 let duskTipLeft = 0;
 let duskTipHeld = false;
 let duskTipWaiting = false; // the yard tip is due, but Rooms is covering the switch
+let deepDuskSpot = -1; // a dusk link already opened on this spot, so the tip waits for a later one
 
 const canvas = document.getElementById('view');
 let gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' });
@@ -2186,8 +2187,9 @@ function setDusk(on) {
 }
 lightSwitch.querySelectorAll('button').forEach(b => {
   b.addEventListener('click', () => {
-    // using the switch in the yard closes the tip, or means it is not needed if it was still waiting
-    if (scenes[active].floor === 2) duskTipDone = true;
+    // using the switch in the yard closes the tip, or means it is not needed if it was still waiting.
+    // A dusk link already opened on this spot, so the tip can still show later on another yard spot.
+    if (scenes[active].floor === 2 && active !== deepDuskSpot) duskTipDone = true;
     closeDuskTip();
     setDusk(b.dataset.light === 'dusk');
   });
@@ -2256,6 +2258,9 @@ function placeDuskTip() {
 function showDuskTip() {
   const sc = scenes[active];
   if (duskTipDone || !sceneLoaded || transitioning || sc.floor !== 2 || !sc.dusk) return;
+  // A page that opened in Dusk from a link has already met Dusk on that spot.
+  // The tip stays off there, and on a later yard spot only while Day is active.
+  if (deepDuskSpot >= 0 && (active === deepDuskSpot || duskOn)) return;
   if (document.querySelector('.ov:not([hidden])')) return;
   // Rooms is already open and covering the switch. Hold the tip. It has not been seen yet.
   lightSwitch.hidden = false;
@@ -2304,9 +2309,41 @@ window.addEventListener('resize', () => {
 window.addEventListener('resize', resize);
 resize();
 
-yaw = -10 * Math.PI / 180;
-pitch = -6 * Math.PI / 180;
-navigateToScene(0, null);
+// A link from a still: ?spot=<scene name>&yaw=<deg>&pitch=<deg>&mode=dusk
+// mode is optional, and only on a spot that has the Day / Dusk switch.
+// Anything missing or unknown opens the normal start. Pitch stays inside the view limits.
+// The address bar is left as the visitor opened it.
+(function openFromLink() {
+  const lim = 89 * Math.PI / 180;
+  let params = null;
+  try { params = new URLSearchParams(window.location.search); } catch (err) { params = null; }
+  function num(key) {
+    if (!params || !params.has(key)) return NaN;
+    const raw = params.get(key);
+    if (raw === null || String(raw).trim() === '') return NaN;
+    return Number(raw);
+  }
+  const spot = params ? params.get('spot') : null;
+  const idx = spot ? sceneMap.get(spot) : undefined;
+  const yawDeg = num('yaw');
+  const pitchDeg = num('pitch');
+  if (idx === undefined || !Number.isFinite(yawDeg) || !Number.isFinite(pitchDeg)) {
+    yaw = -10 * Math.PI / 180;
+    pitch = -6 * Math.PI / 180;
+    navigateToScene(0, null);
+    return;
+  }
+  if (params.get('mode') === 'dusk' && scenes[idx].dusk) {
+    duskOn = true;
+    deepDuskSpot = idx;
+    lightSwitch.querySelectorAll('button').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.dataset.light === 'dusk'));
+    });
+  }
+  yaw = yawDeg * RAD;
+  pitch = Math.max(-lim, Math.min(lim, pitchDeg * RAD));
+  navigateToScene(idx, yaw, { pitch: pitch });
+})();
 
 // onboarding, rotate prompt, and tutorials (same behavior and storage rule as the walkthrough houses)
 (() => {

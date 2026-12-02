@@ -340,7 +340,10 @@
 <dialog class="lightbox" id="lightbox" aria-label="Full size render">
   <div class="lb-head">
     <span class="lb-count" id="lbCount"></span>
-    <button type="button" class="lb-close" id="lbClose" aria-label="Close">Close</button>
+    <span class="lb-actions">
+      <a class="lb-360" id="lb360" hidden>View in 360</a>
+      <button type="button" class="lb-close" id="lbClose" aria-label="Close">Close</button>
+    </span>
   </div>
   <div class="lb-stage" id="lbStage">
     <img class="lb-img" id="lbImg" alt="">
@@ -361,6 +364,7 @@
   </div>
 </footer>
 
+<link rel="stylesheet" href="../assets/view%20in%20360.css">
 <script src="../assets/nav.js" defer></script>
 <script>
 (function(){
@@ -419,5 +423,6 @@ window.addEventListener("hashchange",function(){if(dlg.open)dlg.close()});
 window.addEventListener("pagehide",function(){if(dlg.open)dlg.close();else unlockScroll()});
 })();
 </script>
+<script src="../assets/view%20in%20360.js"></script>
 </body>
 </html>
