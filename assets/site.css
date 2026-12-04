@@ -418,14 +418,7 @@ figcaption {
   margin: 2rem 0 0;
 }
 .work-grid.weighted {
-  grid-template-columns: 1.45fr 1fr;
-}
-.work-grid.weighted .work-media {
-  height: 20rem;
-}
-.work-grid.weighted .work-media img {
-  height: 100%;
-  aspect-ratio: auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .gallery-grid {
   display: grid;
@@ -707,8 +700,6 @@ dialog.lightbox[open] { display: flex; flex-direction: column; gap: 0.875rem; }
   .hero { padding: 2rem 0 2.5rem; }
   .hero-shot { margin-top: 1.25rem; }
   .work-grid, .work-grid.weighted, .gallery-grid { grid-template-columns: 1fr; margin-top: 1.5rem; gap: 1.25rem; }
-  .work-grid.weighted .work-media { height: auto; }
-  .work-grid.weighted .work-media img { height: auto; aspect-ratio: 3 / 2; }
   .gallery-grid { gap: 1.75rem; }
   .work-body { padding: 1.125rem 1.25rem; }
   .work-card.featured { grid-template-columns: 1fr; margin-top: 1.5rem; }

@@ -65,7 +65,7 @@
     <a class="contact-btn" href="#contact">Contact</a>
     <nav aria-label="Main">
       <button class="menu" type="button" aria-expanded="false" aria-controls="navlinks">Menu</button>
-      <div class="links" id="navlinks"><a href="#tours">360 tours</a><a href="#walkthroughs">Walkthroughs</a><a href="#renders">Renders</a><a href="#plan-work">Plan work</a></div>
+      <div class="links" id="navlinks"><a href="#tours">360 tours</a><a href="#renders">Renders</a><a href="#walkthroughs">Walkthroughs</a><a href="#plan-work">Plan work</a></div>
     </nav>
   </div>
 </header>
@@ -76,8 +76,8 @@
     <div class="wrap">
       <h1>Photoreal renders and 360 tours from your plans</h1>
       <p class="section-intro">See it already made, before it's built.</p>
-      <a class="hero-shot" href="tours/farmhouse/">
-        <img src="images/farmhouse-tour-start-2400.jpg" srcset="images/farmhouse-tour-start-1600.jpg 1600w, images/farmhouse-tour-start-2400.jpg 2400w, images/farmhouse-tour-start-3200.jpg 3200w" sizes="(min-width: 1028px) 980px, (min-width: 441px) calc(100vw - 48px), calc(100vw - 32px)" width="3200" height="1800" alt="Farmhouse foyer looking into the living room, the first view of the 360 tour" decoding="async" fetchpriority="high">
+      <a class="hero-shot" href="/tours/farmhouse/?spot=pool%202&yaw=174.3&pitch=-4&mode=dusk">
+        <img src="images/farmhouse-hero-dusk-2400.jpg" srcset="images/farmhouse-hero-dusk-1600.jpg 1600w, images/farmhouse-hero-dusk-2400.jpg 2400w" sizes="(min-width: 1028px) 980px, (min-width: 441px) calc(100vw - 48px), calc(100vw - 32px)" width="2400" height="1350" alt="Farmhouse back yard at dusk with the pool and spa lit" decoding="async" fetchpriority="high">
         <span class="hero-label">Open the 360 tour</span>
       </a>
       <div class="buttons hero-cta">
@@ -89,7 +89,7 @@
   <section class="tile" id="tours" aria-labelledby="tours-heading">
     <div class="wrap">
       <h2 id="tours-heading">360 tours</h2>
-      <p class="section-intro">Rendered panoramas linked point to point.</p>
+      <p class="section-intro">Rendered panoramas you can look around in.</p>
       <div class="work-grid weighted">
         <a class="work-card" href="tours/farmhouse/">
           <div class="work-media">
@@ -111,37 +111,11 @@
         </a>
         <a class="work-card" href="tours/evopod-living/">
           <div class="work-media">
-            <img src="images/evopod-living-card.jpg" width="1200" height="800" alt="EvoPod living room from the 360 tour" loading="lazy" decoding="async">
+            <img src="images/evopod-living-card.jpg" width="1200" height="800" alt="Pale wood room with a round table, a chair and a kitchen counter" loading="lazy" decoding="async">
           </div>
           <div class="work-body">
-            <h3>Living room (EvoPod)</h3>
-          </div>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <section class="tile" id="walkthroughs" aria-labelledby="walkthroughs-heading">
-    <div class="wrap">
-      <h2 id="walkthroughs-heading">3D walkthroughs</h2>
-      <p class="section-intro">Interactive house models built to dimension from the drawings. Runs in desktop and phone browsers.</p>
-      <div class="work-grid">
-        <a class="work-card" href="house1/">
-          <div class="work-media">
-            <img src="images/shore-house-model.jpg" width="1200" height="800" alt="Exterior 3D model of the three-story shore house" loading="lazy" decoding="async">
-          </div>
-          <div class="work-body">
-            <h3>Three-story shore house</h3>
-            <p>Ground, first, second and half-story levels, modeled to the inch.</p>
-          </div>
-        </a>
-        <a class="work-card" href="house2/">
-          <div class="work-media">
-            <img src="images/farmhouse-model.jpg" width="1200" height="800" alt="Exterior 3D model of the farmhouse" loading="lazy" decoding="async">
-          </div>
-          <div class="work-body">
-            <h3>Farmhouse</h3>
-            <p>Foyer, stairs and main living spaces across two floors.</p>
+            <h3>Small living space</h3>
+            <p>Single 360 view.</p>
           </div>
         </a>
       </div>
@@ -159,6 +133,13 @@
           </div>
           <h3>Farmhouse exterior</h3>
           <p>Front and rear views, day and dusk.</p>
+        </a>
+        <a class="gallery-tile" href="samples/#farmhouse-exterior">
+          <div class="gallery-media">
+            <img src="images/samples/farmhouse-pool-1200.jpg" width="1200" height="800" alt="Pool with a rock waterfall, raised spa, lounge chairs and umbrella" loading="lazy" decoding="async">
+            <span class="view360-badge" aria-hidden="true">360</span>
+          </div>
+          <h3>Pool and spa</h3>
         </a>
         <a class="gallery-tile" href="samples/#kitchen-finishes">
           <div class="gallery-media">
@@ -198,6 +179,33 @@
       </div>
       <div class="buttons">
         <a class="btn" href="samples/">View all renders</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="tile" id="walkthroughs" aria-labelledby="walkthroughs-heading">
+    <div class="wrap">
+      <h2 id="walkthroughs-heading">3D walkthroughs</h2>
+      <p class="section-intro">Plan accurate models you can walk through.</p>
+      <div class="work-grid">
+        <a class="work-card" href="house1/">
+          <div class="work-media">
+            <img src="images/shore-house-model.jpg" width="1200" height="800" alt="Exterior 3D model of the three-story shore house" loading="lazy" decoding="async">
+          </div>
+          <div class="work-body">
+            <h3>Three-story shore house</h3>
+            <p>Ground, first, second and half-story levels, modeled to the inch.</p>
+          </div>
+        </a>
+        <a class="work-card" href="house2/">
+          <div class="work-media">
+            <img src="images/farmhouse-model.jpg" width="1200" height="800" alt="Exterior 3D model of the farmhouse" loading="lazy" decoding="async">
+          </div>
+          <div class="work-body">
+            <h3>Farmhouse</h3>
+            <p>Foyer, stairs and main living spaces across two floors.</p>
+          </div>
+        </a>
       </div>
     </div>
   </section>
