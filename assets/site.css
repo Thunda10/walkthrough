@@ -491,6 +491,9 @@ figcaption {
 .work-card:focus-visible {
   border-color: var(--accent);
 }
+#clients .work-card:hover {
+  border-color: var(--hairline);
+}
 .work-media {
   display: block;
   background: var(--bg);
