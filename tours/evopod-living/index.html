@@ -577,6 +577,8 @@ h1.tour-title {
 @media (max-width: 600px), (max-height: 500px) {
   #credit { font-size: 10px; }
 }
+.site-pills { position: fixed; top: 0; left: 50%; transform: translateX(-50%); z-index: 35; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; width: max-content; max-width: calc(100vw - 24px); pointer-events: none; }
+.site-pills .home-pill { position: relative; left: auto; transform: none; pointer-events: auto; }
 </style>
 <script type="application/ld+json">
 {
@@ -605,7 +607,7 @@ h1.tour-title {
   </div>
 </header>
 
-<a class="home-pill" href="../../">Home</a>
+<div class="site-pills"><a class="home-pill" href="../../">Home</a><a class="home-pill" href="/#contact">Send me your plans</a></div>
 
 <div id="error" class="error-view" role="alert">
   <div>WebGL is required to view the interactive panorama tour. Please check browser settings or hardware acceleration.</div>
