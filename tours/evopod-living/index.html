@@ -340,30 +340,30 @@ h1.tour-title {
   color: var(--text-dim);
   margin: 8px 0 0;
 }
-#intro .box {
-  background: none;
-  border: none;
-  backdrop-filter: none;
-  box-shadow: none;
-  max-width: min(100%, 420px);
+/* phone hint */
+#lap {
+  position: fixed;
+  left: 50%;
+  bottom: calc(36px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 65;
+  font-size: 14px;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  color: var(--text-dim);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: lap 4.8s ease both;
 }
-#intro:not([data-phase="2"]) .p2,
-#intro[data-phase="2"] .p1 {
-  display: none;
+@keyframes lap {
+  0% { opacity: 0; }
+  10%, 90% { opacity: 1; }
+  100% { opacity: 0; }
 }
-.rot svg {
-  width: 120px;
-  height: 120px;
-  display: block;
-  margin: 16px auto 0;
-}
-.rot .ph {
-  transform-origin: 60px 60px;
-  animation: rot 3.2s ease-in-out infinite;
-}
-@keyframes rot {
-  0%, 15% { transform: rotate(0); }
-  55%, 100% { transform: rotate(-90deg); }
+@media (prefers-reduced-motion: reduce) {
+  #lap { animation: none; }
 }
 .cards {
   display: grid;
@@ -556,9 +556,6 @@ h1.tour-title {
     color: #121312;
     border-color: var(--accent);
   }
-  .rot .ph {
-    transform: rotate(-90deg);
-  }
 }
 #credit {
   position: fixed;
@@ -611,26 +608,6 @@ h1.tour-title {
 
 <div id="error" class="error-view" role="alert">
   <div>WebGL is required to view the interactive panorama tour. Please check browser settings or hardware acceleration.</div>
-</div>
-
-<div id="intro" class="ov modal" role="dialog" aria-modal="true" aria-label="Best on a laptop" hidden>
-  <div class="box">
-    <div class="p1">
-      <p class="big">Best on a laptop</p>
-      <p class="sub">The 360 tour works on a phone, but a bigger screen shows more.</p>
-    </div>
-    <div class="rot p2">
-      <svg viewBox="0 0 120 120" aria-hidden="true">
-        <g class="ph">
-          <rect x="38" y="16" width="44" height="88" rx="8" fill="#1e211f" stroke="#e5b967" stroke-width="4"/>
-          <rect x="44" y="26" width="32" height="62" rx="2" fill="#2d322e"/>
-          <circle cx="60" cy="96" r="3" fill="#e5b967"/>
-        </g>
-      </svg>
-      <p class="sub">Turn your phone sideways for the best view</p>
-    </div>
-    <button id="introgo" class="primary">Continue</button>
-  </div>
 </div>
 
 <div id="tutm" class="ov" role="dialog" aria-label="Tour controls" hidden>
@@ -975,12 +952,10 @@ loadPanoImage();
 // onboarding, rotate prompt, and tutorials
 (() => {
   const $ = id => document.getElementById(id);
-  const intro = $('intro');
   const tutm = $('tutm');
   const tutd = $('tutd');
   const helpBtn = $('helpBtn');
   const isTouch = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && Math.min(innerWidth, innerHeight) < 600);
-  const land = () => innerWidth > innerHeight;
 
   const DEMO = {
     drag: '<svg viewBox="0 0 160 92" aria-hidden="true"><rect width="160" height="92" rx="8" fill="#1e2220"/><path d="M36 42H124L160 92H0z" fill="#322d26"/><path d="M44 34h72M44 34l8-6M44 34l8 6M116 34l-8-6M116 34l-8 6" stroke="#e5b967" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g class="d-look"><circle class="fg" cx="80" cy="60" r="9"/></g></svg>',
@@ -990,8 +965,6 @@ loadPanoImage();
   };
 
   let cur = null;
-  let introTimer = 0;
-  let tutShown = false;
 
   function open(el, auto, opener) {
     close();
@@ -1009,7 +982,6 @@ loadPanoImage();
     const c = cur;
     cur = null;
     clearTimeout(c.t);
-    clearTimeout(introTimer);
     c.el.hidden = true;
     c.el.querySelectorAll('[data-demo]').forEach(n => {
       n.textContent = '';
@@ -1018,23 +990,9 @@ loadPanoImage();
   }
 
   function openTutorial(auto, opener) {
-    tutShown = true;
     open(isTouch ? tutm : tutd, auto || 0, opener);
   }
 
-  function finishIntro() {
-    if (!cur || cur.el !== intro) return;
-    close();
-    if (!tutShown) openTutorial(8000);
-  }
-
-  function introCheck() {
-    if (cur && cur.el === intro && intro.dataset.phase === '2' && land()) {
-      finishIntro();
-    }
-  }
-
-  $('introgo').addEventListener('click', finishIntro);
   document.querySelectorAll('[data-close]').forEach(b => {
     b.addEventListener('click', close);
   });
@@ -1044,25 +1002,19 @@ loadPanoImage();
 
   window.addEventListener('keydown', e => {
     if (e.key === 'Escape' && cur) {
-      if (cur.el === intro) finishIntro();
-      else close();
+      close();
     } else if (cur && cur.el === tutd && /^Arrow(Up|Down|Left|Right)$/.test(e.key) && performance.now() - cur.at > 1500) {
       close();
     }
   });
-  window.addEventListener('resize', introCheck);
-  window.addEventListener('orientationchange', () => { setTimeout(introCheck, 200); });
-
+  openTutorial(8000);
+  // phone hint: one quiet line that fades in and out, nothing to tap
   if (isTouch) {
-    intro.dataset.phase = '1';
-    open(intro);
-    introTimer = setTimeout(() => {
-      if (!cur || cur.el !== intro) return;
-      if (land()) finishIntro();
-      else intro.dataset.phase = '2';
-    }, 2000);
-  } else {
-    openTutorial(8000);
+    const lap = document.createElement('p');
+    lap.id = 'lap';
+    lap.textContent = 'Bigger on a laptop.';
+    document.body.appendChild(lap);
+    setTimeout(() => lap.remove(), 4800);
   }
 })();
 
