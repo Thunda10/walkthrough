@@ -90,12 +90,14 @@ a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
   font-weight: 600;
   color: var(--text);
   white-space: nowrap;
+  text-decoration: none;
 }
-.home-btn {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
+.brand:hover { color: var(--text); text-decoration: none; }
+.contact-btn {
+  position: relative;
+  order: 1;
+  flex: 0 0 auto;
+  margin-left: 0.75rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -114,7 +116,7 @@ a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
   white-space: nowrap;
   transition: border-color 0.16s ease, background-color 0.16s ease;
 }
-.home-btn::after {
+.contact-btn::after {
   content: "";
   position: absolute;
   left: 0;
@@ -124,13 +126,13 @@ a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
   height: 2.75rem;
   transform: translateY(-50%);
 }
-.home-btn:hover {
+.contact-btn:hover {
   border-color: var(--accent);
   background: var(--surface-hover);
   color: var(--text);
   text-decoration: none;
 }
-.site-nav nav { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.site-nav nav { display: flex; align-items: center; gap: 0.5rem; min-width: 0; margin-left: auto; }
 .site-nav .links { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.125rem 0.25rem; }
 .site-nav .links a {
   display: inline-flex;
@@ -226,12 +228,13 @@ a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
     padding-top: 0.25rem;
     padding-bottom: 0.5rem;
   }
-  .site-nav nav { justify-self: end; }
-  .site-nav .home-btn {
+  .site-nav nav { justify-self: end; margin-left: 0; }
+  .site-nav .contact-btn {
     position: relative;
     left: auto;
     top: auto;
     transform: none;
+    order: 0;
     grid-column: 1 / -1;
     grid-row: 2;
     justify-self: center;
@@ -247,12 +250,13 @@ a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
   padding-bottom: 0.5rem;
 }
 .site-nav.stacked .brand { white-space: normal; line-height: 1.2; }
-.site-nav.stacked nav { justify-self: end; }
-.site-nav.stacked .home-btn {
+.site-nav.stacked nav { justify-self: end; margin-left: 0; }
+.site-nav.stacked .contact-btn {
   position: relative;
   left: auto;
   top: auto;
   transform: none;
+  order: 0;
   grid-column: 1 / -1;
   grid-row: 2;
   justify-self: center;
@@ -693,6 +697,11 @@ dialog.lightbox[open] { display: flex; flex-direction: column; gap: 0.875rem; }
   color: var(--accent);
 }
 .hero-cta { margin-top: 1rem; }
+.steps { margin: 1.25rem 0 0; padding-left: 1.25rem; max-width: 40rem; }
+.steps li + li { margin-top: 0.5rem; }
+.send-head { margin-top: 2.25rem; }
+.contact-follow { margin-top: 1.25rem; }
+.contact-follow a[href^="sms:"] { display: inline-flex; align-items: center; min-height: 44px; }
 .site-footer a:hover { color: var(--accent-hover); }
 
 /* Responsive */
@@ -733,7 +742,7 @@ dialog.lightbox[open] { display: flex; flex-direction: column; gap: 0.875rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-btn, .menu, .btn, .work-card, .gallery-media, .gallery-tile h3, .hero-shot, .hero-label, .lb-close, .lb-btn, .site-nav .links a {
+  .contact-btn, .menu, .btn, .work-card, .gallery-media, .gallery-tile h3, .hero-shot, .hero-label, .lb-close, .lb-btn, .site-nav .links a {
     transition: none;
   }
 }

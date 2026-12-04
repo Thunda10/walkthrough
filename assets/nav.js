@@ -3,7 +3,7 @@
   if (!h) return;
   var b = h.querySelector(".menu");
   var br = h.querySelector(".brand");
-  var hb = h.querySelector(".home-btn");
+  var ct = h.querySelector(".contact-btn");
   var nv = h.querySelector("nav");
   h.classList.add("js");
 
@@ -21,7 +21,7 @@
       set(!h.classList.contains("open"));
     });
   }
-  h.querySelectorAll(".links a").forEach(function (a) {
+  h.querySelectorAll(".links a, .contact-btn").forEach(function (a) {
     a.addEventListener("click", function () { set(false); });
   });
   document.addEventListener("click", function (e) {
@@ -34,13 +34,17 @@
     }
   });
 
+  function overlap(a, b) {
+    return Math.abs(a.top - b.top) < 20 && a.right > b.left - 8 && a.left < b.right + 8;
+  }
+
   function fit() {
-    if (!br || !hb || !nv) return;
+    if (!br || !ct || !nv) return;
     h.classList.remove("stacked");
     var bR = br.getBoundingClientRect();
-    var hR = hb.getBoundingClientRect();
+    var cR = ct.getBoundingClientRect();
     var nR = nv.getBoundingClientRect();
-    if (Math.abs(bR.top - hR.top) < 20 && (bR.right > hR.left - 8 || hR.right > nR.left - 8)) {
+    if (overlap(bR, nR) || overlap(bR, cR) || overlap(nR, cR)) {
       h.classList.add("stacked");
     }
   }
@@ -51,5 +55,6 @@
     var ro = new ResizeObserver(fit);
     if (br) ro.observe(br);
     if (nv) ro.observe(nv);
+    if (ct) ro.observe(ct);
   }
 })();
