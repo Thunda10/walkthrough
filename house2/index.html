@@ -4963,8 +4963,11 @@ bool _bvhIntersectFirstHit(
   // phone hint: one quiet line that fades in and out, nothing to tap
   if ((matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0) && Math.min(innerWidth, innerHeight) < 600) {
     var lap = document.createElement('p'); lap.id = 'lap'; lap.textContent = 'Bigger on a laptop.';
-    document.body.appendChild(lap);
-    setTimeout(function () { lap.remove(); }, 4800);
+    var showLap = function () { document.body.appendChild(lap); setTimeout(function () { lap.remove(); }, 4800); };
+    // start once the model is in (#wait removed), not at parse
+    var wt = $('wait');
+    if (!wt) showLap();
+    else new MutationObserver(function (m, o) { if (!wt.isConnected) { o.disconnect(); showLap(); } }).observe(wt.parentNode, { childList: true });
   }
 
   applyScheme();

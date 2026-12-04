@@ -1009,13 +1009,18 @@ loadPanoImage();
   });
   openTutorial(8000);
   // phone hint: one quiet line that fades in and out, nothing to tap
-  if (isTouch) {
+  // start once the panorama is first shown (loading bar done, no error), not at parse
+  const bar = document.getElementById('loadingBar');
+  if (isTouch) new MutationObserver((m, o) => {
+    if (bar.classList.contains('active')) return;
+    o.disconnect();
+    if (document.getElementById('error').classList.contains('show')) return;
     const lap = document.createElement('p');
     lap.id = 'lap';
     lap.textContent = 'Bigger on a laptop.';
     document.body.appendChild(lap);
     setTimeout(() => lap.remove(), 4800);
-  }
+  }).observe(bar, { attributes: true, attributeFilter: ['class'] });
 })();
 
 })();
