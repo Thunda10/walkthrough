@@ -697,9 +697,6 @@ dialog.lightbox[open] { display: flex; flex-direction: column; gap: 0.875rem; }
   color: var(--accent);
 }
 .hero-cta { margin-top: 1rem; }
-.steps { margin: 1.25rem 0 0; padding-left: 1.25rem; max-width: 40rem; }
-.steps li + li { margin-top: 0.5rem; }
-.send-head { margin-top: 2.25rem; }
 .contact-follow { margin-top: 1.25rem; }
 .contact-follow a[href^="sms:"] { display: inline-flex; align-items: center; min-height: 44px; }
 .site-footer a:hover { color: var(--accent-hover); }
