@@ -10,11 +10,11 @@
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<title>EvoPod living room 360 tour | Already Made Studio</title>
-<meta name="description" content="One interactive 360 panorama of an EvoPod living room, built from the plans by Already Made Studio.">
+<title>EvoPod 360 tour | Already Made Studio</title>
+<meta name="description" content="Five interactive 360 panoramas of an EvoPod: deck, living room, kitchenette, bath and bedroom, built from the plans by Already Made Studio.">
 <link rel="canonical" href="https://alreadymadestudio.com/tours/evopod-living/">
-<meta property="og:title" content="EvoPod living room 360 tour | Already Made Studio">
-<meta property="og:description" content="One interactive 360 panorama of an EvoPod living room, built from the plans by Already Made Studio.">
+<meta property="og:title" content="EvoPod 360 tour | Already Made Studio">
+<meta property="og:description" content="Five interactive 360 panoramas of an EvoPod: deck, living room, kitchenette, bath and bedroom, built from the plans by Already Made Studio.">
 <meta property="og:image" content="https://alreadymadestudio.com/images/evopod-living-card.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="800">
@@ -23,8 +23,8 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Already Made Studio">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="EvoPod living room 360 tour | Already Made Studio">
-<meta name="twitter:description" content="One interactive 360 panorama of an EvoPod living room, built from the plans by Already Made Studio.">
+<meta name="twitter:title" content="EvoPod 360 tour | Already Made Studio">
+<meta name="twitter:description" content="Five interactive 360 panoramas of an EvoPod: deck, living room, kitchenette, bath and bedroom, built from the plans by Already Made Studio.">
 <meta name="twitter:image" content="https://alreadymadestudio.com/images/evopod-living-card.jpg">
 <meta name="twitter:image:alt" content="EvoPod living room from the 360 tour">
 <style>
@@ -557,6 +557,140 @@ h1.tour-title {
     border-color: var(--accent);
   }
 }
+.scene-indicator {
+  font-size: 12px;
+  color: var(--text-dim);
+  text-shadow: 0 1px 8px rgba(0,0,0,0.85);
+}
+#hotspots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  overflow: hidden;
+}
+.hotspot {
+  position: absolute;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  background: rgba(18, 20, 19, 0.72);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.12), 0 6px 20px rgba(0, 0, 0, 0.7);
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+.hotspot:hover, .hotspot:focus-visible {
+  transform: translate(-50%, -50%) scale(1.14);
+  background: rgba(38, 42, 39, 0.92);
+  border-color: var(--accent);
+}
+.pin-ring {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff;
+  transition: background 0.18s;
+}
+.hotspot:hover .pin-ring, .hotspot:focus-visible .pin-ring {
+  background: var(--accent);
+}
+.hotspot-label {
+  position: absolute;
+  top: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 4px 9px;
+  border-radius: 5px;
+  background: rgba(14, 16, 15, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f7f4ed;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.6);
+}
+@media (pointer: fine) {
+  .hotspot.near-center .hotspot-label { opacity: 0.92; }
+  .hotspot:hover .hotspot-label,
+  .hotspot:focus-visible .hotspot-label { opacity: 1; }
+}
+@media (pointer: coarse) {
+  .hotspot-label { opacity: 1; }
+}
+#strip {
+  position: absolute;
+  left: 50%;
+  top: max(60px, calc(env(safe-area-inset-top) + 48px));
+  transform: translateX(-50%);
+  z-index: 9;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  max-width: calc(100vw - 16px);
+  border-radius: 14px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel-bg);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 6px 24px rgba(0,0,0,0.5);
+}
+.th {
+  position: relative;
+  display: block;
+  width: 88px;
+  height: 50px;
+  padding: 0;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  overflow: hidden;
+  background: #222;
+  flex: 0 1 auto;
+}
+.th img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.th span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 8px 2px 2px;
+  font-size: 10px;
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
+  background: linear-gradient(0deg, rgba(0,0,0,0.78), rgba(0,0,0,0));
+}
+.th[aria-current="true"] {
+  border-color: var(--accent);
+}
+.th:hover {
+  border-color: rgba(255, 255, 255, 0.6);
+}
+.th[aria-current="true"]:hover {
+  border-color: var(--accent);
+}
+@media (max-width: 720px) {
+  #strip { top: max(108px, calc(env(safe-area-inset-top) + 96px)); }
+}
+@media (max-width: 600px) {
+  #strip { gap: 4px; padding: 4px; }
+  .th { width: 62px; height: 36px; border-radius: 6px; }
+  .th span { font-size: 8.5px; padding-top: 6px; }
+}
 #credit {
   position: fixed;
   left: calc(10px + env(safe-area-inset-left));
@@ -581,9 +715,9 @@ h1.tour-title {
 {
   "@context": "https://schema.org",
   "@type": "CreativeWork",
-  "name": "EvoPod living room 360 tour",
+  "name": "EvoPod 360 tour",
   "url": "https://alreadymadestudio.com/tours/evopod-living/",
-  "description": "One interactive 360 panorama of an EvoPod living room, built from the plans by Already Made Studio.",
+  "description": "Five interactive 360 panoramas of an EvoPod: deck, living room, kitchenette, bath and bedroom, built from the plans by Already Made Studio.",
   "image": "https://alreadymadestudio.com/images/evopod-living-card.jpg",
   "creator": { "@type": "Organization", "name": "Already Made Studio", "url": "https://alreadymadestudio.com/" }
 }
@@ -597,6 +731,7 @@ h1.tour-title {
 <header class="top-bar">
   <div class="heading-wrap">
     <h1 class="tour-title">Small living space</h1>
+    <div class="scene-indicator" id="currentLabel">Deck</div>
   </div>
   <div class="top-actions">
     <button id="fullscreen" class="action-btn icon-only" aria-label="Toggle fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -605,6 +740,9 @@ h1.tour-title {
 </header>
 
 <div class="site-pills"><a class="home-pill" href="../../">Home</a><a class="home-pill" href="/#contact">Send me your plans</a></div>
+
+<div id="hotspots" aria-label="Scene navigation hotspots"></div>
+<nav id="strip" aria-label="Tour spots"></nav>
 
 <div id="error" class="error-view" role="alert">
   <div>WebGL is required to view the interactive panorama tour. Please check browser settings or hardware acceleration.</div>
@@ -633,7 +771,7 @@ h1.tour-title {
 
 <script>
 (()=>{
-const isPreview = false;
+const SCENES = [{"name":"Deck","slug":"deck","label":"Deck","x":0.0,"y":-0.725,"h":1.524,"links":[{"to":"Living room","yaw":-0.220988,"pitch":-0.683677}]},{"name":"Living room","slug":"living-room","label":"Living room","x":-0.41,"y":1.1,"h":1.524,"links":[{"to":"Deck","yaw":2.920604,"pitch":-0.683677},{"to":"Kitchenette","yaw":0.025688,"pitch":-0.664218},{"to":"Bedroom","yaw":0.020336,"pitch":-0.476763}]},{"name":"Kitchenette","slug":"kitchenette","label":"Kitchenette","x":-0.36,"y":3.046,"h":1.524,"links":[{"to":"Living room","yaw":-3.115905,"pitch":-0.664218},{"to":"Bath","yaw":0.996668,"pitch":-0.839625},{"to":"Bedroom","yaw":0.00996,"pitch":-0.988242}]},{"name":"Bath","slug":"bath","label":"Bath","x":0.11,"y":3.35,"h":1.35,"links":[{"to":"Kitchenette","yaw":-2.144925,"pitch":-0.677136}]},{"name":"Bedroom","slug":"bedroom","label":"Bedroom","x":-0.25,"y":4.98,"h":1.524,"links":[{"to":"Kitchenette","yaw":-3.084777,"pitch":-0.666599},{"to":"Living room","yaw":-3.100379,"pitch":-0.373981}]}];
 const canvas = document.getElementById('view');
 let gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' });
 const gl2 = !!gl;
@@ -653,6 +791,8 @@ const vs = 'attribute vec2 p;varying vec2 uv;void main(){uv=p*0.5+0.5;gl_Positio
 const fs = 'precision highp float;' +
   'varying vec2 uv;' +
   'uniform sampler2D pano;' +
+  'uniform sampler2D panoPrev;' +
+  'uniform float blend;' +
   'uniform vec2 resolution;' +
   'uniform float yaw;' +
   'uniform float pitch;' +
@@ -678,7 +818,7 @@ const fs = 'precision highp float;' +
     'float lon = atan(d.x, -d.z);' +
     'float lat = asin(clamp(d.y, -1.0, 1.0));' +
     'vec2 t = vec2(fract(0.5 + lon / (2.0 * PI)), clamp(0.5 - lat / PI, 0.001, 0.999));' +
-    'gl_FragColor = texture2D(pano, t);' +
+    'gl_FragColor = mix(texture2D(panoPrev, t), texture2D(pano, t), blend);' +
   '}';
 
 function createShader(type, src) {
@@ -711,6 +851,8 @@ gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 
 const uniforms = {
   pano: gl.getUniformLocation(program, 'pano'),
+  panoPrev: gl.getUniformLocation(program, 'panoPrev'),
+  blend: gl.getUniformLocation(program, 'blend'),
   resolution: gl.getUniformLocation(program, 'resolution'),
   yaw: gl.getUniformLocation(program, 'yaw'),
   pitch: gl.getUniformLocation(program, 'pitch'),
@@ -730,10 +872,13 @@ function initTexture() {
   return tex;
 }
 
-const panoTex = initTexture();
+let texCurrent = initTexture();
+let texPrev = initTexture();
 
 let yaw = 0;
-let pitch = 0;
+// P5: wide windows start and arrive at -14 deg so the near floor circles stay on screen; tall windows keep -5
+function homePitch() { return (window.innerWidth > window.innerHeight ? -14 : -5) * Math.PI / 180; }
+let pitch = homePitch();
 let fov = 85;
 let zoom = 1;
 
@@ -769,6 +914,12 @@ setFov();
 
 let drag = null;
 let pinching = false;
+let active = 0;
+let blendVal = 1.0;
+let transitioning = false;
+let pendingNav = null;
+const sceneMap = new Map();
+SCENES.forEach((sc, i) => sceneMap.set(sc.name, i));
 
 function draw() {
   if (!canvas.width || !canvas.height) return;
@@ -777,12 +928,18 @@ function draw() {
   gl.uniform1f(uniforms.pitch, pitch);
   gl.uniform1f(uniforms.rc, projRc);
   gl.uniform1f(uniforms.ps, projS);
+  gl.uniform1f(uniforms.blend, blendVal);
 
   gl.activeTexture(gl.TEXTURE0);
-  gl.bindTexture(gl.TEXTURE_2D, panoTex);
+  gl.bindTexture(gl.TEXTURE_2D, texCurrent);
   gl.uniform1i(uniforms.pano, 0);
 
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, texPrev);
+  gl.uniform1i(uniforms.panoPrev, 1);
+
   gl.drawArrays(gl.TRIANGLES, 0, 6);
+  updateHotspotPositions();
 }
 
 function resize() {
@@ -798,44 +955,195 @@ function resize() {
   draw();
 }
 
-function getPreferredUrl() {
-  const highRes = !isPreview && use6144 && window.innerWidth > 1024;
-  return 'img/living-room-360' + (highRes ? '-6144.jpg' : '-4096.jpg');
+const imageCache = new Map();
+const loadingImages = new Map();
+
+function loadImage(url, lowPriority) {
+  if (imageCache.has(url)) return Promise.resolve(imageCache.get(url));
+  if (loadingImages.has(url)) return loadingImages.get(url);
+  const p = new Promise((resolve, reject) => {
+    const img = new Image();
+    if (lowPriority && 'fetchPriority' in img) img.fetchPriority = 'low';
+    img.onload = () => {
+      loadingImages.delete(url);
+      imageCache.set(url, img);
+      resolve(img);
+    };
+    img.onerror = () => {
+      loadingImages.delete(url);
+      reject(new Error('Image failed to load'));
+    };
+    img.src = url;
+  });
+  loadingImages.set(url, p);
+  return p;
 }
 
-function loadPanoImage() {
+function sceneUrl(sc) {
+  const highRes = use6144 && window.innerWidth > 1024;
+  return 'img/' + sc.slug + (highRes ? '-6144.jpg' : '-4096.jpg');
+}
+function sceneFallbackUrl(sc) { return 'img/' + sc.slug + '-4096.jpg'; }
+
+// try the preferred size, then the 4096 file
+function loadScene(sc, lowPriority) {
+  const u = sceneUrl(sc), f = sceneFallbackUrl(sc);
+  return loadImage(u, lowPriority).catch(() => (u !== f ? loadImage(f, lowPriority) : Promise.reject(new Error('Image failed to load'))));
+}
+
+// hotspot placement: same forward mapping as the view shader
+function project(targetYaw, targetPitch) {
+  const rel = ((targetYaw - yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const ct = Math.cos(targetPitch), st = Math.sin(targetPitch);
+  const cr = Math.cos(rel), sr = Math.sin(rel);
+  const zc = st * sp + ct * cr * cp;
+  const dx = sr * ct;
+  const dy = st * cp - ct * cr * sp;
+  const tAng = Math.acos(Math.max(-1, Math.min(1, zc)));
+  if (projS + Math.cos(tAng) <= 0.02) return null;
+  const rP = projR(tAng, projS);
+  const L = Math.hypot(dx, dy) || 1e-9;
+  const aspect = canvas.width / Math.max(1, canvas.height);
+  const nA = Math.hypot(aspect, 1);
+  const nx = dx / L * rP * nA / (projRc * aspect);
+  const ny = dy / L * rP * nA / projRc;
+  if (Math.abs(nx) > 1.25 || Math.abs(ny) > 1.25) return null;
+  const x = (nx + 1) * window.innerWidth * 0.5;
+  const y = (1 - ny) * window.innerHeight * 0.5;
+  const angleDeg = tAng * 180 / Math.PI;
+  return { x, y, angleDeg, inCenter: angleDeg <= 40 };
+}
+
+function updateHotspotPositions() {
+  const buttons = document.getElementById('hotspots').querySelectorAll('.hotspot');
+  let bestBtn = null;
+  let bestAngle = 40;
+  buttons.forEach(btn => {
+    const pt = project(parseFloat(btn.dataset.yaw), parseFloat(btn.dataset.pitch));
+    btn.classList.remove('near-center');
+    if (!pt) {
+      btn.style.display = 'none';
+    } else {
+      btn.style.display = 'grid';
+      btn.style.left = pt.x + 'px';
+      btn.style.top = pt.y + 'px';
+      if (pt.inCenter && pt.angleDeg <= bestAngle) {
+        bestAngle = pt.angleDeg;
+        bestBtn = btn;
+      }
+    }
+  });
+  if (bestBtn) bestBtn.classList.add('near-center');
+}
+
+function renderHotspots() {
+  const container = document.getElementById('hotspots');
+  container.replaceChildren();
+  SCENES[active].links.forEach(link => {
+    const idx = sceneMap.get(link.to);
+    const dest = SCENES[idx];
+    const btn = document.createElement('button');
+    btn.className = 'hotspot';
+    btn.dataset.target = link.to;
+    btn.dataset.yaw = link.yaw;
+    btn.dataset.pitch = link.pitch;
+    btn.setAttribute('aria-label', 'Go to ' + dest.label);
+    btn.innerHTML = '<span class="pin-ring" aria-hidden="true"></span><span class="hotspot-label">' + dest.label + '</span>';
+    btn.addEventListener('click', () => navigateToScene(idx, link.yaw));
+    container.appendChild(btn);
+  });
+  updateHotspotPositions();
+}
+
+function preloadNext(idx) {
+  SCENES[idx].links.forEach(link => {
+    loadScene(SCENES[sceneMap.get(link.to)], true).catch(() => {});
+  });
+}
+
+function finishTransition() {
+  transitioning = false;
+  if (pendingNav) {
+    const nx = pendingNav;
+    pendingNav = null;
+    navigateToScene(nx.idx, nx.arrivalYaw);
+  }
+}
+
+// arrivalYaw: the direction of travel; null keeps the current view
+function navigateToScene(idx, arrivalYaw) {
+  if (arrivalYaw === undefined) arrivalYaw = null;
+  if (transitioning) {
+    pendingNav = { idx, arrivalYaw };
+    return;
+  }
+  if (idx === active && arrivalYaw === null && sceneReady) return;
+  transitioning = true;
   const bar = document.getElementById('loadingBar');
   bar.classList.add('active');
-
-  function applyImage(img) {
-    gl.bindTexture(gl.TEXTURE_2D, panoTex);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+  loadScene(SCENES[idx], false).then(img => {
     bar.classList.remove('active');
-    draw();
-  }
-
-  const preferredUrl = getPreferredUrl();
-  const fallbackUrl = 'img/living-room-360-4096.jpg';
-
-  const img = new Image();
-  img.onload = () => applyImage(img);
-  img.onerror = () => {
-    if (preferredUrl !== fallbackUrl) {
-      const fbImg = new Image();
-      fbImg.onload = () => applyImage(fbImg);
-      fbImg.onerror = () => {
-        bar.classList.remove('active');
-        document.getElementById('error').classList.add('show');
-      };
-      fbImg.src = fallbackUrl;
-    } else {
-      bar.classList.remove('active');
-      document.getElementById('error').classList.add('show');
-    }
-  };
-  img.src = preferredUrl;
+    applyScene(idx, img, arrivalYaw);
+  }).catch(() => {
+    bar.classList.remove('active');
+    if (!sceneReady) document.getElementById('error').classList.add('show');
+    finishTransition();
+  });
 }
+
+let sceneReady = false;
+function applyScene(idx, img, arrivalYaw) {
+  const first = !sceneReady;
+  sceneReady = true;
+  active = idx;
+  const t = texPrev;
+  texPrev = texCurrent;
+  texCurrent = t;
+  gl.bindTexture(gl.TEXTURE_2D, texCurrent);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+  if (arrivalYaw !== null) { yaw = arrivalYaw; pitch = homePitch(); }
+  document.getElementById('currentLabel').textContent = SCENES[idx].label;
+  document.querySelectorAll('.th').forEach(b => {
+    b.setAttribute('aria-current', b.dataset.name === SCENES[idx].name ? 'true' : 'false');
+  });
+  renderHotspots();
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (first || reduce) {
+    blendVal = 1.0;
+    draw();
+    preloadNext(idx);
+    finishTransition();
+    return;
+  }
+  blendVal = 0.0;
+  const start = performance.now();
+  function step(now) {
+    const k = Math.min(1.0, (now - start) / 280);
+    blendVal = k;
+    draw();
+    if (k < 1.0) {
+      requestAnimationFrame(step);
+    } else {
+      preloadNext(idx);
+      finishTransition();
+    }
+  }
+  requestAnimationFrame(step);
+}
+
+const stripEl = document.getElementById('strip');
+SCENES.forEach((sc, i) => {
+  const b = document.createElement('button');
+  b.className = 'th';
+  b.dataset.name = sc.name;
+  b.setAttribute('aria-label', sc.label);
+  b.setAttribute('aria-current', i === 0 ? 'true' : 'false');
+  b.innerHTML = '<img src="img/' + sc.slug + '-thumb.jpg" alt="" width="320" height="180"><span>' + sc.label + '</span>';
+  b.addEventListener('click', () => navigateToScene(i));
+  stripEl.appendChild(b);
+});
 
 canvas.addEventListener('pointerdown', e => {
   if (e.target !== canvas) return;
@@ -947,7 +1255,7 @@ fsBtn.addEventListener('click', () => {
 
 window.addEventListener('resize', resize);
 resize();
-loadPanoImage();
+navigateToScene(0, 0);
 
 // onboarding, rotate prompt, and tutorials
 (() => {
@@ -1008,23 +1316,48 @@ loadPanoImage();
     }
   });
   openTutorial(8000);
-  // phone hint: one quiet line that fades in and out, nothing to tap
-  // start once the panorama is first shown (loading bar done, no error), not at parse
+  // phone hint: one quiet line once the first panorama is on screen (loading bar done, no error), nothing to tap
   const bar = document.getElementById('loadingBar');
-  if (isTouch) new MutationObserver((m, o) => {
-    if (bar.classList.contains('active')) return;
-    o.disconnect();
+  function hint() {
     if (document.getElementById('error').classList.contains('show')) return;
     const lap = document.createElement('p');
     lap.id = 'lap';
     lap.textContent = 'Bigger on a laptop.';
     document.body.appendChild(lap);
     setTimeout(() => lap.remove(), 4800);
-  }).observe(bar, { attributes: true, attributeFilter: ['class'] });
+  }
+  if (isTouch) {
+    if (sceneReady && !bar.classList.contains('active')) hint();
+    else new MutationObserver((m, o) => {
+      if (bar.classList.contains('active')) return;
+      o.disconnect();
+      hint();
+    }).observe(bar, { attributes: true, attributeFilter: ['class'] });
+  }
 })();
 
 })();
 </script>
 <div id="credit">experience built by Jared Pearlstein</div>
+<script>
+(function () {
+  var c = document.getElementById('credit'), o = [document.getElementById('strip')];
+  function place() {
+    c.style.bottom = '';
+    for (var i = 0; i < 4; i++) {
+      var a = c.getBoundingClientRect(), d = 0;
+      o.forEach(function (e) {
+        var b = e.getBoundingClientRect();
+        if (b.width && b.height && a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom) d = Math.max(d, a.bottom - b.top + 6);
+      });
+      if (!d) break;
+      c.style.bottom = (parseFloat(getComputedStyle(c).bottom) + d) + 'px';
+    }
+  }
+  addEventListener('resize', place);
+  if (window.ResizeObserver) o.forEach(function (e) { new ResizeObserver(place).observe(e); });
+  place();
+})();
+</script>
 </body>
 </html>
