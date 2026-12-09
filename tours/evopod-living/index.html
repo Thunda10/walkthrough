@@ -11,10 +11,10 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <title>EvoPod 360 tour | Already Made Studio</title>
-<meta name="description" content="Five interactive 360 panoramas of an EvoPod: deck, living room, kitchenette, bath and bedroom, built from the plans by Already Made Studio.">
+<meta name="description" content="Eight interactive 360 panoramas of an EvoPod: deck, living room, kitchenette, bath and bedroom, including seated views from the sofa and dining chair and a view from the bed, built from the plans by Already Made Studio.">
 <link rel="canonical" href="https://alreadymadestudio.com/tours/evopod-living/">
 <meta property="og:title" content="EvoPod 360 tour | Already Made Studio">
-<meta property="og:description" content="Five interactive 360 panoramas of an EvoPod: deck, living room, kitchenette, bath and bedroom, built from the plans by Already Made Studio.">
+<meta property="og:description" content="Eight interactive 360 panoramas of an EvoPod: deck, living room, kitchenette, bath and bedroom, including seated views from the sofa and dining chair and a view from the bed, built from the plans by Already Made Studio.">
 <meta property="og:image" content="https://alreadymadestudio.com/images/evopod-living-card.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="800">
@@ -24,7 +24,7 @@
 <meta property="og:site_name" content="Already Made Studio">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="EvoPod 360 tour | Already Made Studio">
-<meta name="twitter:description" content="Five interactive 360 panoramas of an EvoPod: deck, living room, kitchenette, bath and bedroom, built from the plans by Already Made Studio.">
+<meta name="twitter:description" content="Eight interactive 360 panoramas of an EvoPod: deck, living room, kitchenette, bath and bedroom, including seated views from the sofa and dining chair and a view from the bed, built from the plans by Already Made Studio.">
 <meta name="twitter:image" content="https://alreadymadestudio.com/images/evopod-living-card.jpg">
 <meta name="twitter:image:alt" content="EvoPod living room from the 360 tour">
 <style>
@@ -638,6 +638,8 @@ h1.tour-title {
   gap: 6px;
   padding: 6px;
   max-width: calc(100vw - 16px);
+  overflow-x: auto;
+  overflow-y: hidden;
   border-radius: 14px;
   border: 1px solid var(--panel-border);
   background: var(--panel-bg);
@@ -654,7 +656,7 @@ h1.tour-title {
   border: 2px solid transparent;
   overflow: hidden;
   background: #222;
-  flex: 0 1 auto;
+  flex: 0 0 88px;
 }
 .th img {
   width: 100%;
@@ -688,7 +690,19 @@ h1.tour-title {
 }
 @media (max-width: 600px) {
   #strip { gap: 4px; padding: 4px; }
-  .th { width: 62px; height: 36px; border-radius: 6px; }
+  #strip.can-scroll-right:not(.can-scroll-left) {
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 20px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 20px), transparent 100%);
+  }
+  #strip.can-scroll-left:not(.can-scroll-right) {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 20px, #000 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 20px, #000 100%);
+  }
+  #strip.can-scroll-left.can-scroll-right {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 20px, #000 calc(100% - 20px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 20px, #000 calc(100% - 20px), transparent 100%);
+  }
+  .th { width: 62px; height: 36px; flex-basis: 62px; border-radius: 6px; }
   .th span { font-size: 8.5px; padding-top: 6px; }
 }
 #credit {
@@ -717,7 +731,7 @@ h1.tour-title {
   "@type": "CreativeWork",
   "name": "EvoPod 360 tour",
   "url": "https://alreadymadestudio.com/tours/evopod-living/",
-  "description": "Five interactive 360 panoramas of an EvoPod: deck, living room, kitchenette, bath and bedroom, built from the plans by Already Made Studio.",
+  "description": "Eight interactive 360 panoramas of an EvoPod: deck, living room, kitchenette, bath and bedroom, including seated views from the sofa and dining chair and a view from the bed, built from the plans by Already Made Studio.",
   "image": "https://alreadymadestudio.com/images/evopod-living-card.jpg",
   "creator": { "@type": "Organization", "name": "Already Made Studio", "url": "https://alreadymadestudio.com/" }
 }
@@ -771,7 +785,7 @@ h1.tour-title {
 
 <script>
 (()=>{
-const SCENES = [{"name":"Deck","slug":"deck","label":"Deck","x":0.0,"y":-0.725,"h":1.524,"links":[{"to":"Living room","yaw":-0.220988,"pitch":-0.683677}]},{"name":"Living room","slug":"living-room","label":"Living room","x":-0.41,"y":1.1,"h":1.524,"links":[{"to":"Deck","yaw":2.920604,"pitch":-0.683677},{"to":"Kitchenette","yaw":0.025688,"pitch":-0.664218},{"to":"Bedroom","yaw":0.020336,"pitch":-0.476763}]},{"name":"Kitchenette","slug":"kitchenette","label":"Kitchenette","x":-0.36,"y":3.046,"h":1.524,"links":[{"to":"Living room","yaw":-3.115905,"pitch":-0.664218},{"to":"Bath","yaw":0.996668,"pitch":-0.839625},{"to":"Bedroom","yaw":0.00996,"pitch":-0.988242}]},{"name":"Bath","slug":"bath","label":"Bath","x":0.11,"y":3.35,"h":1.35,"links":[{"to":"Kitchenette","yaw":-2.144925,"pitch":-0.677136}]},{"name":"Bedroom","slug":"bedroom","label":"Bedroom","x":-0.25,"y":4.98,"h":1.524,"links":[{"to":"Kitchenette","yaw":-3.084777,"pitch":-0.666599},{"to":"Living room","yaw":-3.100379,"pitch":-0.373981}]}];
+const SCENES = [{"name":"Deck","slug":"deck","label":"Deck","x":0.0,"y":-0.725,"h":1.524,"links":[{"to":"Living room","yaw":-0.220988,"pitch":-0.683677},{"to":"Sofa","yaw":0.403899,"pitch":-0.499905}]},{"name":"Living room","slug":"living-room","label":"Living room","x":-0.41,"y":1.1,"h":1.524,"links":[{"to":"Deck","yaw":2.920604,"pitch":-0.683677},{"to":"Kitchenette","yaw":0.025688,"pitch":-0.664218},{"to":"Bedroom","yaw":0.020336,"pitch":-0.476763},{"to":"Sofa","yaw":1.570796,"pitch":-0.738818},{"to":"Chair","yaw":-2.442125,"pitch":-0.85204}]},{"name":"Kitchenette","slug":"kitchenette","label":"Kitchenette","x":-0.36,"y":3.046,"h":1.524,"links":[{"to":"Living room","yaw":-3.115905,"pitch":-0.664218},{"to":"Bath","yaw":0.996668,"pitch":-0.839625},{"to":"Bedroom","yaw":0.00996,"pitch":-0.988242}]},{"name":"Bath","slug":"bath","label":"Bath","x":0.11,"y":3.35,"h":1.35,"links":[{"to":"Kitchenette","yaw":-2.144925,"pitch":-0.677136}]},{"name":"Bedroom","slug":"bedroom","label":"Bedroom","x":-0.25,"y":4.98,"h":1.524,"links":[{"to":"Kitchenette","yaw":-3.084777,"pitch":-0.666599},{"to":"Living room","yaw":-3.100379,"pitch":-0.373981},{"to":"Bed","yaw":1.634709,"pitch":-0.614579}]},{"name":"Sofa","slug":"sofa","label":"Sofa","x":0.78,"y":1.1,"h":1.14,"links":[{"to":"Living room","yaw":-0.954745,"pitch":-0.688841}],"start":[-90,-5]},{"name":"Chair","slug":"chair","label":"Chair","x":-1.02,"y":0.375,"h":1.19,"links":[{"to":"Living room","yaw":0.699468,"pitch":-0.898374}],"start":[0,-5]},{"name":"Bed","slug":"bed","label":"Bed","x":0.96,"y":4.94,"h":0.717831,"links":[{"to":"Bedroom","yaw":-2.277281,"pitch":0.105384}],"start":[-55,10],"startTall":[-63,10]}];
 const canvas = document.getElementById('view');
 let gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' });
 const gl2 = !!gl;
@@ -876,11 +890,12 @@ let texCurrent = initTexture();
 let texPrev = initTexture();
 
 let yaw = 0;
-// P5: wide windows start and arrive at -14 deg so the near floor circles stay on screen; tall windows keep -5
+// wide windows start and arrive at -14 deg so the near floor circles stay on screen; tall windows keep -5
 function homePitch() { return (window.innerWidth > window.innerHeight ? -14 : -5) * Math.PI / 180; }
 let pitch = homePitch();
 let fov = 85;
 let zoom = 1;
+let active = 0;
 
 const RAD = Math.PI / 180;
 const SMAX = 0.5;
@@ -905,7 +920,8 @@ function setFov() {
     const longSide = Math.max(o.h, o.v), shortSide = Math.min(o.h, o.v);
     if (longSide <= 100 && shortSide <= 75) lo = m; else hi = m;
   }
-  const D = 2 * Math.atan(Math.tan(lo * RAD / 2) * zoom) / RAD;
+  const tallBedScale = window.innerWidth < window.innerHeight && SCENES[active].startTall ? 2.7 : 1;
+  const D = 2 * Math.atan(Math.tan(lo * RAD / 2) * zoom * tallBedScale) / RAD;
   const o = viewFor(D, a);
   projS = o.s; projRc = o.rc; fov = o.v;
 }
@@ -914,7 +930,6 @@ setFov();
 
 let drag = null;
 let pinching = false;
-let active = 0;
 let blendVal = 1.0;
 let transitioning = false;
 let pendingNav = null;
@@ -1035,6 +1050,7 @@ function updateHotspotPositions() {
     }
   });
   if (bestBtn) bestBtn.classList.add('near-center');
+  if (window.placeTourCredit) window.placeTourCredit();
 }
 
 function renderHotspots() {
@@ -1097,13 +1113,19 @@ function applyScene(idx, img, arrivalYaw) {
   const first = !sceneReady;
   sceneReady = true;
   active = idx;
+  setFov();
   const t = texPrev;
   texPrev = texCurrent;
   texCurrent = t;
   gl.bindTexture(gl.TEXTURE_2D, texCurrent);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
-  if (arrivalYaw !== null) { yaw = arrivalYaw; pitch = homePitch(); }
+  if (SCENES[idx].start) {
+    const sc = SCENES[idx];
+    const start = window.innerWidth < window.innerHeight && sc.startTall ? sc.startTall : sc.start;
+    yaw = start[0] * Math.PI / 180;
+    pitch = start[1] * Math.PI / 180;
+  } else if (arrivalYaw !== null) { yaw = arrivalYaw; pitch = homePitch(); }
   document.getElementById('currentLabel').textContent = SCENES[idx].label;
   document.querySelectorAll('.th').forEach(b => {
     b.setAttribute('aria-current', b.dataset.name === SCENES[idx].name ? 'true' : 'false');
@@ -1134,6 +1156,11 @@ function applyScene(idx, img, arrivalYaw) {
 }
 
 const stripEl = document.getElementById('strip');
+function updateStripCue() {
+  const overflow = stripEl.scrollWidth > stripEl.clientWidth + 1;
+  stripEl.classList.toggle('can-scroll-left', overflow && stripEl.scrollLeft > 1);
+  stripEl.classList.toggle('can-scroll-right', overflow && stripEl.scrollLeft + stripEl.clientWidth < stripEl.scrollWidth - 1);
+}
 SCENES.forEach((sc, i) => {
   const b = document.createElement('button');
   b.className = 'th';
@@ -1144,6 +1171,9 @@ SCENES.forEach((sc, i) => {
   b.addEventListener('click', () => navigateToScene(i));
   stripEl.appendChild(b);
 });
+stripEl.addEventListener('scroll', updateStripCue, { passive: true });
+window.addEventListener('resize', updateStripCue);
+updateStripCue();
 
 canvas.addEventListener('pointerdown', e => {
   if (e.target !== canvas) return;
@@ -1341,9 +1371,10 @@ navigateToScene(0, 0);
 <div id="credit">experience built by Jared Pearlstein</div>
 <script>
 (function () {
-  var c = document.getElementById('credit'), o = [document.getElementById('strip')];
+  var c = document.getElementById('credit'), strip = document.getElementById('strip');
   function place() {
     c.style.bottom = '';
+    var o = [strip].concat(Array.from(document.querySelectorAll('.hotspot')));
     for (var i = 0; i < 4; i++) {
       var a = c.getBoundingClientRect(), d = 0;
       o.forEach(function (e) {
@@ -1354,8 +1385,9 @@ navigateToScene(0, 0);
       c.style.bottom = (parseFloat(getComputedStyle(c).bottom) + d) + 'px';
     }
   }
+  window.placeTourCredit = place;
   addEventListener('resize', place);
-  if (window.ResizeObserver) o.forEach(function (e) { new ResizeObserver(place).observe(e); });
+  if (window.ResizeObserver) new ResizeObserver(place).observe(strip);
   place();
 })();
 </script>
