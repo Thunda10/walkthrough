@@ -1235,6 +1235,70 @@ h1.tour-title {
 </script>
 </head>
 <body>
+<style>
+#hotspots { position:fixed; inset:0; pointer-events:none; z-index:10; }
+#hotspots[hidden], #hotspots [hidden] { display:none !important; }
+.mvInsets { position:absolute; inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+#hotspots .mv {
+  position:absolute; transform:translate(-50%,-50%); display:flex; align-items:center; justify-content:center;
+  pointer-events:auto; touch-action:manipulation; color:white; font:550 12px/1.2 system-ui,sans-serif;
+  padding:0; margin:0; border:0; background:none; cursor:pointer; width:var(--touch); height:var(--touch);
+}
+#hotspots .mv:focus-visible { outline:2px solid #e5b967; outline-offset:1px; }
+#hotspots .floor { border-radius:50%; }
+.mv.floor svg {
+  width:26px; height:26px; padding:3px; border:1.5px solid #fffffff0; border-radius:50%;
+  background:rgba(18,20,19,.72); box-shadow:0 0 0 3px #ffffff22,0 3px 10px #0008;
+  stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; fill:none;
+}
+#hotspots .action, #hotspots .direction:is(.left,.right) {
+  border-radius:22px; background:rgba(20,22,20,.62); box-shadow:inset 0 0 0 1px #ffffff38;
+  padding:0 8px; width:var(--width,72px); gap:4px;
+}
+#hotspots .action { height:var(--touch); }
+#hotspots .action:nth-child(2) { width:104px; }
+#hotspots .direction { border-radius:10px; text-shadow:0 1px 4px #000; }
+.direction i {
+  width:27px; height:20px; flex-shrink:0; transform:rotate(var(--angle)); opacity:.95;
+  filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 2px #000e) drop-shadow(0 0 7px #0006);
+}
+.direction i::before {
+  content:""; display:block; width:100%; height:100%; background:currentColor;
+  clip-path:polygon(0 65%,50% 10%,100% 65%,100% 94%,50% 45%,0 94%);
+}
+.direction small { font:600 10px system-ui; }
+.direction:not(.left,.right) small { position:absolute; left:calc(50% + 14px); top:7px; }
+.direction:not(.left,.right) span {
+  position:absolute; bottom:36px; left:50%; transform:translateX(-50%);
+  background:rgba(18,20,19,.66); border-radius:9px; font-size:11px; padding:3px 7px;
+  width:max-content; max-width:var(--width); opacity:0; pointer-events:none; white-space:nowrap;
+}
+.direction:is(.left,.right) i { width:14px; height:13px; }
+.direction.right { flex-direction:row-reverse; }
+.direction:is(.left,.right) span { font-size:11px; }
+.direction:is(.named,:hover,:focus-visible,.lit) span { opacity:1; }
+#hotspots .mv:is(:hover,:focus-visible,.lit) { color:#ffda91; }
+.mv:is(:hover,:focus-visible,.lit) i { opacity:1; }
+.mv.floor.lit svg { border-color:currentColor; background:#252820ef; }
+#loading.travelLoad { top:0; height:4px; background:#e5b967; pointer-events:none; }
+#loading.travelLoad > div { display:none; }
+
+#hotspots .mv, #hotspots .mv * { box-sizing:border-box; }
+.direction:is(.left,.right) span { white-space:nowrap; }
+
+</style>
+<style>
+/* Keep the laptop hint off dialogs and navigation panels. A docked
+   landscape map leaves the lower left free until Rooms opens. */
+body:has(.ov:not([hidden]), #menuPanel:not([hidden])) #lap { display: none; }
+@media (max-width: 719px), (min-height: 501px) {
+  body:has(#mapPanel:not([hidden])) #lap { display: none; }
+}
+/* Leave a column for turn cues between the yard tip and the docked plan. */
+@media (min-width:720px) and (max-height:480px) {
+  body:has(#mapPanel:not([hidden])) .dusk-tip { width: min(280px, 34vw); padding: 12px 14px; }
+}
+</style>
 <div id="loadingBar" class="loading-bar" aria-hidden="true"></div>
 <canvas id="view" aria-label="Interactive 360 degree panorama viewer"></canvas>
 <div id="shade"></div>
@@ -1301,7 +1365,7 @@ h1.tour-title {
     <div class="tgrid">
       <div class="tcard"><div class="demo" data-demo="drag"></div><b>Drag to look around</b></div>
       <div class="tcard"><div class="demo" data-demo="pinch"></div><b>Pinch to zoom</b></div>
-      <div class="tcard"><div class="demo" data-demo="spot"></div><b>Tap a circle on the floor to move there</b></div>
+      <div class="tcard"><div class="demo" data-demo="spot"></div><b>Tap an arrow or ring to move</b></div>
       <div class="tcard"><div class="demo" data-demo="rooms"></div><b>Open Rooms to jump to any room</b></div>
     </div>
     <button class="primary" data-close>Got it</button>
@@ -1312,7 +1376,7 @@ h1.tour-title {
   <div class="box">
     <div class="cards">
       <div class="tcard"><div class="demo" data-demo="mouse"></div><b>Drag to look around, scroll to zoom</b></div>
-      <div class="tcard"><div class="demo" data-demo="clickspot"></div><b>Click a circle on the floor to move there</b></div>
+      <div class="tcard"><div class="demo" data-demo="clickspot"></div><b>Click an arrow or ring to move</b></div>
       <div class="tcard"><div class="demo" data-demo="arrows"></div><b>Use the arrow keys to look around</b></div>
     </div>
     <p class="note">Open Rooms to jump to any room, or use the floor plan Map. Press Esc to close.</p>
@@ -1322,7 +1386,7 @@ h1.tour-title {
 
 <script>
 (()=>{
-const DATA = {"viewpoints":[{"name":"foyer 1","room":"foyer","label":"Foyer 1","x":4.2,"y":1.5,"z":1.5431,"fz":0.0191,"slug":"foyer-1","floor":0,"dusk":false,"startYaw":-10,"startPitch":-6,"links":[{"name":"stair 1","throughDoor":false,"show":true},{"name":"living 1","throughDoor":false,"show":true},{"name":"living 3","throughDoor":false,"show":true},{"name":"dining 1","throughDoor":false,"show":true},{"name":"dining 2","throughDoor":false,"show":false,"aim":[5.48,8.687,0.0191]},{"name":"breakfast nook 1","throughDoor":false,"show":true},{"name":"upstairs hall 1","throughDoor":false,"show":true,"aim":[5.97,1.84,1.181]}]},{"name":"foyer 2","room":"foyer","label":"Foyer 2","x":4.2,"y":4.2,"z":1.5431,"fz":0.0191,"slug":"foyer-2","floor":0,"dusk":false,"startYaw":25,"startPitch":-5,"links":[{"name":"foyer 1","throughDoor":false,"show":true},{"name":"stair 1","throughDoor":false,"show":true},{"name":"living 1","throughDoor":false,"show":true},{"name":"living 2","throughDoor":false,"show":true,"aim":[2.048,6.431,0.0191]},{"name":"living 3","throughDoor":false,"show":true},{"name":"dining 1","throughDoor":false,"show":true},{"name":"dining 2","throughDoor":false,"show":false,"aim":[5.722,8.541,0.0191]},{"name":"breakfast nook 1","throughDoor":false,"show":true},{"name":"kitchen 1","throughDoor":false,"show":true,"aim":[7.868,6.247,0.0191]},{"name":"kitchen 2","throughDoor":false,"show":false,"aim":[7.868,6.445,0.0191]},{"name":"upstairs hall 1","throughDoor":false,"show":true,"aim":[5.2,0.75,0.4064]}]},{"name":"stair 1","room":"stair","label":"Stair","x":4.48,"y":0.72,"z":1.5431,"fz":0.0191,"slug":"stair-1","floor":0,"dusk":false,"startYaw":28.891784,"startPitch":0,"links":[{"name":"foyer 1","throughDoor":false,"show":true},{"name":"foyer 2","throughDoor":false,"show":true},{"name":"living 1","throughDoor":false,"show":true},{"name":"living 3","throughDoor":false,"show":true},{"name":"dining 1","throughDoor":false,"show":true},{"name":"upstairs hall 1","throughDoor":false,"show":true,"aim":[5.97,1.84,1.181]}]},{"name":"office 2","room":"office","label":"Office","x":1.75,"y":2.1,"z":1.5431,"fz":0.0191,"slug":"office-2","floor":0,"dusk":false,"startYaw":15,"startPitch":-5,"links":[{"name":"dining 1","throughDoor":false,"show":true}]},{"name":"living 1","room":"living","label":"Living room 1","x":4.3,"y":5.5,"z":1.5431,"fz":0.0191,"slug":"living-1","floor":0,"dusk":false,"startYaw":40,"startPitch":-5,"links":[{"name":"foyer 1","throughDoor":false,"show":true},{"name":"foyer 2","throughDoor":false,"show":true},{"name":"stair 1","throughDoor":false,"show":false},{"name":"living 2","throughDoor":false,"show":false},{"name":"living 3","throughDoor":false,"show":true},{"name":"dining 1","throughDoor":false,"show":true},{"name":"dining 2","throughDoor":false,"show":true,"aim":[5.822,8.54,0.0191]},{"name":"breakfast nook 1","throughDoor":false,"show":true},{"name":"kitchen 1","throughDoor":false,"show":true,"aim":[9.792,5.212,0.0191]},{"name":"kitchen 2","throughDoor":false,"show":true,"aim":[7.851,6.094,0.0191]},{"name":"kitchen 3","throughDoor":false,"show":false,"aim":[9.792,5.205,0.0191]},{"name":"deck 1","throughDoor":true,"show":true}]},{"name":"living 2","room":"living","label":"Living room 2","x":1.15,"y":7.2,"z":1.5431,"fz":0.0191,"slug":"living-2","floor":0,"dusk":false,"startYaw":75,"startPitch":-5,"links":[{"name":"foyer 2","throughDoor":false,"show":false},{"name":"living 1","throughDoor":false,"show":true,"aim":[3.695,4.797,0.0191]},{"name":"living 3","throughDoor":false,"show":true,"aim":[3.52,9.35,0.0191]},{"name":"dining 1","throughDoor":false,"show":true,"aim":[4.748,4.497,0.0191]},{"name":"dining 2","throughDoor":false,"show":false},{"name":"breakfast nook 1","throughDoor":false,"show":true,"aim":[2.909,8.521,0.0191]},{"name":"kitchen 1","throughDoor":false,"show":false},{"name":"kitchen 2","throughDoor":false,"show":false,"aim":[5.406,4.042,0.0191]},{"name":"kitchen 3","throughDoor":false,"show":false},{"name":"deck 1","throughDoor":true,"show":true}]},{"name":"living 3","room":"living","label":"Living room 3","x":3.9,"y":8.9,"z":1.5431,"fz":0.0191,"slug":"living-3","floor":0,"dusk":false,"startYaw":110,"startPitch":-5,"links":[{"name":"foyer 1","throughDoor":false,"show":true},{"name":"foyer 2","throughDoor":false,"show":true},{"name":"stair 1","throughDoor":false,"show":false},{"name":"living 1","throughDoor":false,"show":true},{"name":"living 2","throughDoor":false,"show":true,"aim":[0.982,7.587,0.0191]},{"name":"dining 1","throughDoor":false,"show":true},{"name":"dining 2","throughDoor":false,"show":true,"aim":[6.466,8.48,0.0191]},{"name":"breakfast nook 1","throughDoor":false,"show":true},{"name":"kitchen 1","throughDoor":false,"show":true,"aim":[10.053,8.137,0.0191]},{"name":"kitchen 2","throughDoor":false,"show":true,"aim":[7.791,7.973,0.0191]},{"name":"kitchen 3","throughDoor":false,"show":false},{"name":"deck 1","throughDoor":true,"show":true}]},{"name":"dining 1","room":"dining","label":"Dining room 1","x":5.45,"y":5.6,"z":1.5431,"fz":0.0191,"slug":"dining-1","floor":0,"dusk":false,"startYaw":60,"startPitch":-5,"links":[{"name":"foyer 1","throughDoor":false,"show":true},{"name":"foyer 2","throughDoor":false,"show":true},{"name":"stair 1","throughDoor":false,"show":false},{"name":"office 2","throughDoor":false,"show":true},{"name":"living 1","throughDoor":false,"show":true},{"name":"living 2","throughDoor":false,"show":true,"aim":[3.857,6.193,0.0191]},{"name":"living 3","throughDoor":false,"show":true},{"name":"dining 2","throughDoor":false,"show":false,"aim":[5.474,8.8,0.0191]},{"name":"breakfast nook 1","throughDoor":false,"show":true},{"name":"kitchen 1","throughDoor":false,"show":false},{"name":"kitchen 2","throughDoor":false,"show":true,"aim":[7.787,6.148,0.0191]},{"name":"kitchen 3","throughDoor":false,"show":true,"aim":[9.724,5.126,0.0191]},{"name":"deck 1","throughDoor":true,"show":false,"aim":[4.017,9.548,0.0191]}]},{"name":"dining 2","room":"dining","label":"Dining room 2","x":6.5,"y":8.75,"z":1.5431,"fz":0.0191,"slug":"dining-2","floor":0,"dusk":false,"startYaw":-100,"startPitch":-5,"links":[{"name":"foyer 1","throughDoor":false,"show":true,"aim":[4.337,1.256,0.0191]},{"name":"foyer 2","throughDoor":false,"show":true,"aim":[3.465,4.044,0.0191]},{"name":"living 1","throughDoor":false,"show":false,"aim":[3.855,6.458,0.0191]},{"name":"living 2","throughDoor":false,"show":true,"aim":[3.832,7.901,0.0191]},{"name":"living 3","throughDoor":false,"show":true,"aim":[3.6,8.765,0.0191]},{"name":"dining 1","throughDoor":false,"show":true,"aim":[4.33,6.826,0.0191]},{"name":"breakfast nook 1","throughDoor":false,"show":true,"aim":[5.332,8.475,0.0191]},{"name":"kitchen 1","throughDoor":false,"show":false},{"name":"kitchen 2","throughDoor":false,"show":true,"aim":[8.0,8.2,0.0191]},{"name":"kitchen 3","throughDoor":false,"show":false},{"name":"back hall 2","throughDoor":false,"show":true,"aim":[7.863,7.575,0.0191]}]},{"name":"breakfast nook 1","room":"breakfast nook","label":"Breakfast nook","x":5.3,"y":8.5,"z":1.5431,"fz":0.0191,"slug":"breakfast-nook-1","floor":0,"dusk":false,"startYaw":35,"startPitch":-3,"links":[{"name":"foyer 1","throughDoor":false,"show":true},{"name":"foyer 2","throughDoor":false,"show":true},{"name":"living 1","throughDoor":false,"show":true},{"name":"living 2","throughDoor":false,"show":true,"aim":[3.869,8.052,0.0191]},{"name":"living 3","throughDoor":false,"show":true},{"name":"dining 1","throughDoor":false,"show":true},{"name":"dining 2","throughDoor":false,"show":true,"aim":[6.49,8.652,0.0191]},{"name":"kitchen 1","throughDoor":false,"show":true,"aim":[9.985,8.126,0.0191]},{"name":"kitchen 2","throughDoor":false,"show":true,"aim":[6.458,8.186,0.0191]},{"name":"kitchen 3","throughDoor":false,"show":false,"aim":[6.56,8.179,0.0191]},{"name":"back hall 2","throughDoor":false,"show":false,"aim":[5.576,4.911,0.0191]}]},{"name":"kitchen 1","room":"kitchen","label":"Kitchen 1","x":9.9,"y":7.0,"z":1.5431,"fz":0.0191,"slug":"kitchen-1","floor":0,"dusk":false,"startYaw":-90,"startPitch":-5,"links":[{"name":"foyer 2","throughDoor":false,"show":true},{"name":"living 1","throughDoor":false,"show":true,"aim":[4.433,5.064,0.0191]},{"name":"living 2","throughDoor":false,"show":false},{"name":"living 3","throughDoor":false,"show":false},{"name":"dining 1","throughDoor":false,"show":false},{"name":"dining 2","throughDoor":false,"show":true,"aim":[9.273,8.794,0.0191]},{"name":"breakfast nook 1","throughDoor":false,"show":false},{"name":"kitchen 2","throughDoor":false,"show":false},{"name":"kitchen 3","throughDoor":false,"show":true},{"name":"back hall 2","throughDoor":false,"show":true,"aim":[9.48,5.04,0.0191]}]},{"name":"kitchen 2","room":"kitchen","label":"Kitchen 2","x":7.9,"y":6.6,"z":1.5431,"fz":0.0191,"slug":"kitchen-2","floor":0,"dusk":false,"startYaw":-75,"startPitch":-5,"links":[{"name":"foyer 2","throughDoor":false,"show":true},{"name":"living 1","throughDoor":false,"show":true,"aim":[4.329,5.301,0.0191]},{"name":"living 2","throughDoor":false,"show":true,"aim":[2.089,5.106,0.0191]},{"name":"living 3","throughDoor":false,"show":false},{"name":"dining 1","throughDoor":false,"show":true,"aim":[5.4,4.9,0.0191]},{"name":"dining 2","throughDoor":false,"show":false,"aim":[7.33,8.517,0.0191]},{"name":"breakfast nook 1","throughDoor":false,"show":true,"aim":[7.337,8.519,0.0191]},{"name":"kitchen 1","throughDoor":false,"show":false},{"name":"kitchen 3","throughDoor":false,"show":true,"aim":[7.911,5.2,0.0191]},{"name":"back hall 2","throughDoor":false,"show":true}]},{"name":"kitchen 3","room":"kitchen","label":"Kitchen 3","x":9.75,"y":5.35,"z":1.5431,"fz":0.0191,"slug":"kitchen-3","floor":0,"dusk":false,"startYaw":-75,"startPitch":-5,"links":[{"name":"living 1","throughDoor":false,"show":false},{"name":"living 2","throughDoor":false,"show":true,"aim":[2.153,5.568,0.0191]},{"name":"living 3","throughDoor":false,"show":true,"aim":[3.919,6.248,0.0191]},{"name":"dining 1","throughDoor":false,"show":true,"aim":[5.451,5.262,0.0191]},{"name":"dining 2","throughDoor":false,"show":false},{"name":"breakfast nook 1","throughDoor":false,"show":false},{"name":"kitchen 1","throughDoor":false,"show":true},{"name":"kitchen 2","throughDoor":false,"show":false},{"name":"pantry 1","throughDoor":true,"show":true}]},{"name":"pantry 1","room":"pantry","label":"Pantry","x":10.62,"y":3.75,"z":1.5367,"fz":0.0127,"slug":"pantry-1","floor":0,"dusk":false,"startYaw":60,"startPitch":-5,"links":[{"name":"kitchen 3","throughDoor":true,"show":true}]},{"name":"back hall 2","room":"back hall","label":"Back hall","x":7.08,"y":4.18,"z":1.5431,"fz":0.0191,"slug":"back-hall-2","floor":0,"dusk":false,"startYaw":15,"startPitch":-5,"links":[{"name":"dining 2","throughDoor":false,"show":true,"aim":[7.994,8.382,0.0191]},{"name":"breakfast nook 1","throughDoor":false,"show":true,"aim":[6.31,5.917,0.0191]},{"name":"kitchen 1","throughDoor":false,"show":false},{"name":"kitchen 2","throughDoor":false,"show":true},{"name":"powder 1","throughDoor":false,"show":true},{"name":"mudroom 3","throughDoor":true,"show":true,"aim":[8.3097,0.9491,0.0191]}]},{"name":"powder 1","room":"powder","label":"Powder room","x":8.96,"y":3.63,"z":1.5367,"fz":0.0127,"slug":"powder-1","floor":0,"dusk":false,"startYaw":100,"startPitch":-5,"links":[{"name":"back hall 2","throughDoor":false,"show":true}]},{"name":"mudroom 3","room":"mudroom and laundry","label":"Mudroom","x":11.0,"y":1.8,"z":1.5367,"fz":0.0127,"slug":"mudroom-3","floor":0,"dusk":false,"startYaw":-110,"startPitch":-5,"links":[{"name":"back hall 2","throughDoor":true,"show":true,"aim":[7.5597,1.1684,0.0127]},{"name":"garage 1","throughDoor":false,"show":true},{"name":"garage 2","throughDoor":false,"show":true}]},{"name":"garage 1","room":"garage","label":"Garage 1","x":12.2,"y":1.75,"z":1.3399,"fz":-0.1841,"slug":"garage-1","floor":0,"dusk":false,"startYaw":45,"startPitch":-5,"links":[{"name":"mudroom 3","throughDoor":false,"show":true},{"name":"garage 2","throughDoor":false,"show":true}]},{"name":"garage 2","room":"garage","label":"Garage 2","x":14.71,"y":3.96,"z":1.3399,"fz":-0.1841,"slug":"garage-2","floor":0,"dusk":false,"startYaw":0,"startPitch":-5,"links":[{"name":"mudroom 3","throughDoor":false,"show":true},{"name":"garage 1","throughDoor":false,"show":true}]},{"name":"upstairs hall 1","room":"upstairs hall","label":"Upstairs hall 1","x":6.858,"y":5.0292,"z":4.6418,"fz":3.1178,"slug":"upstairs-hall-1","floor":1,"dusk":true,"startYaw":-170,"startPitch":-5,"links":[{"name":"upstairs hall 2","throughDoor":false,"show":true},{"name":"hall bath 1","throughDoor":true,"show":true},{"name":"bedroom 2 1","throughDoor":true,"show":true,"aim":[3.4918,4.3219,3.1178]},{"name":"primary bed 1","throughDoor":true,"show":true,"aim":[4.0506,6.1578,3.1178]},{"name":"bedroom 3 1","throughDoor":true,"show":true,"aim":[8.3721,2.0552,3.1178]},{"name":"stair 1","throughDoor":false,"show":true}]},{"name":"upstairs hall 2","room":"upstairs hall","label":"Upstairs hall 2","x":7.3025,"y":1.4224,"z":4.6418,"fz":3.1178,"slug":"upstairs-hall-2","floor":1,"dusk":false,"startYaw":0,"startPitch":null,"links":[{"name":"upstairs hall 1","throughDoor":false,"show":true},{"name":"bedroom 3 1","throughDoor":true,"show":true,"aim":[8.1994,3.6418,3.1178]}]},{"name":"primary bed 1","room":"primary suite","label":"Primary bedroom 1","x":5.207,"y":7.62,"z":4.6418,"fz":3.1178,"slug":"primary-bed-1","floor":1,"dusk":false,"startYaw":-132,"startPitch":null,"links":[{"name":"primary bed 2","throughDoor":false,"show":true},{"name":"primary bath 1","throughDoor":true,"show":true},{"name":"upstairs hall 1","throughDoor":true,"show":true,"aim":[4.8548,4.7925,3.1178]}]},{"name":"primary bed 2","room":"primary suite","label":"Primary bedroom 2","x":4.5212,"y":9.0424,"z":4.6418,"fz":3.1178,"slug":"primary-bed-2","floor":1,"dusk":true,"startYaw":-110,"startPitch":-5,"links":[{"name":"primary bed 1","throughDoor":false,"show":true},{"name":"primary bath 1","throughDoor":true,"show":true}]},{"name":"primary bath 1","room":"primary suite","label":"Primary bath 1","x":7.4168,"y":8.001,"z":4.6355,"fz":3.1115,"slug":"primary-bath-1","floor":1,"dusk":false,"startYaw":90,"startPitch":-5,"links":[{"name":"primary bed 1","throughDoor":true,"show":true},{"name":"primary bed 2","throughDoor":true,"show":true},{"name":"primary bath 2","throughDoor":false,"show":true}]},{"name":"primary bath 2","room":"primary suite","label":"Primary bath 2","x":9.779,"y":8.1788,"z":4.6355,"fz":3.1115,"slug":"primary-bath-2","floor":1,"dusk":false,"startYaw":-120,"startPitch":-5,"links":[{"name":"primary bath 1","throughDoor":false,"show":true}]},{"name":"bedroom 2 1","room":"bedroom 2","label":"Bedroom 2","x":3.9116,"y":3.7592,"z":4.6418,"fz":3.1178,"slug":"bedroom-2-1","floor":1,"dusk":true,"startYaw":-140,"startPitch":-5,"links":[{"name":"bedroom 2 2","throughDoor":false,"show":true},{"name":"upstairs hall 1","throughDoor":true,"show":true,"aim":[5.0586,5.3362,3.1178]}]},{"name":"bedroom 2 2","room":"bedroom 2","label":"Bedroom 2 corner","x":1.9304,"y":3.4544,"z":4.6418,"fz":3.1178,"slug":"bedroom-2-2","floor":1,"dusk":false,"startYaw":132,"startPitch":null,"links":[{"name":"bedroom 2 1","throughDoor":false,"show":true}]},{"name":"bedroom 3 1","room":"bedroom 3","label":"Bedroom 3","x":10.7696,"y":2.6416,"z":4.6418,"fz":3.1178,"slug":"bedroom-3-1","floor":1,"dusk":true,"startYaw":-125,"startPitch":-5,"links":[{"name":"upstairs hall 1","throughDoor":true,"show":true,"aim":[6.9241,3.0527,3.1178]},{"name":"upstairs hall 2","throughDoor":true,"show":false,"aim":[6.9241,3.0527,3.1178]}]},{"name":"hall bath 1","room":"hall bath","label":"Hall bath","x":8.4455,"y":5.08,"z":4.6355,"fz":3.1115,"slug":"hall-bath-1","floor":1,"dusk":true,"startYaw":105,"startPitch":null,"links":[{"name":"upstairs hall 1","throughDoor":true,"show":true}]},{"name":"deck 1","room":"deck","label":"Deck 1","x":4.1656,"y":10.7696,"z":1.5049,"fz":-0.0191,"slug":"deck-1","floor":2,"dusk":true,"startYaw":16.46413,"startPitch":-5,"links":[{"name":"living 3","throughDoor":true,"show":true},{"name":"deck 2","throughDoor":false,"show":true,"aim":[5.47,11.86,-0.0191]},{"name":"pool 1","throughDoor":false,"show":true,"aim":[4.55,15.35,-0.0191]},{"name":"living 1","throughDoor":true,"show":true},{"name":"living 2","throughDoor":true,"show":false},{"name":"dining 1","throughDoor":true,"show":true}]},{"name":"deck 2","room":"deck","label":"Deck 2","x":9.3472,"y":13.5128,"z":1.505,"fz":-0.019,"slug":"deck-2","floor":2,"dusk":false,"startYaw":-100,"startPitch":-3,"links":[{"name":"deck 1","throughDoor":false,"show":true,"aim":[8.9,10.9,-0.019]},{"name":"pool 1","throughDoor":false,"show":true,"aim":[4.663,15.529,-0.019]},{"name":"spa 1","throughDoor":false,"show":true,"aim":[10.3,15.0,-0.019]}]},{"name":"pool 1","room":"pool","label":"Pool 1","x":1.3208,"y":16.9672,"z":1.3208,"fz":-0.2032,"slug":"pool-1","floor":2,"dusk":false,"startYaw":15,"startPitch":-3,"links":[{"name":"deck 1","throughDoor":false,"show":true,"aim":[4.55,16.35,-0.2032]},{"name":"deck 2","throughDoor":false,"show":false},{"name":"pool 2","throughDoor":false,"show":true},{"name":"spa 1","throughDoor":false,"show":true}]},{"name":"pool 2","room":"pool","label":"Pool 2","x":4.0132,"y":24.3332,"z":1.3208,"fz":-0.2032,"slug":"pool-2","floor":2,"dusk":true,"startYaw":155,"startPitch":-3,"links":[{"name":"pool 1","throughDoor":false,"show":true},{"name":"spa 1","throughDoor":false,"show":true},{"name":"lawn 1","throughDoor":false,"show":true,"aim":[4.8,25.2,-0.2032]}]},{"name":"spa 1","room":"spa","label":"Spa","x":11.3792,"y":19.3548,"z":1.3289,"fz":-0.1951,"slug":"spa-1","floor":2,"dusk":true,"startYaw":-60,"startPitch":-3,"links":[{"name":"deck 2","throughDoor":false,"show":true,"aim":[11.2,18.1,-0.1951]},{"name":"pool 1","throughDoor":false,"show":true},{"name":"pool 2","throughDoor":false,"show":true},{"name":"fire pit 1","throughDoor":false,"show":true,"aim":[11.95,18.95,-0.1951]},{"name":"lawn 1","throughDoor":false,"show":false}]},{"name":"fire pit 1","room":"fire pit","label":"Fire pit","x":14.0208,"y":20.9296,"z":1.3322,"fz":-0.1918,"slug":"fire-pit-1","floor":2,"dusk":true,"startYaw":-110,"startPitch":-3,"links":[{"name":"spa 1","throughDoor":false,"show":true,"aim":[12.7,18.95,-0.1918]},{"name":"lawn 1","throughDoor":false,"show":true,"aim":[14.56,22.65,-0.1918]}]},{"name":"lawn 1","room":"lawn","label":"Lawn","x":16.1544,"y":28.6004,"z":1.368,"fz":-0.156,"slug":"lawn-1","floor":2,"dusk":false,"startYaw":-157,"startPitch":0,"links":[{"name":"pool 2","throughDoor":false,"show":true,"aim":[4.82,26.285,-0.221]},{"name":"spa 1","throughDoor":false,"show":true,"aim":[13.06,21.77,-0.192]},{"name":"fire pit 1","throughDoor":false,"show":true,"aim":[14.3,20.2,-0.192]}]}],"rooms":[{"floor":0,"title":"Foyer","viewpoints":[{"index":0,"label":"Foyer 1","slug":"foyer-1"},{"index":1,"label":"Foyer 2","slug":"foyer-2"}]},{"floor":0,"title":"Stair","viewpoints":[{"index":2,"label":"Stair","slug":"stair-1"}]},{"floor":0,"title":"Office","viewpoints":[{"index":3,"label":"Office","slug":"office-2"}]},{"floor":0,"title":"Living","viewpoints":[{"index":4,"label":"Living room 1","slug":"living-1"},{"index":5,"label":"Living room 2","slug":"living-2"},{"index":6,"label":"Living room 3","slug":"living-3"}]},{"floor":0,"title":"Dining","viewpoints":[{"index":7,"label":"Dining room 1","slug":"dining-1"},{"index":8,"label":"Dining room 2","slug":"dining-2"}]},{"floor":0,"title":"Breakfast nook","viewpoints":[{"index":9,"label":"Breakfast nook","slug":"breakfast-nook-1"}]},{"floor":0,"title":"Kitchen","viewpoints":[{"index":10,"label":"Kitchen 1","slug":"kitchen-1"},{"index":11,"label":"Kitchen 2","slug":"kitchen-2"},{"index":12,"label":"Kitchen 3","slug":"kitchen-3"}]},{"floor":0,"title":"Pantry","viewpoints":[{"index":13,"label":"Pantry","slug":"pantry-1"}]},{"floor":0,"title":"Back hall","viewpoints":[{"index":14,"label":"Back hall","slug":"back-hall-2"}]},{"floor":0,"title":"Powder","viewpoints":[{"index":15,"label":"Powder room","slug":"powder-1"}]},{"floor":0,"title":"Mudroom and laundry","viewpoints":[{"index":16,"label":"Mudroom","slug":"mudroom-3"}]},{"floor":0,"title":"Garage","viewpoints":[{"index":17,"label":"Garage 1","slug":"garage-1"},{"index":18,"label":"Garage 2","slug":"garage-2"}]},{"floor":1,"title":"Upstairs hall","viewpoints":[{"index":19,"label":"Upstairs hall 1","slug":"upstairs-hall-1"},{"index":20,"label":"Upstairs hall 2","slug":"upstairs-hall-2"}]},{"floor":1,"title":"Primary suite","viewpoints":[{"index":21,"label":"Primary bedroom 1","slug":"primary-bed-1"},{"index":22,"label":"Primary bedroom 2","slug":"primary-bed-2"},{"index":23,"label":"Primary bath 1","slug":"primary-bath-1"},{"index":24,"label":"Primary bath 2","slug":"primary-bath-2"}]},{"floor":1,"title":"Bedroom 2","viewpoints":[{"index":25,"label":"Bedroom 2","slug":"bedroom-2-1"},{"index":26,"label":"Bedroom 2 corner","slug":"bedroom-2-2"}]},{"floor":1,"title":"Bedroom 3","viewpoints":[{"index":27,"label":"Bedroom 3","slug":"bedroom-3-1"}]},{"floor":1,"title":"Hall bath","viewpoints":[{"index":28,"label":"Hall bath","slug":"hall-bath-1"}]},{"floor":2,"title":"Deck","viewpoints":[{"index":29,"label":"Deck 1","slug":"deck-1"},{"index":30,"label":"Deck 2","slug":"deck-2"}]},{"floor":2,"title":"Pool","viewpoints":[{"index":31,"label":"Pool 1","slug":"pool-1"},{"index":32,"label":"Pool 2","slug":"pool-2"}]},{"floor":2,"title":"Spa","viewpoints":[{"index":33,"label":"Spa","slug":"spa-1"}]},{"floor":2,"title":"Fire pit","viewpoints":[{"index":34,"label":"Fire pit","slug":"fire-pit-1"}]},{"floor":2,"title":"Lawn","viewpoints":[{"index":35,"label":"Lawn","slug":"lawn-1"}]}],"floors":[{"name":"First floor","first":0,"view":{"yaw":-10.0,"pitch":-6.0}},{"name":"Second floor","first":19,"view":{"yaw":-170.0,"pitch":-5.0}},{"name":"Yard","first":29,"view":{"yaw":16.46413,"pitch":-5.0}}],"svgCoords":[[4.648,9.463],[4.648,6.763],[4.928,10.243],[2.198,8.863],[4.748,5.463],[1.598,3.763],[4.348,2.063],[5.898,5.363],[6.948,2.213],[5.748,2.463],[10.348,3.963],[8.348,4.363],[10.198,5.613],[11.068,7.213],[7.528,6.783],[9.408,7.333],[11.448,9.163],[12.648,9.213],[15.158,7.003],[7.306,5.934],[7.75,9.541],[5.655,3.343],[4.969,1.921],[7.864,2.962],[10.227,2.784],[4.359,7.204],[2.378,7.509],[11.217,8.322],[8.893,5.883],[6.166,28.924],[11.347,26.181],[3.321,22.726],[6.013,15.36],[13.379,20.339],[16.021,18.764],[18.154,11.093]]};
+const DATA = {"viewpoints":[{"name":"foyer 1","room":"foyer","label":"Foyer 1","x":4.2,"y":1.5,"z":1.5431,"fz":0.0191,"slug":"foyer-1","floor":0,"dusk":false,"startYaw":-10,"startPitch":-6,"links":[{"name":"foyer 2","show":true,"throughDoor":false,"kind":"walk","label":"Foyer 2","ring":false,"bearing":0.0,"distance":2.7,"restored":true,"floorAim":[4.2,4.2,0.0191],"surfaceM":0.000103,"correction":0,"safe":[-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]},{"name":"stair 1","show":true,"throughDoor":true,"kind":"step","label":"Step to Stair","ring":false,"bearing":160.2531634,"distance":0.82873,"surfaceM":5.9e-05,"floorAim":[4.48,0.72,0.0191]},{"name":"living 1","show":true,"throughDoor":false,"kind":"walk","label":"Living room 1","ring":true,"bearing":1.4320962,"distance":4.00125,"surfaceM":0.000139,"floorAim":[4.3,5.5,0.0191],"correction":0,"safe":[-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"aim":[4.3,5.5,0.0191]},{"name":"living 3","show":true,"throughDoor":false,"kind":"step","label":"Step to Living room 3","ring":false,"bearing":-2.3215306,"distance":7.40608,"surfaceM":0.000245,"floorAim":[3.9,8.9,0.0191]},{"name":"dining 1","show":true,"throughDoor":false,"kind":"walk","label":"Dining room 1","ring":true,"bearing":16.9553131,"distance":4.28632,"surfaceM":0.028359,"floorAim":[5.45,5.6,0.0191],"correction":0,"safe":[-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"aim":[5.45,5.6,0.0191]},{"name":"breakfast nook 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Breakfast nook","ring":false,"bearing":8.9305901,"distance":7.0859,"surfaceM":0.045186,"floorAim":[5.3,8.5,0.0191]},{"name":"upstairs hall 1","show":true,"throughDoor":true,"kind":"step","label":"Step to Upstairs hall 1","ring":false,"bearing":36.9850555,"distance":4.41817,"floorAim":[6.858,5.0292,3.1178],"surfaceM":2.24462}]},{"name":"foyer 2","room":"foyer","label":"Foyer 2","x":4.2,"y":4.2,"z":1.5431,"fz":0.0191,"slug":"foyer-2","floor":0,"dusk":false,"startYaw":25,"startPitch":-5,"links":[{"name":"foyer 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Foyer 1","ring":false,"bearing":180.0,"distance":2.7,"surfaceM":0.000103,"floorAim":[4.2,1.5,0.0191]},{"name":"stair 1","show":true,"throughDoor":true,"kind":"step","label":"Step to Stair","ring":false,"bearing":175.3999043,"distance":3.49125,"surfaceM":0.000121,"floorAim":[4.48,0.72,0.0191]},{"name":"living 1","show":true,"throughDoor":false,"kind":"walk","label":"Living room 1","ring":true,"bearing":4.3987054,"distance":1.30384,"surfaceM":6.4e-05,"floorAim":[4.3,5.5,0.0191],"correction":0,"safe":[-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"aim":[4.3,5.5,0.0191]},{"name":"living 2","show":true,"throughDoor":false,"kind":"step","label":"Step to Living room 2","ring":false,"bearing":-45.4735081,"distance":4.27814,"floorAim":[1.15,7.2,0.0191],"surfaceM":0.028308},{"name":"living 3","show":true,"throughDoor":false,"kind":"step","label":"Step to Living room 3","ring":false,"bearing":-3.6522228,"distance":4.70956,"surfaceM":0.000158,"floorAim":[3.9,8.9,0.0191]},{"name":"dining 1","show":true,"throughDoor":false,"kind":"walk","label":"Dining room 1","ring":true,"bearing":41.7602997,"distance":1.87683,"surfaceM":0.015071,"floorAim":[5.45,5.6,0.0191],"correction":0,"safe":[-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"aim":[5.45,5.6,0.0191]},{"name":"breakfast nook 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Breakfast nook","ring":false,"bearing":14.349332,"distance":4.43847,"surfaceM":0.029259,"floorAim":[5.3,8.5,0.0191]},{"name":"kitchen 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Kitchen 1","ring":false,"bearing":63.8384336,"distance":6.35059,"floorAim":[9.9,7.0,0.0191],"surfaceM":1.400384},{"name":"kitchen 2","show":true,"throughDoor":false,"kind":"jump","label":"Jump to Kitchen 2","ring":false,"bearing":57.0305961,"distance":4.41022,"restored":true},{"name":"upstairs hall 1","show":true,"throughDoor":true,"kind":"step","label":"Step to Upstairs hall 1","ring":false,"bearing":72.673964,"distance":2.78434,"floorAim":[6.858,5.0292,3.1178],"surfaceM":1.665942}]},{"name":"stair 1","room":"stair","label":"Stair","x":4.48,"y":0.72,"z":1.5431,"fz":0.0191,"slug":"stair-1","floor":0,"dusk":false,"startYaw":28.891784,"startPitch":0,"links":[{"name":"foyer 1","show":true,"throughDoor":true,"kind":"walk","label":"Foyer 1","ring":true,"bearing":-19.7468366,"distance":0.82873,"surfaceM":5.9e-05,"floorAim":[4.2,1.5,0.0191],"correction":11,"safe":[11],"aim":[4.2,1.5,0.0191]},{"name":"foyer 2","show":true,"throughDoor":true,"kind":"walk","label":"Foyer 2","ring":true,"bearing":-4.6000957,"distance":3.49125,"surfaceM":0.000121,"floorAim":[4.2,4.2,0.0191],"correction":0,"safe":[-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"aim":[4.2,4.2,0.0191]},{"name":"living 1","show":true,"throughDoor":true,"kind":"walk","label":"Living room 1","ring":true,"bearing":-2.1565627,"distance":4.78339,"surfaceM":0.000168,"floorAim":[4.3,5.5,0.0191],"correction":0,"safe":[-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"aim":[4.3,5.5,0.0191]},{"name":"living 3","show":true,"throughDoor":true,"kind":"step","label":"Step to Living room 3","ring":false,"bearing":-4.0557493,"distance":8.20054,"surfaceM":0.000275,"floorAim":[3.9,8.9,0.0191]},{"name":"dining 1","show":true,"throughDoor":true,"kind":"walk","label":"Dining room 1","ring":false,"bearing":11.2421803,"distance":4.97547,"surfaceM":0.032438,"floorAim":[5.45,5.6,0.0191],"correction":0,"safe":[-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]},{"name":"breakfast nook 1","show":true,"throughDoor":true,"kind":"step","label":"Step to Breakfast nook","ring":false,"bearing":6.016673,"distance":7.82309,"restored":true,"floorAim":[5.3,8.5,0.0191],"surfaceM":0.049685},{"name":"upstairs hall 1","show":true,"throughDoor":true,"kind":"step","label":"Step to Upstairs hall 1","ring":false,"bearing":28.8917836,"distance":4.9218,"floorAim":[6.858,5.0292,3.1178],"surfaceM":1.538206}]},{"name":"office 2","room":"office","label":"Office","x":1.75,"y":2.1,"z":1.5431,"fz":0.0191,"slug":"office-2","floor":0,"dusk":false,"startYaw":15,"startPitch":-5,"links":[{"name":"dining 1","show":true,"throughDoor":false,"kind":"walk","label":"Dining room 1","ring":false,"bearing":46.5911403,"distance":5.09313,"surfaceM":0.033138,"floorAim":[5.45,5.6,0.0191],"correction":0,"safe":[-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]}]},{"name":"living 1","room":"living","label":"Living room 1","x":4.3,"y":5.5,"z":1.5431,"fz":0.0191,"slug":"living-1","floor":0,"dusk":false,"startYaw":40,"startPitch":-5,"links":[{"name":"foyer 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Foyer 1","ring":false,"bearing":-178.5679038,"distance":4.00125,"surfaceM":0.000139,"floorAim":[4.2,1.5,0.0191]},{"name":"foyer 2","show":true,"throughDoor":false,"kind":"walk","label":"Foyer 2","ring":true,"bearing":-175.6012946,"distance":1.30384,"surfaceM":6.4e-05,"floorAim":[4.2,4.2,0.0191],"correction":-29,"safe":[-29],"aim":[4.2,4.2,0.0191]},{"name":"stair 1","show":true,"throughDoor":true,"kind":"step","label":"Step to Stair","ring":false,"bearing":177.8434373,"distance":4.78339,"restored":true,"surfaceM":0.000168,"floorAim":[4.48,0.72,0.0191]},{"name":"living 3","show":true,"throughDoor":false,"kind":"step","label":"Step to Living room 3","ring":false,"bearing":-6.7098368,"distance":3.42345,"surfaceM":0.000121,"floorAim":[3.9,8.9,0.0191]},{"name":"dining 1","show":true,"throughDoor":false,"kind":"walk","label":"Dining room 1","ring":true,"bearing":85.0302593,"distance":1.15434,"surfaceM":0.011918,"floorAim":[5.45,5.6,0.0191],"correction":-44,"safe":[-44],"aim":[5.45,5.6,0.0191]},{"name":"dining 2","show":true,"throughDoor":false,"kind":"walk","label":"Dining room 2","ring":false,"bearing":34.094978,"distance":3.9246,"floorAim":[6.5,8.75,0.0191],"surfaceM":1.594544,"correction":38,"safe":[38]},{"name":"breakfast nook 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Breakfast nook","ring":false,"bearing":18.4349488,"distance":3.16228,"surfaceM":0.02188,"floorAim":[5.3,8.5,0.0191]},{"name":"kitchen 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Kitchen 1","ring":false,"bearing":75.0049209,"distance":5.79741,"floorAim":[9.9,7.0,0.0191],"surfaceM":1.315092},{"name":"kitchen 2","show":true,"throughDoor":false,"kind":"walk","label":"Kitchen 2","ring":false,"bearing":73.0091767,"distance":3.76431,"floorAim":[7.9,6.6,0.0191],"surfaceM":2.012277,"correction":0,"safe":[-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]},{"name":"kitchen 3","show":true,"throughDoor":false,"kind":"jump","label":"Jump to Kitchen 3","ring":false,"bearing":91.5765501,"distance":5.45206,"restored":true},{"name":"deck 1","show":true,"throughDoor":true,"kind":"step","label":"Step to Deck 1","ring":false,"bearing":-1.4609996,"distance":5.27131,"floorAim":[4.1656,10.7696,-0.0191],"surfaceM":1.1064}]},{"name":"living 2","room":"living","label":"Living room 2","x":1.15,"y":7.2,"z":1.5431,"fz":0.0191,"slug":"living-2","floor":0,"dusk":false,"startYaw":75,"startPitch":-5,"links":[{"name":"foyer 2","show":true,"throughDoor":false,"kind":"jump","label":"Jump to Foyer 2","ring":false,"bearing":134.5264919,"distance":4.27814,"restored":true},{"name":"living 1","show":true,"throughDoor":false,"kind":"walk","label":"Living room 1","ring":false,"bearing":118.3549618,"distance":3.57946,"floorAim":[4.3,5.5,0.0191],"surfaceM":1.737531,"correction":-45,"safe":[-45]},{"name":"living 3","show":true,"throughDoor":false,"kind":"walk","label":"Living room 3","ring":false,"bearing":58.276397,"distance":3.23303,"floorAim":[3.9,8.9,0.0191],"surfaceM":0.000119,"correction":24,"safe":[24]},{"name":"dining 1","show":true,"throughDoor":false,"kind":"walk","label":"Dining room 1","ring":false,"bearing":110.4098828,"distance":4.58803,"floorAim":[5.45,5.6,0.0191],"surfaceM":2.322953,"correction":-45,"safe":[-45]},{"name":"breakfast nook 1","show":true,"throughDoor":false,"kind":"walk","label":"Breakfast nook","ring":false,"bearing":72.6066779,"distance":4.34885,"floorAim":[5.3,8.5,0.0191],"surfaceM":2.064573,"correction":31,"safe":[31]},{"name":"deck 1","show":true,"throughDoor":true,"kind":"step","label":"Step to Deck 1","ring":false,"bearing":40.1911417,"distance":4.67289,"floorAim":[4.1656,10.7696,-0.0191],"surfaceM":1.516327}]},{"name":"living 3","room":"living","label":"Living room 3","x":3.9,"y":8.9,"z":1.5431,"fz":0.0191,"slug":"living-3","floor":0,"dusk":false,"startYaw":110,"startPitch":-5,"links":[{"name":"foyer 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Foyer 1","ring":false,"bearing":177.6784694,"distance":7.40608,"surfaceM":0.000245,"floorAim":[4.2,1.5,0.0191]},{"name":"foyer 2","show":true,"throughDoor":false,"kind":"walk","label":"Foyer 2","ring":true,"bearing":176.3477772,"distance":4.70956,"surfaceM":0.000158,"floorAim":[4.2,4.2,0.0191],"correction":-21,"safe":[-21],"aim":[4.2,4.2,0.0191]},{"name":"stair 1","show":true,"throughDoor":true,"kind":"step","label":"Step to Stair","ring":false,"bearing":175.9442507,"distance":8.20054,"restored":true,"surfaceM":0.000275,"floorAim":[4.48,0.72,0.0191]},{"name":"living 1","show":true,"throughDoor":false,"kind":"walk","label":"Living room 1","ring":true,"bearing":173.2901632,"distance":3.42345,"surfaceM":0.000121,"floorAim":[4.3,5.5,0.0191],"correction":22,"safe":[22],"aim":[4.3,5.5,0.0191]},{"name":"living 2","show":true,"throughDoor":false,"kind":"step","label":"Step to Living room 2","ring":false,"bearing":-121.723603,"distance":3.23303,"floorAim":[1.15,7.2,0.0191],"surfaceM":0.933428},{"name":"dining 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Dining room 1","ring":false,"bearing":154.8406981,"distance":3.64589,"surfaceM":0.024631,"floorAim":[5.45,5.6,0.0191]},{"name":"dining 2","show":true,"throughDoor":false,"kind":"walk","label":"Dining room 2","ring":false,"bearing":93.3018657,"distance":2.60432,"floorAim":[6.5,8.75,0.0191],"surfaceM":0.000103,"correction":0,"safe":[-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]},{"name":"breakfast nook 1","show":true,"throughDoor":false,"kind":"walk","label":"Breakfast nook","ring":true,"bearing":105.9453959,"distance":1.45602,"surfaceM":0.01314,"floorAim":[5.3,8.5,0.0191],"correction":0,"safe":[-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"aim":[5.3,8.5,0.0191]},{"name":"kitchen 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Kitchen 1","ring":false,"bearing":107.5712588,"distance":6.29365,"floorAim":[9.9,7.0,0.0191],"surfaceM":3.220942},{"name":"kitchen 2","show":true,"throughDoor":false,"kind":"step","label":"Step to Kitchen 2","ring":false,"bearing":119.8989018,"distance":4.61411,"floorAim":[7.9,6.6,0.0191],"surfaceM":2.283885},{"name":"deck 1","show":true,"throughDoor":true,"kind":"step","label":"Step to Deck 1","ring":false,"bearing":8.0854768,"distance":1.88837,"floorAim":[4.1656,10.7696,-0.0191],"surfaceM":1.39011}]},{"name":"dining 1","room":"dining","label":"Dining room 1","x":5.45,"y":5.6,"z":1.5431,"fz":0.0191,"slug":"dining-1","floor":0,"dusk":false,"startYaw":60,"startPitch":-5,"links":[{"name":"foyer 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Foyer 1","ring":false,"bearing":-163.0446869,"distance":4.28632,"surfaceM":0.000145,"floorAim":[4.2,1.5,0.0191]},{"name":"foyer 2","show":true,"throughDoor":false,"kind":"walk","label":"Foyer 2","ring":true,"bearing":-138.2397003,"distance":1.87683,"surfaceM":8.1e-05,"floorAim":[4.2,4.2,0.0191],"correction":37,"safe":[37],"aim":[4.2,4.2,0.0191]},{"name":"stair 1","show":true,"throughDoor":true,"kind":"jump","label":"Jump to Stair","ring":false,"bearing":-168.7578197,"distance":4.97547,"restored":true},{"name":"office 2","show":true,"throughDoor":false,"kind":"step","label":"Step to Office","ring":false,"bearing":-133.4088597,"distance":5.09313,"surfaceM":0.033138,"floorAim":[1.75,2.1,0.0191]},{"name":"living 1","show":true,"throughDoor":false,"kind":"walk","label":"Living room 1","ring":true,"bearing":-94.9697407,"distance":1.15434,"surfaceM":6.4e-05,"floorAim":[4.3,5.5,0.0191],"correction":0,"safe":[-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"aim":[4.3,5.5,0.0191]},{"name":"living 2","show":true,"throughDoor":false,"kind":"step","label":"Step to Living room 2","ring":false,"bearing":-69.5901172,"distance":4.58803,"floorAim":[1.15,7.2,0.0191],"surfaceM":2.642615},{"name":"living 3","show":true,"throughDoor":false,"kind":"step","label":"Step to Living room 3","ring":false,"bearing":-25.1593019,"distance":3.64589,"surfaceM":0.000131,"floorAim":[3.9,8.9,0.0191]},{"name":"breakfast nook 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Breakfast nook","ring":false,"bearing":-2.9609361,"distance":2.90388,"surfaceM":0.020446,"floorAim":[5.3,8.5,0.0191]},{"name":"kitchen 2","show":true,"throughDoor":false,"kind":"walk","label":"Kitchen 2","ring":false,"bearing":67.7965215,"distance":2.64622,"floorAim":[7.9,6.6,0.0191],"surfaceM":1.525727,"correction":0,"safe":[-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]},{"name":"kitchen 3","show":true,"throughDoor":false,"kind":"step","label":"Step to Kitchen 3","ring":false,"bearing":93.3274042,"distance":4.30726,"floorAim":[9.75,5.35,0.0191],"surfaceM":0.000149}]},{"name":"dining 2","room":"dining","label":"Dining room 2","x":6.5,"y":8.75,"z":1.5431,"fz":0.0191,"slug":"dining-2","floor":0,"dusk":false,"startYaw":-100,"startPitch":-5,"links":[{"name":"foyer 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Foyer 1","ring":false,"bearing":-162.3988186,"distance":7.60608,"floorAim":[4.2,1.5,0.0191],"surfaceM":0.000258},{"name":"foyer 2","show":true,"throughDoor":false,"kind":"walk","label":"Foyer 2","ring":false,"bearing":-153.1836532,"distance":5.09828,"floorAim":[4.2,4.2,0.0191],"surfaceM":3.367835,"correction":-45,"safe":[-45]},{"name":"living 2","show":true,"throughDoor":false,"kind":"step","label":"Step to Living room 2","ring":false,"bearing":-106.1573399,"distance":5.57001,"floorAim":[1.15,7.2,0.0191],"surfaceM":2.746228},{"name":"living 3","show":true,"throughDoor":false,"kind":"walk","label":"Living room 3","ring":false,"bearing":-86.6981343,"distance":2.60432,"floorAim":[3.9,8.9,0.0191],"surfaceM":0.000103,"correction":0,"safe":[-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4]},{"name":"dining 1","show":true,"throughDoor":false,"kind":"walk","label":"Dining room 1","ring":false,"bearing":-161.5650512,"distance":3.32039,"floorAim":[5.45,5.6,0.0191],"surfaceM":1.162187,"correction":19,"safe":[19]},{"name":"breakfast nook 1","show":true,"throughDoor":false,"kind":"walk","label":"Breakfast nook","ring":false,"bearing":-101.7682889,"distance":1.22577,"floorAim":[5.3,8.5,0.0191],"surfaceM":0.012192,"correction":0,"safe":[-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]},{"name":"kitchen 2","show":true,"throughDoor":false,"kind":"step","label":"Step to Kitchen 2","ring":false,"bearing":146.9293222,"distance":2.56564,"floorAim":[7.9,6.6,0.0191],"surfaceM":1.374433},{"name":"back hall 2","show":true,"throughDoor":false,"kind":"walk","label":"Back hall","ring":false,"bearing":172.766995,"distance":4.60666,"floorAim":[7.08,4.18,0.0191],"surfaceM":2.413488,"correction":-1,"safe":[-1]}]},{"name":"breakfast nook 1","room":"breakfast nook","label":"Breakfast nook","x":5.3,"y":8.5,"z":1.5431,"fz":0.0191,"slug":"breakfast-nook-1","floor":0,"dusk":false,"startYaw":35,"startPitch":-3,"links":[{"name":"foyer 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Foyer 1","ring":false,"bearing":-171.0694099,"distance":7.0859,"surfaceM":0.000239,"floorAim":[4.2,1.5,0.0191]},{"name":"foyer 2","show":true,"throughDoor":false,"kind":"walk","label":"Foyer 2","ring":true,"bearing":-165.650668,"distance":4.43847,"surfaceM":0.000154,"floorAim":[4.2,4.2,0.0191],"correction":-39,"safe":[-39],"aim":[4.2,4.2,0.0191]},{"name":"stair 1","show":true,"throughDoor":true,"kind":"step","label":"Step to Stair","ring":false,"bearing":-173.983327,"distance":7.82309,"restored":true,"floorAim":[4.48,0.72,0.0191],"surfaceM":0.000257},{"name":"living 1","show":true,"throughDoor":false,"kind":"walk","label":"Living room 1","ring":true,"bearing":-161.5650512,"distance":3.16228,"surfaceM":0.000116,"floorAim":[4.3,5.5,0.0191],"correction":-5,"safe":[-5],"aim":[4.3,5.5,0.0191]},{"name":"living 2","show":true,"throughDoor":false,"kind":"step","label":"Step to Living room 2","ring":false,"bearing":-107.3933221,"distance":4.34885,"floorAim":[1.15,7.2,0.0191],"surfaceM":1.203439},{"name":"living 3","show":true,"throughDoor":false,"kind":"walk","label":"Living room 3","ring":true,"bearing":-74.0546041,"distance":1.45602,"surfaceM":7.1e-05,"floorAim":[3.9,8.9,0.0191],"correction":-12,"safe":[-12],"aim":[3.9,8.9,0.0191]},{"name":"dining 1","show":true,"throughDoor":false,"kind":"walk","label":"Dining room 1","ring":true,"bearing":177.0390639,"distance":2.90388,"surfaceM":0.020446,"floorAim":[5.45,5.6,0.0191],"correction":40,"safe":[40],"aim":[5.45,5.6,0.0191]},{"name":"dining 2","show":true,"throughDoor":false,"kind":"walk","label":"Dining room 2","ring":false,"bearing":78.2317111,"distance":1.22577,"floorAim":[6.5,8.75,0.0191],"surfaceM":0.006418,"correction":0,"safe":[-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]},{"name":"kitchen 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Kitchen 1","ring":false,"bearing":108.0604719,"distance":4.83839,"floorAim":[9.9,7.0,0.0191],"surfaceM":1.347825},{"name":"kitchen 2","show":true,"throughDoor":false,"kind":"step","label":"Step to Kitchen 2","ring":false,"bearing":126.1581854,"distance":3.22025,"floorAim":[7.9,6.6,0.0191],"surfaceM":1.779866}]},{"name":"kitchen 1","room":"kitchen","label":"Kitchen 1","x":9.9,"y":7.0,"z":1.5431,"fz":0.0191,"slug":"kitchen-1","floor":0,"dusk":false,"startYaw":-90,"startPitch":-5,"links":[{"name":"foyer 2","show":true,"throughDoor":false,"kind":"walk","label":"Foyer 2","ring":false,"bearing":-116.1615664,"distance":6.35059,"surfaceM":0.000216,"floorAim":[4.2,4.2,0.0191],"correction":14,"safe":[14]},{"name":"living 1","show":true,"throughDoor":false,"kind":"walk","label":"Living room 1","ring":false,"bearing":-104.9950791,"distance":5.79741,"floorAim":[4.3,5.5,0.0191],"surfaceM":3.294852,"correction":11,"safe":[11]},{"name":"dining 1","show":true,"throughDoor":false,"kind":"jump","label":"Jump to Dining room 1","ring":false,"bearing":-107.4639269,"distance":4.66503,"restored":true},{"name":"dining 2","show":true,"throughDoor":false,"kind":"walk","label":"Dining room 2","ring":false,"bearing":-62.7648533,"distance":3.82394,"floorAim":[6.5,8.75,0.0191],"surfaceM":2.469729,"correction":-15,"safe":[-15]},{"name":"breakfast nook 1","show":true,"throughDoor":false,"kind":"jump","label":"Jump to Breakfast nook","ring":false,"bearing":-71.9395281,"distance":4.83839,"restored":true},{"name":"kitchen 3","show":true,"throughDoor":false,"kind":"step","label":"Step to Kitchen 3","ring":false,"bearing":-174.8055711,"distance":1.6568,"surfaceM":7.1e-05,"floorAim":[9.75,5.35,0.0191]},{"name":"back hall 2","show":true,"throughDoor":false,"kind":"step","label":"Step to Back hall","ring":false,"bearing":-135.0,"distance":3.98808,"floorAim":[7.08,4.18,0.0191],"surfaceM":2.561475}]},{"name":"kitchen 2","room":"kitchen","label":"Kitchen 2","x":7.9,"y":6.6,"z":1.5431,"fz":0.0191,"slug":"kitchen-2","floor":0,"dusk":false,"startYaw":-75,"startPitch":-5,"links":[{"name":"foyer 2","show":true,"throughDoor":false,"kind":"walk","label":"Foyer 2","ring":true,"bearing":-122.9694039,"distance":4.41022,"surfaceM":0.000153,"floorAim":[4.2,4.2,0.0191],"correction":21,"safe":[21],"aim":[4.2,4.2,0.0191]},{"name":"living 1","show":true,"throughDoor":false,"kind":"walk","label":"Living room 1","ring":false,"bearing":-106.9908233,"distance":3.76431,"floorAim":[4.3,5.5,0.0191],"surfaceM":0.000136,"correction":11,"safe":[11]},{"name":"living 2","show":true,"throughDoor":false,"kind":"step","label":"Step to Living room 2","ring":false,"bearing":-84.9203921,"distance":6.77661,"floorAim":[1.15,7.2,0.0191],"surfaceM":2.463674},{"name":"living 3","show":true,"throughDoor":false,"kind":"jump","label":"Jump to Living room 3","ring":false,"bearing":-60.1010982,"distance":4.61411,"restored":true},{"name":"dining 1","show":true,"throughDoor":false,"kind":"walk","label":"Dining room 1","ring":false,"bearing":-112.2034785,"distance":2.64622,"floorAim":[5.45,5.6,0.0191],"surfaceM":1.525756,"correction":26,"safe":[26]},{"name":"breakfast nook 1","show":true,"throughDoor":false,"kind":"walk","label":"Breakfast nook","ring":false,"bearing":-53.8418146,"distance":3.22025,"floorAim":[5.3,8.5,0.0191],"surfaceM":1.77989,"correction":-44,"safe":[-44]},{"name":"kitchen 3","show":true,"throughDoor":false,"kind":"step","label":"Step to Kitchen 3","ring":false,"bearing":124.0459374,"distance":2.23271,"floorAim":[9.75,5.35,0.0191],"surfaceM":1.621864},{"name":"back hall 2","show":true,"throughDoor":false,"kind":"walk","label":"Back hall","ring":true,"bearing":-161.281411,"distance":2.55515,"surfaceM":9.9e-05,"floorAim":[7.08,4.18,0.0191],"correction":-27,"safe":[-27],"aim":[7.08,4.18,0.0191]}]},{"name":"kitchen 3","room":"kitchen","label":"Kitchen 3","x":9.75,"y":5.35,"z":1.5431,"fz":0.0191,"slug":"kitchen-3","floor":0,"dusk":false,"startYaw":-75,"startPitch":-5,"links":[{"name":"living 1","show":true,"throughDoor":false,"kind":"jump","label":"Jump to Living room 1","ring":false,"bearing":-88.4234499,"distance":5.45206,"restored":true},{"name":"living 2","show":true,"throughDoor":false,"kind":"step","label":"Step to Living room 2","ring":false,"bearing":-77.859752,"distance":8.79673,"floorAim":[1.15,7.2,0.0191],"surfaceM":2.434043},{"name":"living 3","show":true,"throughDoor":false,"kind":"walk","label":"Living room 3","ring":false,"bearing":-58.749049,"distance":6.84288,"floorAim":[3.9,8.9,0.0191],"surfaceM":3.487053,"correction":-28,"safe":[-28]},{"name":"dining 1","show":true,"throughDoor":false,"kind":"walk","label":"Dining room 1","ring":false,"bearing":-86.6725958,"distance":4.30726,"floorAim":[5.45,5.6,0.0191],"surfaceM":0.028477,"correction":0,"safe":[-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]},{"name":"kitchen 1","show":true,"throughDoor":false,"kind":"walk","label":"Kitchen 1","ring":true,"bearing":5.1944289,"distance":1.6568,"surfaceM":7.1e-05,"floorAim":[9.9,7.0,0.0191],"correction":-45,"safe":[-45],"aim":[9.9,7.0,0.0191]},{"name":"pantry 1","show":true,"throughDoor":true,"kind":"step","label":"Step to Pantry","ring":false,"bearing":151.4648634,"distance":1.82124,"floorAim":[10.62,3.75,0.0127],"surfaceM":1.547867}]},{"name":"pantry 1","room":"pantry","label":"Pantry","x":10.62,"y":3.75,"z":1.5367,"fz":0.0127,"slug":"pantry-1","floor":0,"dusk":false,"startYaw":60,"startPitch":-5,"links":[{"name":"kitchen 3","show":true,"throughDoor":true,"kind":"walk","label":"Kitchen 3","ring":false,"bearing":-28.5351366,"distance":1.82124,"floorAim":[9.75,5.35,0.0191],"surfaceM":0.893997,"correction":0,"safe":[-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]}]},{"name":"back hall 2","room":"back hall","label":"Back hall","x":7.08,"y":4.18,"z":1.5431,"fz":0.0191,"slug":"back-hall-2","floor":0,"dusk":false,"startYaw":15,"startPitch":-5,"links":[{"name":"dining 2","show":true,"throughDoor":false,"kind":"step","label":"Step to Dining room 2","ring":false,"bearing":-7.233005,"distance":4.60666,"floorAim":[6.5,8.75,0.0191],"surfaceM":2.413498},{"name":"breakfast nook 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Breakfast nook","ring":false,"bearing":-22.3934752,"distance":4.67234,"floorAim":[5.3,8.5,0.0191],"surfaceM":2.444537},{"name":"kitchen 2","show":true,"throughDoor":false,"kind":"walk","label":"Kitchen 2","ring":true,"bearing":18.718589,"distance":2.55515,"surfaceM":9.9e-05,"floorAim":[7.9,6.6,0.0191],"correction":0,"safe":[-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"aim":[7.9,6.6,0.0191]},{"name":"powder 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Powder room","ring":false,"bearing":106.3070054,"distance":1.9588,"surfaceM":0.0,"floorAim":[8.96,3.63,0.0127]},{"name":"mudroom 3","show":true,"throughDoor":true,"kind":"step","label":"Step to Mudroom","ring":false,"bearing":121.2637317,"distance":4.58594,"floorAim":[11.0,1.8,0.0127],"surfaceM":3.57338}]},{"name":"powder 1","room":"powder","label":"Powder room","x":8.96,"y":3.63,"z":1.5367,"fz":0.0127,"slug":"powder-1","floor":0,"dusk":false,"startYaw":100,"startPitch":-5,"links":[{"name":"back hall 2","show":true,"throughDoor":false,"kind":"step","label":"Step to Back hall","ring":false,"bearing":-73.6929946,"distance":1.9588,"surfaceM":8.1e-05,"floorAim":[7.08,4.18,0.0191]}]},{"name":"mudroom 3","room":"mudroom and laundry","label":"Mudroom","x":11.0,"y":1.8,"z":1.5367,"fz":0.0127,"slug":"mudroom-3","floor":0,"dusk":false,"startYaw":-110,"startPitch":-5,"links":[{"name":"back hall 2","show":true,"throughDoor":true,"kind":"step","label":"Step to Back hall","ring":false,"bearing":-58.7362683,"distance":4.58594,"floorAim":[7.08,4.18,0.0191],"surfaceM":3.560574},{"name":"garage 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Garage 1","ring":false,"bearing":92.385944,"distance":1.20104,"surfaceM":6.4e-05,"floorAim":[12.2,1.75,-0.1841]},{"name":"garage 2","show":true,"throughDoor":false,"kind":"walk","label":"Garage 2","ring":false,"bearing":59.7915975,"distance":4.29298,"surfaceM":0.000135,"floorAim":[14.71,3.96,-0.1841],"correction":0,"safe":[-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4]}]},{"name":"garage 1","room":"garage","label":"Garage 1","x":12.2,"y":1.75,"z":1.3399,"fz":-0.1841,"slug":"garage-1","floor":0,"dusk":false,"startYaw":45,"startPitch":-5,"links":[{"name":"mudroom 3","show":true,"throughDoor":false,"kind":"walk","label":"Mudroom","ring":true,"bearing":-87.614056,"distance":1.20104,"surfaceM":0.0,"floorAim":[11.0,1.8,0.0127],"correction":-29,"safe":[-29],"aim":[11.0,1.8,0.0127]},{"name":"garage 2","show":true,"throughDoor":false,"kind":"walk","label":"Garage 2","ring":true,"bearing":48.6367889,"distance":3.34428,"surfaceM":0.000117,"floorAim":[14.71,3.96,-0.1841],"correction":0,"safe":[-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"aim":[14.71,3.96,-0.1841]}]},{"name":"garage 2","room":"garage","label":"Garage 2","x":14.71,"y":3.96,"z":1.3399,"fz":-0.1841,"slug":"garage-2","floor":0,"dusk":false,"startYaw":0,"startPitch":-5,"links":[{"name":"mudroom 3","show":true,"throughDoor":false,"kind":"walk","label":"Mudroom","ring":false,"bearing":-120.2084025,"distance":4.29298,"surfaceM":0.0,"floorAim":[11.0,1.8,0.0127],"correction":12,"safe":[12]},{"name":"garage 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Garage 1","ring":false,"bearing":-131.3632111,"distance":3.34428,"surfaceM":0.000117,"floorAim":[12.2,1.75,-0.1841]}]},{"name":"upstairs hall 1","room":"upstairs hall","label":"Upstairs hall 1","x":6.858,"y":5.0292,"z":4.6418,"fz":3.1178,"slug":"upstairs-hall-1","floor":1,"dusk":true,"startYaw":-170,"startPitch":-5,"links":[{"name":"stair 1","show":true,"throughDoor":true,"kind":"step","label":"Step to Stair","ring":false,"bearing":-151.1082164,"distance":4.9218,"surfaceM":7.7e-05,"floorAim":[4.48,0.72,0.0191]},{"name":"upstairs hall 2","show":true,"throughDoor":false,"kind":"step","label":"Step to Upstairs hall 2","ring":false,"bearing":172.974326,"distance":3.63409,"surfaceM":0.018519,"floorAim":[7.3025,1.4224,3.1178]},{"name":"primary bed 1","show":true,"throughDoor":true,"kind":"walk","label":"Primary bedroom 1","ring":false,"bearing":-32.5075244,"distance":3.07214,"floorAim":[5.207,7.62,3.1178],"surfaceM":2.504792,"correction":-45,"safe":[-45]},{"name":"bedroom 2 1","show":true,"throughDoor":true,"kind":"walk","label":"Bedroom 2","ring":false,"bearing":-113.3177084,"distance":3.20845,"floorAim":[3.9116,3.7592,3.1178],"surfaceM":2.020969,"correction":-24,"safe":[-24]},{"name":"bedroom 3 1","show":true,"throughDoor":true,"kind":"step","label":"Step to Bedroom 3","ring":false,"bearing":121.3994575,"distance":4.58271,"floorAim":[10.7696,2.6416,3.1178],"surfaceM":3.590746},{"name":"hall bath 1","show":true,"throughDoor":true,"kind":"step","label":"Step to Hall bath","ring":false,"bearing":88.1671605,"distance":1.58831,"floorAim":[8.4455,5.08,3.1115],"surfaceM":0.76313}]},{"name":"upstairs hall 2","room":"upstairs hall","label":"Upstairs hall 2","x":7.3025,"y":1.4224,"z":4.6418,"fz":3.1178,"slug":"upstairs-hall-2","floor":1,"dusk":false,"startYaw":0,"startPitch":null,"links":[{"name":"upstairs hall 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Upstairs hall 1","ring":false,"bearing":-7.025674,"distance":3.63409,"surfaceM":0.00013,"floorAim":[6.858,5.0292,3.1178]},{"name":"bedroom 3 1","show":true,"throughDoor":true,"kind":"step","label":"Step to Bedroom 3","ring":false,"bearing":70.6258602,"distance":3.67522,"floorAim":[10.7696,2.6416,3.1178],"surfaceM":3.337417}]},{"name":"primary bed 1","room":"primary suite","label":"Primary bedroom 1","x":5.207,"y":7.62,"z":4.6418,"fz":3.1178,"slug":"primary-bed-1","floor":1,"dusk":false,"startYaw":-132,"startPitch":null,"links":[{"name":"upstairs hall 1","show":true,"throughDoor":true,"kind":"walk","label":"Upstairs hall 1","ring":false,"bearing":147.4924756,"distance":3.07214,"floorAim":[6.858,5.0292,3.1178],"surfaceM":1.446169,"correction":17,"safe":[17]},{"name":"primary bed 2","show":true,"throughDoor":false,"kind":"step","label":"Step to Primary bedroom 2","ring":false,"bearing":-25.7407084,"distance":1.5791,"surfaceM":7.3e-05,"floorAim":[4.5212,9.0424,3.1178]},{"name":"primary bath 1","show":true,"throughDoor":true,"kind":"walk","label":"Primary bath 1","ring":false,"bearing":80.217593,"distance":2.2424,"floorAim":[7.4168,8.001,3.1115],"surfaceM":0.908843,"correction":0,"safe":[-1,0,1,2]}]},{"name":"primary bed 2","room":"primary suite","label":"Primary bedroom 2","x":4.5212,"y":9.0424,"z":4.6418,"fz":3.1178,"slug":"primary-bed-2","floor":1,"dusk":true,"startYaw":-110,"startPitch":-5,"links":[{"name":"primary bed 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Primary bedroom 1","ring":false,"bearing":154.2592916,"distance":1.5791,"surfaceM":7.3e-05,"floorAim":[5.207,7.62,3.1178]},{"name":"primary bath 1","show":true,"throughDoor":true,"kind":"walk","label":"Primary bath 1","ring":false,"bearing":109.7810771,"distance":3.07718,"floorAim":[7.4168,8.001,3.1115],"surfaceM":0.878016,"correction":-31,"safe":[-31]}]},{"name":"primary bath 1","room":"primary suite","label":"Primary bath 1","x":7.4168,"y":8.001,"z":4.6355,"fz":3.1115,"slug":"primary-bath-1","floor":1,"dusk":false,"startYaw":90,"startPitch":-5,"links":[{"name":"primary bed 1","show":true,"throughDoor":true,"kind":"walk","label":"Primary bedroom 1","ring":false,"bearing":-99.782407,"distance":2.2424,"floorAim":[5.207,7.62,3.1178],"surfaceM":1.855733,"correction":27,"safe":[27]},{"name":"primary bed 2","show":true,"throughDoor":true,"kind":"walk","label":"Primary bedroom 2","ring":false,"bearing":-70.2189229,"distance":3.07718,"floorAim":[4.5212,9.0424,3.1178],"surfaceM":2.607186,"correction":-19,"safe":[-19]},{"name":"primary bath 2","show":true,"throughDoor":false,"kind":"step","label":"Step to Primary bath 2","ring":false,"bearing":85.695531,"distance":2.36888,"surfaceM":0.0,"floorAim":[9.779,8.1788,3.1115]}]},{"name":"primary bath 2","room":"primary suite","label":"Primary bath 2","x":9.779,"y":8.1788,"z":4.6355,"fz":3.1115,"slug":"primary-bath-2","floor":1,"dusk":false,"startYaw":-120,"startPitch":-5,"links":[{"name":"primary bath 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Primary bath 1","ring":false,"bearing":-94.304469,"distance":2.36888,"surfaceM":0.0,"floorAim":[7.4168,8.001,3.1115]}]},{"name":"bedroom 2 1","room":"bedroom 2","label":"Bedroom 2","x":3.9116,"y":3.7592,"z":4.6418,"fz":3.1178,"slug":"bedroom-2-1","floor":1,"dusk":true,"startYaw":-140,"startPitch":-5,"links":[{"name":"upstairs hall 1","show":true,"throughDoor":true,"kind":"step","label":"Step to Upstairs hall 1","ring":false,"bearing":66.6822916,"distance":3.20845,"floorAim":[6.858,5.0292,3.1178],"surfaceM":1.993397},{"name":"bedroom 2 2","show":true,"throughDoor":false,"kind":"step","label":"Step to Bedroom 2 corner","ring":false,"bearing":-98.7461623,"distance":2.00451,"surfaceM":8.7e-05,"floorAim":[1.9304,3.4544,3.1178]}]},{"name":"bedroom 2 2","room":"bedroom 2","label":"Bedroom 2 corner","x":1.9304,"y":3.4544,"z":4.6418,"fz":3.1178,"slug":"bedroom-2-2","floor":1,"dusk":false,"startYaw":132,"startPitch":null,"links":[{"name":"bedroom 2 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Bedroom 2","ring":false,"bearing":81.2538377,"distance":2.00451,"surfaceM":7.9e-05,"floorAim":[3.9116,3.7592,3.1178]}]},{"name":"bedroom 3 1","room":"bedroom 3","label":"Bedroom 3","x":10.7696,"y":2.6416,"z":4.6418,"fz":3.1178,"slug":"bedroom-3-1","floor":1,"dusk":true,"startYaw":-125,"startPitch":-5,"links":[{"name":"upstairs hall 1","show":true,"throughDoor":true,"kind":"step","label":"Step to Upstairs hall 1","ring":false,"bearing":-58.6005425,"distance":4.58271,"floorAim":[6.858,5.0292,3.1178],"surfaceM":2.701943}]},{"name":"hall bath 1","room":"hall bath","label":"Hall bath","x":8.4455,"y":5.08,"z":4.6355,"fz":3.1115,"slug":"hall-bath-1","floor":1,"dusk":true,"startYaw":105,"startPitch":null,"links":[{"name":"upstairs hall 1","show":true,"throughDoor":true,"kind":"step","label":"Step to Upstairs hall 1","ring":false,"bearing":-91.8328395,"distance":1.58831,"floorAim":[6.858,5.0292,3.1178],"surfaceM":1.498247}]},{"name":"deck 1","room":"deck","label":"Deck 1","x":4.1656,"y":10.7696,"z":1.5049,"fz":-0.0191,"slug":"deck-1","floor":2,"dusk":true,"startYaw":16.46413,"startPitch":-5,"links":[{"name":"living 1","show":true,"throughDoor":true,"kind":"walk","label":"Living room 1","ring":false,"bearing":178.5390004,"distance":5.27131,"floorAim":[4.3,5.5,0.0191],"surfaceM":4.38778,"correction":16,"safe":[16]},{"name":"living 3","show":true,"throughDoor":true,"kind":"walk","label":"Living room 3","ring":false,"bearing":-171.9145232,"distance":1.88837,"floorAim":[3.9,8.9,0.0191],"surfaceM":1.056248,"correction":45,"safe":[45]},{"name":"dining 1","show":true,"throughDoor":true,"kind":"walk","label":"Dining room 1","ring":false,"bearing":166.0472369,"distance":5.32677,"floorAim":[5.45,5.6,0.0191],"surfaceM":4.409289,"correction":45,"safe":[45]},{"name":"deck 2","show":true,"throughDoor":false,"kind":"walk","label":"Deck 2","ring":false,"bearing":62.102729,"distance":5.86295,"floorAim":[9.3472,13.5128,-0.019],"surfaceM":1.669918,"correction":41,"safe":[41]},{"name":"pool 1","show":true,"throughDoor":false,"kind":"walk","label":"Pool 1","ring":false,"bearing":-24.6558987,"distance":6.81932,"floorAim":[1.3208,16.9672,-0.2032],"surfaceM":3.864782,"correction":40,"safe":[40]},{"name":"pool 2","show":true,"throughDoor":false,"kind":"step","label":"Step to Pool 2","ring":false,"bearing":-0.6437457,"distance":13.56446,"restored":true,"floorAim":[4.0132,24.3332,-0.2032],"surfaceM":0.018476},{"name":"spa 1","show":true,"throughDoor":false,"kind":"jump","label":"Jump to Spa","ring":false,"bearing":40.0382093,"distance":11.21346,"restored":true}]},{"name":"deck 2","room":"deck","label":"Deck 2","x":9.3472,"y":13.5128,"z":1.505,"fz":-0.019,"slug":"deck-2","floor":2,"dusk":false,"startYaw":-100,"startPitch":-3,"links":[{"name":"deck 1","show":true,"throughDoor":false,"kind":"walk","label":"Deck 1","ring":false,"bearing":-117.897271,"distance":5.86295,"floorAim":[4.1656,10.7696,-0.0191],"surfaceM":0.000199,"correction":45,"safe":[45]},{"name":"pool 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Pool 1","ring":false,"bearing":-66.7139351,"distance":8.73819,"floorAim":[1.3208,16.9672,-0.2032],"surfaceM":0.013967},{"name":"pool 2","show":true,"throughDoor":false,"kind":"jump","label":"Jump to Pool 2","ring":false,"bearing":-26.2413497,"distance":12.06369,"restored":true},{"name":"spa 1","show":true,"throughDoor":false,"kind":"walk","label":"Spa","ring":false,"bearing":19.179008,"distance":6.1853,"floorAim":[11.3792,19.3548,-0.1951],"surfaceM":8.8e-05,"correction":-45,"safe":[-45]}]},{"name":"pool 1","room":"pool","label":"Pool 1","x":1.3208,"y":16.9672,"z":1.3208,"fz":-0.2032,"slug":"pool-1","floor":2,"dusk":false,"startYaw":15,"startPitch":-3,"links":[{"name":"deck 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Deck 1","ring":false,"bearing":155.3441013,"distance":6.81932,"floorAim":[4.1656,10.7696,-0.0191],"surfaceM":0.00026},{"name":"deck 2","show":true,"throughDoor":false,"kind":"jump","label":"Jump to Deck 2","ring":false,"bearing":113.2860649,"distance":8.73819,"restored":true},{"name":"pool 2","show":true,"throughDoor":false,"kind":"step","label":"Step to Pool 2","ring":false,"bearing":20.0782295,"distance":7.84264,"surfaceM":0.011734,"floorAim":[4.0132,24.3332,-0.2032]},{"name":"spa 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Spa","ring":false,"bearing":76.6466298,"distance":10.33789,"surfaceM":0.000166,"floorAim":[11.3792,19.3548,-0.1951]},{"name":"lawn 1","show":true,"throughDoor":false,"kind":"jump","label":"Jump to Lawn","ring":false,"bearing":51.8948053,"distance":18.85118,"restored":true}]},{"name":"pool 2","room":"pool","label":"Pool 2","x":4.0132,"y":24.3332,"z":1.3208,"fz":-0.2032,"slug":"pool-2","floor":2,"dusk":true,"startYaw":155,"startPitch":-3,"links":[{"name":"deck 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Deck 1","ring":false,"bearing":179.3562543,"distance":13.56446,"restored":true,"floorAim":[4.1656,10.7696,-0.0191],"surfaceM":0.000513},{"name":"pool 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Pool 1","ring":false,"bearing":-159.9217705,"distance":7.84264,"surfaceM":0.014567,"floorAim":[1.3208,16.9672,-0.2032]},{"name":"spa 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Spa","ring":false,"bearing":124.0532689,"distance":8.89058,"surfaceM":0.000137,"floorAim":[11.3792,19.3548,-0.1951]},{"name":"lawn 1","show":true,"throughDoor":false,"kind":"walk","label":"Lawn","ring":false,"bearing":70.6352388,"distance":12.86926,"floorAim":[16.1544,28.6004,-0.156],"surfaceM":8.375997,"correction":0,"safe":[-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]}]},{"name":"spa 1","room":"spa","label":"Spa","x":11.3792,"y":19.3548,"z":1.3289,"fz":-0.1951,"slug":"spa-1","floor":2,"dusk":true,"startYaw":-60,"startPitch":-3,"links":[{"name":"deck 2","show":true,"throughDoor":false,"kind":"walk","label":"Deck 2","ring":false,"bearing":-160.820992,"distance":6.1853,"floorAim":[9.3472,13.5128,-0.019],"surfaceM":0.000236,"correction":45,"safe":[45]},{"name":"pool 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Pool 1","ring":false,"bearing":-103.3533702,"distance":10.33789,"surfaceM":0.019068,"floorAim":[1.3208,16.9672,-0.2032]},{"name":"pool 2","show":true,"throughDoor":false,"kind":"step","label":"Step to Pool 2","ring":false,"bearing":-55.9467311,"distance":8.89058,"surfaceM":0.012826,"floorAim":[4.0132,24.3332,-0.2032]},{"name":"fire pit 1","show":true,"throughDoor":false,"kind":"walk","label":"Fire pit","ring":false,"bearing":59.198554,"distance":3.07539,"floorAim":[14.0208,20.9296,-0.1918],"surfaceM":6.6e-05,"correction":0,"safe":[-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]},{"name":"lawn 1","show":true,"throughDoor":false,"kind":"jump","label":"Jump to Lawn","ring":false,"bearing":27.315608,"distance":10.40594,"restored":true}]},{"name":"fire pit 1","room":"fire pit","label":"Fire pit","x":14.0208,"y":20.9296,"z":1.3322,"fz":-0.1918,"slug":"fire-pit-1","floor":2,"dusk":true,"startYaw":-110,"startPitch":-3,"links":[{"name":"deck 2","show":true,"throughDoor":false,"kind":"walk","label":"Deck 2","ring":false,"bearing":-147.7834539,"distance":8.7665,"restored":true,"floorAim":[9.3472,13.5128,-0.019],"surfaceM":0.000323,"correction":43,"safe":[43]},{"name":"pool 1","show":true,"throughDoor":false,"kind":"jump","label":"Jump to Pool 1","ring":false,"bearing":-107.3279218,"distance":13.30378,"restored":true},{"name":"spa 1","show":true,"throughDoor":false,"kind":"walk","label":"Spa","ring":false,"bearing":-120.801446,"distance":3.07539,"floorAim":[11.3792,19.3548,-0.1951],"surfaceM":4.9e-05,"correction":45,"safe":[45]},{"name":"lawn 1","show":true,"throughDoor":false,"kind":"walk","label":"Lawn","ring":false,"bearing":15.5436792,"distance":7.962,"floorAim":[16.1544,28.6004,-0.156],"surfaceM":5.5e-05,"correction":0,"safe":[-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]}]},{"name":"lawn 1","room":"lawn","label":"Lawn","x":16.1544,"y":28.6004,"z":1.368,"fz":-0.156,"slug":"lawn-1","floor":2,"dusk":false,"startYaw":-157,"startPitch":0,"links":[{"name":"pool 1","show":true,"throughDoor":false,"kind":"jump","label":"Jump to Pool 1","ring":false,"bearing":-128.1051947,"distance":18.85118,"restored":true},{"name":"pool 2","show":true,"throughDoor":false,"kind":"walk","label":"Pool 2","ring":false,"bearing":-109.3647612,"distance":12.86926,"floorAim":[4.0132,24.3332,-0.2032],"surfaceM":4.642086,"correction":-45,"safe":[-45]},{"name":"spa 1","show":true,"throughDoor":false,"kind":"step","label":"Step to Spa","ring":false,"bearing":-152.684392,"distance":10.40594,"floorAim":[11.3792,19.3548,-0.1951],"surfaceM":0.000149},{"name":"fire pit 1","show":true,"throughDoor":false,"kind":"walk","label":"Fire pit","ring":false,"bearing":-164.4563208,"distance":7.962,"floorAim":[14.0208,20.9296,-0.1918],"surfaceM":2.378295,"correction":-45,"safe":[-45]}]}],"rooms":[{"floor":0,"title":"Foyer","viewpoints":[{"index":0,"label":"Foyer 1","slug":"foyer-1"},{"index":1,"label":"Foyer 2","slug":"foyer-2"}]},{"floor":0,"title":"Stair","viewpoints":[{"index":2,"label":"Stair","slug":"stair-1"}]},{"floor":0,"title":"Office","viewpoints":[{"index":3,"label":"Office","slug":"office-2"}]},{"floor":0,"title":"Living","viewpoints":[{"index":4,"label":"Living room 1","slug":"living-1"},{"index":5,"label":"Living room 2","slug":"living-2"},{"index":6,"label":"Living room 3","slug":"living-3"}]},{"floor":0,"title":"Dining","viewpoints":[{"index":7,"label":"Dining room 1","slug":"dining-1"},{"index":8,"label":"Dining room 2","slug":"dining-2"}]},{"floor":0,"title":"Breakfast nook","viewpoints":[{"index":9,"label":"Breakfast nook","slug":"breakfast-nook-1"}]},{"floor":0,"title":"Kitchen","viewpoints":[{"index":10,"label":"Kitchen 1","slug":"kitchen-1"},{"index":11,"label":"Kitchen 2","slug":"kitchen-2"},{"index":12,"label":"Kitchen 3","slug":"kitchen-3"}]},{"floor":0,"title":"Pantry","viewpoints":[{"index":13,"label":"Pantry","slug":"pantry-1"}]},{"floor":0,"title":"Back hall","viewpoints":[{"index":14,"label":"Back hall","slug":"back-hall-2"}]},{"floor":0,"title":"Powder","viewpoints":[{"index":15,"label":"Powder room","slug":"powder-1"}]},{"floor":0,"title":"Mudroom and laundry","viewpoints":[{"index":16,"label":"Mudroom","slug":"mudroom-3"}]},{"floor":0,"title":"Garage","viewpoints":[{"index":17,"label":"Garage 1","slug":"garage-1"},{"index":18,"label":"Garage 2","slug":"garage-2"}]},{"floor":1,"title":"Upstairs hall","viewpoints":[{"index":19,"label":"Upstairs hall 1","slug":"upstairs-hall-1"},{"index":20,"label":"Upstairs hall 2","slug":"upstairs-hall-2"}]},{"floor":1,"title":"Primary suite","viewpoints":[{"index":21,"label":"Primary bedroom 1","slug":"primary-bed-1"},{"index":22,"label":"Primary bedroom 2","slug":"primary-bed-2"},{"index":23,"label":"Primary bath 1","slug":"primary-bath-1"},{"index":24,"label":"Primary bath 2","slug":"primary-bath-2"}]},{"floor":1,"title":"Bedroom 2","viewpoints":[{"index":25,"label":"Bedroom 2","slug":"bedroom-2-1"},{"index":26,"label":"Bedroom 2 corner","slug":"bedroom-2-2"}]},{"floor":1,"title":"Bedroom 3","viewpoints":[{"index":27,"label":"Bedroom 3","slug":"bedroom-3-1"}]},{"floor":1,"title":"Hall bath","viewpoints":[{"index":28,"label":"Hall bath","slug":"hall-bath-1"}]},{"floor":2,"title":"Deck","viewpoints":[{"index":29,"label":"Deck 1","slug":"deck-1"},{"index":30,"label":"Deck 2","slug":"deck-2"}]},{"floor":2,"title":"Pool","viewpoints":[{"index":31,"label":"Pool 1","slug":"pool-1"},{"index":32,"label":"Pool 2","slug":"pool-2"}]},{"floor":2,"title":"Spa","viewpoints":[{"index":33,"label":"Spa","slug":"spa-1"}]},{"floor":2,"title":"Fire pit","viewpoints":[{"index":34,"label":"Fire pit","slug":"fire-pit-1"}]},{"floor":2,"title":"Lawn","viewpoints":[{"index":35,"label":"Lawn","slug":"lawn-1"}]}],"floors":[{"name":"First floor","first":0,"view":{"yaw":-10.0,"pitch":-6.0}},{"name":"Second floor","first":19,"view":{"yaw":-170.0,"pitch":-5.0}},{"name":"Yard","first":29,"view":{"yaw":16.46413,"pitch":-5.0}}],"svgCoords":[[4.648,9.463],[4.648,6.763],[4.928,10.243],[2.198,8.863],[4.748,5.463],[1.598,3.763],[4.348,2.063],[5.898,5.363],[6.948,2.213],[5.748,2.463],[10.348,3.963],[8.348,4.363],[10.198,5.613],[11.068,7.213],[7.528,6.783],[9.408,7.333],[11.448,9.163],[12.648,9.213],[15.158,7.003],[7.306,5.934],[7.75,9.541],[5.655,3.343],[4.969,1.921],[7.864,2.962],[10.227,2.784],[4.359,7.204],[2.378,7.509],[11.217,8.322],[8.893,5.883],[6.166,28.924],[11.347,26.181],[3.321,22.726],[6.013,15.36],[13.379,20.339],[16.021,18.764],[18.154,11.093]]};
 const scenes = DATA.viewpoints;
 const rooms = DATA.rooms;
 const svgCoords = DATA.svgCoords;
@@ -1354,41 +1418,7 @@ const maxTexture = gl.getParameter(gl.MAX_TEXTURE_SIZE);
 const use6144 = maxTexture >= 8192;
 
 const vs = 'attribute vec2 p;varying vec2 uv;void main(){uv=p*0.5+0.5;gl_Position=vec4(p,0.0,1.0);}';
-const fs = 'precision highp float;' +
-  'varying vec2 uv;' +
-  'uniform sampler2D pano;' +
-  'uniform sampler2D panoPrev;' +
-  'uniform float blend;' +
-  'uniform vec2 resolution;' +
-  'uniform float yaw;' +
-  'uniform float pitch;' +
-  'uniform float rc;' +
-  'uniform float ps;' +
-  'const float PI = 3.141592653589793;' +
-  'void main(){' +
-    'float aspect = resolution.x / resolution.y;' +
-    'vec2 q = uv * 2.0 - 1.0;' +
-    'float n = sqrt(aspect * aspect + 1.0);' +
-    'vec2 v = vec2(q.x * aspect, q.y) * rc / n;' +
-    'float r = length(v);' +
-    'float k = r * r / ((ps + 1.0) * (ps + 1.0));' +
-    'float dc = k * k * ps * ps - (k + 1.0) * (k * ps * ps - 1.0);' +
-    'float c = (-k * ps + sqrt(max(dc, 0.0))) / (k + 1.0);' +
-    'float sn = sqrt(max(1.0 - c * c, 0.0));' +
-    'vec2 w = r > 1e-6 ? v / r * sn : vec2(0.0);' +
-    'vec3 d = vec3(w.x, w.y, -c);' +
-    'float cp = cos(pitch), sp = sin(pitch);' +
-    'float cy = cos(yaw), sy = sin(yaw);' +
-    'd = vec3(d.x, cp * d.y - sp * d.z, sp * d.y + cp * d.z);' +
-    'd = vec3(cy * d.x - sy * d.z, d.y, sy * d.x + cy * d.z);' +
-    'float lon = atan(d.x, -d.z);' +
-    'float lat = asin(clamp(d.y, -1.0, 1.0));' +
-    'vec2 t = vec2(fract(0.5 + lon / (2.0 * PI)), clamp(0.5 - lat / PI, 0.001, 0.999));' +
-    'vec4 cNew = texture2D(pano, t);' +
-    'vec4 cOld = texture2D(panoPrev, t);' +
-    'gl_FragColor = mix(cOld, cNew, blend);' +
-  '}';
-
+const fs = movementFragment(false);
 function createShader(type, src) {
   const s = gl.createShader(type);
   gl.shaderSource(s, src);
@@ -1416,32 +1446,6 @@ gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 
 const posLoc = gl.getAttribLocation(program, 'p');
 gl.enableVertexAttribArray(posLoc);
 gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
-
-const uniforms = {
-  pano: gl.getUniformLocation(program, 'pano'),
-  panoPrev: gl.getUniformLocation(program, 'panoPrev'),
-  blend: gl.getUniformLocation(program, 'blend'),
-  resolution: gl.getUniformLocation(program, 'resolution'),
-  yaw: gl.getUniformLocation(program, 'yaw'),
-  pitch: gl.getUniformLocation(program, 'pitch'),
-  rc: gl.getUniformLocation(program, 'rc'),
-  ps: gl.getUniformLocation(program, 'ps')
-};
-
-function initTexture() {
-  const tex = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, tex);
-  const wrapS = gl2 ? gl.REPEAT : gl.CLAMP_TO_EDGE;
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrapS);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([18, 19, 18, 255]));
-  return tex;
-}
-
-let texCurrent = initTexture();
-let texPrev = initTexture();
 
 let yaw = 0;
 let pitch = 0;
@@ -1481,63 +1485,583 @@ let active = 0;
 let sceneLoaded = false;
 let drag = null;
 let pinching = false;
-let blendVal = 1.0;
-let transitionAnim = null;
 let transitioning = false;
-let pendingNav = null;
-
-const imageCache = new Map();
-const loadingImages = new Map();
-const sceneMap = new Map();
-scenes.forEach((s, i) => sceneMap.set(s.name, i));
-
-function loadImage(url, lowPriority) {
-  if (imageCache.has(url)) return Promise.resolve(imageCache.get(url));
-  if (loadingImages.has(url)) return loadingImages.get(url);
-  const p = new Promise((resolve, reject) => {
-    const img = new Image();
-    if (lowPriority && 'fetchPriority' in img) img.fetchPriority = 'low';
-    img.onload = () => {
-      loadingImages.delete(url);
-      imageCache.set(url, img);
-      resolve(img);
-    };
-    img.onerror = () => {
-      loadingImages.delete(url);
-      reject(new Error('Image failed to load'));
-    };
-    img.src = url;
+const sceneMap = new Map(scenes.map((s,i)=>[s.name,i]));
+function imageURL(sc) {
+  return 'img/' + sc.slug + (duskOn && sc.dusk ? '-dusk' : '') +
+    (use6144 && innerWidth > 1024 ? '-360-6144.jpg' : '-4096.jpg');
+}
+function commitScene(idx,url,oldIndex) {
+  if (idx !== oldIndex) closeDuskTip();
+  shownDusk = url.includes('-dusk-');
+  document.getElementById('currentLabel').textContent = scenes[idx].label;
+  syncFloorUi(idx);
+  document.querySelectorAll('.vp-btn,.map-dot-wrap').forEach(b => {
+    b.setAttribute('aria-current', String(Number(b.dataset.sceneIndex ?? b.dataset.index) === idx));
   });
-  loadingImages.set(url, p);
-  return p;
+}
+function afterScene() {
+  if (lightDirty) {
+    lightDirty = false;
+    if (shownDusk !== (duskOn && !!scenes[active].dusk)) navigateToScene(active,null,{force:true});
+  }
+  showDuskTip();
+}
+function preset(i) {
+  return {yaw:scenes[i].startYaw*RAD,pitch:(scenes[i].startPitch||0)*RAD,zoom:1};
 }
 
-function getSceneImageUrl(sc) {
-  const highRes = use6144 && window.innerWidth > 1024;
-  return 'img/' + sc.slug + (duskOn && sc.dusk ? '-dusk' : '') + (highRes ? '-360-6144.jpg' : '-4096.jpg');
+function walkPitch() { return MOVE.pitch*RAD; }
+// Inlined in the viewer closure. All internal angles are radians except graph bearings.
+const MOVE = Object.freeze({"turnMin": 120, "turnMax": 220, "turnMinDeg": 15, "turnMaxDeg": 45, "blend": 430, "push": 0.04, "offset": 15, "near": 20, "limit": 45, "pitch": -8, "group": 12, "surface": 0.1, "arrowDrift": 60, "touch": 44, "dim": 260, "firstFrameDeg": 1, "forward": 3, "flank": 1.5, "widePitch": -14, "tallPitch": -5});
+const wrap = v => Math.atan2(Math.sin(v), Math.cos(v));
+const smooth = t => t*t*(3-2*t);
+const clamp = (x,a,b) => Math.max(a,Math.min(x,b));
+function turnDuration(delta) {
+  const degrees=Math.abs(delta)/RAD;
+  if (degrees<1e-6) return 0;
+  const fraction=clamp((degrees-MOVE.turnMinDeg)/(MOVE.turnMaxDeg-MOVE.turnMinDeg),0,1);
+  return MOVE.turnMin+(MOVE.turnMax-MOVE.turnMin)*fraction;
+}
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const coarse = matchMedia('(pointer: coarse)');
+const root = document.getElementById('hotspots');
+const bar = document.getElementById('loadingBar') || document.getElementById('loading');
+const historyStack = [];
+let pendingMove=null, standAt = null, motion = null, facing = null;
+canvas.tabIndex = 0;
+root.setAttribute('role','navigation');
+root.setAttribute('aria-label','Nearby views');
+
+function movementFragment(bath) {
+  return `
+precision highp float;
+varying vec2 uv;
+uniform sampler2D pano, panoPrev;
+uniform float blend, rc, ps, brightness;
+uniform vec2 resolution, oldPose, newPose;
+const float PI = 3.141592653589793;
+vec2 panoramaUV(vec3 d, vec2 pose) {
+  float cp = cos(pose.y), sp = sin(pose.y);
+  float cy = cos(pose.x), sy = sin(pose.x);
+  d = vec3(d.x, cp * d.y - sp * d.z, sp * d.y + cp * d.z);
+  d = vec3(cy * d.x - sy * d.z, d.y, sy * d.x + cy * d.z);
+  float lon = atan(d.x, -d.z);
+  float lat = asin(clamp(d.y, -1.0, 1.0));
+  return vec2(fract(0.5 + lon / (2.0 * PI)), ${bath?'0.5 - lat / PI':'clamp(0.5 - lat / PI, 0.001, 0.999)'});
+}
+void main() {
+  float aspect = resolution.x / resolution.y;
+  vec2 q = uv * 2.0 - 1.0;
+  float n = sqrt(aspect * aspect + 1.0);
+  vec2 v = vec2(q.x * aspect, q.y) * rc / n;
+  float r = length(v);
+  float k = r * r / ((ps + 1.0) * (ps + 1.0));
+  float dc = k * k * ps * ps - (k + 1.0) * (k * ps * ps - 1.0);
+  float c = (-k * ps + sqrt(max(dc, 0.0))) / (k + 1.0);
+  float sn = sqrt(max(1.0 - c * c, 0.0));
+  vec2 w = r > 1e-6 ? v / r * sn : vec2(0.0);
+  vec3 d = vec3(w.x, w.y, -c);
+  vec4 src = texture2D(panoPrev, panoramaUV(d,oldPose));
+  vec4 dst = texture2D(pano, panoramaUV(d,newPose));
+  vec3 color = blend <= 0.0 ? src.rgb : (blend >= 1.0 ? dst.rgb : mix(src.rgb,dst.rgb,blend));
+  gl_FragColor = vec4(color*brightness,1.0);
+}`;
 }
 
+const uniforms = {};
+for (const k of ['resolution','oldPose','newPose','blend','brightness','rc','ps','pano','panoPrev'])
+  uniforms[k] = gl.getUniformLocation(program,k);
+function textureSlot(unit,location) {
+  const tex=gl.createTexture();
+  gl.activeTexture(unit);
+  gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl2?gl.REPEAT:gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  for (const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])
+    gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([18,19,18,255]));
+  gl.uniform1i(location,unit-gl.TEXTURE0);
+  return tex;
+}
+let currentTexture=textureSlot(gl.TEXTURE0,uniforms.pano);
+let spareTexture=textureSlot(gl.TEXTURE1,uniforms.panoPrev);
 function draw() {
-  if (!canvas.width || !canvas.height) return;
-  gl.uniform2f(uniforms.resolution, canvas.width, canvas.height);
-  gl.uniform1f(uniforms.yaw, yaw);
-  gl.uniform1f(uniforms.pitch, pitch);
-  gl.uniform1f(uniforms.rc, projRc);
-  gl.uniform1f(uniforms.ps, projS);
-  gl.uniform1f(uniforms.blend, blendVal);
-
-  gl.activeTexture(gl.TEXTURE0);
-  gl.bindTexture(gl.TEXTURE_2D, texCurrent);
-  gl.uniform1i(uniforms.pano, 0);
-
-  gl.activeTexture(gl.TEXTURE1);
-  gl.bindTexture(gl.TEXTURE_2D, texPrev);
-  gl.uniform1i(uniforms.panoPrev, 1);
-
-  gl.drawArrays(gl.TRIANGLES, 0, 6);
-  updateHotspotPositions();
-  updateWedge();
+  const m=motion;
+  gl.uniform2f(uniforms.resolution,canvas.width,canvas.height);
+  gl.uniform2f(uniforms.oldPose,yaw,pitch);
+  const target=m && !m.walk && m.assist ? m.end : {yaw,pitch};
+  gl.uniform2f(uniforms.newPose,target.yaw,target.pitch);
+  gl.uniform1f(uniforms.rc,projRc/(m?.scale || 1));
+  gl.uniform1f(uniforms.ps,projS);
+  gl.uniform1f(uniforms.blend,m ? m.mix : 1);
+  gl.uniform1f(uniforms.brightness,m ? m.light : 1);
+  gl.drawArrays(gl.TRIANGLES,0,6);
+  if (typeof updateWedge==='function') updateWedge();
+  if (sceneLoaded && !motion) layout();
 }
+function arrival(link,fromYaw) {
+  const b=link.bearing*RAD;
+  const look=clamp(wrap(fromYaw-b)/RAD,-MOVE.offset,MOVE.offset);
+  const safe=link.safe;
+  let d=link.correction;
+  if (!d) {
+    // Keep a fractional look only between adjacent passing rays.
+    d=safe.includes(Math.floor(look)) && safe.includes(Math.ceil(look)) ? look :
+      safe.reduce((a,v)=>Math.abs(v-look)<Math.abs(a-look)?v:a);
+  }
+  return {yaw:fromYaw+wrap(b+d*RAD-fromYaw),pitch:walkPitch(),zoom};
+}
+function snapshot() { return {i:active,yaw,pitch,zoom,standAt}; }
+function isPose(i) { return ['Sofa','Chair','Bed'].includes(scenes[i].name); }
+function openSmallTour(initial) {
+  const q=new URLSearchParams(location.search);
+  const found=scenes.findIndex(s=>[s.name,s.slug,s.key].some(x=>x && x===q.get('spot')));
+  const i=found>=0?found:initial;
+  const pose=preset(i);
+  if (found>=0 || !q.has('spot')) {
+    for (const key of ['yaw','pitch']) {
+      const value=q.get(key);
+      if (value?.trim() && Number.isFinite(+value))
+        pose[key]=(key==='pitch'?clamp(+value,-89,89):+value)*RAD;
+    }
+  }
+  navigateToScene(i,null,{restore:pose});
+}
+function back() {
+  const last=historyStack.at(-1);
+  if (last) navigateToScene(last.i,null,{restore:last,back:true});
+}
+function follow(link) { if (!covered()) navigateToScene(sceneMap.get(link.name),null,{link}); }
+function loading(on) {
+  if (bar.id==='loadingBar') bar.classList.toggle('active',on);
+  else {
+    bar.classList.toggle('hidden',!on);
+    bar.classList.toggle('travelLoad',sceneLoaded);
+  }
+}
+async function decode(url) {
+  const img=new Image();
+  img.src=url;
+  await img.decode();
+  return img;
+}
+async function navigateToScene(i,angle=null,opts={}) {
+  if (transitioning || !scenes[i] || (sceneLoaded && !opts.force && covered(opts.panel))) return;
+  transitioning=true;
+  const request=pendingMove={panel:opts.panel,force:opts.force};
+  facing=null;
+  retry.hidden=true;
+  loading(true);
+  let url=imageURL(scenes[i]),img;
+  try {
+    try { img=await decode(url); }
+    catch(err) {
+      const fallback=imageURL(scenes[i],true);
+      if (fallback===url) throw err;
+      url=fallback;
+      img=await decode(url);
+    }
+    if (request!==pendingMove) return;
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D,spareTexture);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);
+    if (gl.getError()!==gl.NO_ERROR) throw Error('Texture upload failed');
+  } catch(err) {
+    if (request!==pendingMove) return;
+    loading(false);
+    transitioning=false;
+    retry.hidden=false;
+    retry.onclick=()=>navigateToScene(i,angle,opts);
+    layout();
+    return;
+  }
+  loading(false);
+  const from=snapshot(), walk=opts.link?.kind==='walk' && !isPose(active) && !isPose(i);
+  const end=opts.restore || (opts.force ? from : walk ? arrival(opts.link,yaw) :
+    angle!==null ? {yaw:angle,pitch:opts.pitch??0,zoom:1} : preset(i));
+  motion={i,url,from,end,opts,walk,assist:true,mix:0,scale:1,light:1,
+          turnMs:walk ? turnDuration(end.yaw-from.yaw) : 0, start:walk ? null : performance.now()};
+  [currentTexture,spareTexture]=[spareTexture,currentTexture];
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D,currentTexture);
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D,spareTexture);
+  root.hidden=true;
+  if (!sceneLoaded || reduced.matches) return settle();
+  draw();
+  motion.ready=performance.now();
+  motion.raf=requestAnimationFrame(advanceMove);
+}
+function advanceMove(now) {
+  const m=motion;
+  if (!m) return;
+  // A queued refresh can have a timestamp from before the texture upload.
+  // Keep the departure pose until the first fresh animation timestamp.
+  if (m.start===null) {
+    if (now<m.ready) {
+      m.raf=requestAnimationFrame(advanceMove);
+      return;
+    }
+    m.start=now;
+  }
+  const elapsed=Math.max(0,now-m.start);
+  if (m.walk) {
+    // One clock keeps a refresh spanning the turn end from delaying the blend.
+    const rotation=m.turnMs ? smooth(Math.min(1,elapsed/m.turnMs)) : 1;
+    yaw=m.from.yaw+(m.end.yaw-m.from.yaw)*rotation;
+    const t=clamp((elapsed-m.turnMs)/MOVE.blend,0,1);
+    m.mix=smooth(t);
+    pitch=m.from.pitch+(m.end.pitch-m.from.pitch)*m.mix;
+    m.scale=1+MOVE.push*Math.sin(Math.PI*t)**2;
+    if(t===1) return settle();
+  } else {
+    // Swap under a fully black frame, even if a refresh missed the midpoint.
+    const t=Math.min(1,elapsed/(MOVE.dim/2));
+    m.light=m.mix?smooth(t):1-smooth(t);
+    if(t===1) {
+      if(m.mix) return settle();
+      m.mix=1;m.start=now;
+      ({yaw,pitch,zoom}=m.end);
+      setFov(m.i);
+    }
+  }
+  draw();
+  m.raf=requestAnimationFrame(advanceMove);
+}
+function settle() {
+  const {i,url,opts,end,from,assist}=motion;
+  const first=!sceneLoaded;
+  if (!first && !opts.force) {
+    if (opts.back) historyStack.pop();
+    else if (i!==active) {
+      historyStack.push(from);
+      if (historyStack.length>64) historyStack.shift();
+    }
+  }
+  if (assist) ({yaw,pitch,zoom}=end);
+  if (opts.restore && 'standAt' in end) standAt=end.standAt;
+  else if (!isPose(i)) standAt=null;
+  else if (!first && !isPose(active)) standAt=from;
+  else if (!standAt) {
+    const n=sceneMap.get(scenes[i].name==='Bed'?'Bedroom':'Living room');
+    standAt={i:n,...preset(n),standAt:null};
+  }
+  active=i;
+  commitScene(i,url,from.i);
+  sceneLoaded=true;
+  motion=null;
+  transitioning=false;
+  setFov();
+  root.hidden=covered();
+  rebuild();
+  draw();
+  if (!first && !opts.force && !covered()) canvas.focus({preventScroll:true});
+  if (typeof afterScene==='function') afterScene();
+}
+function manual() {
+  facing=null;
+  expanded=null;
+  if (!sceneLoaded || !transitioning || motion?.opts.force) return;
+  if (motion) {
+    cancelAnimationFrame(motion.raf);
+    [currentTexture,spareTexture]=[spareTexture,currentTexture];
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,currentTexture);
+    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,spareTexture);
+    if (!motion.walk && motion.mix) ({yaw,pitch,zoom}=motion.from);
+    motion=null;
+  }
+  pendingMove=null;transitioning=false;loading(false);root.hidden=covered();
+  setFov();draw();
+  if (typeof afterScene==='function') afterScene();
+}
+canvas.addEventListener('pointerdown',()=>{ facing=null; canvas.focus({preventScroll:true}); });
+canvas.addEventListener('pointermove',e=>{if (drag && (e.movementX || e.movementY || e.pointerType==='touch')) manual();},true);
+canvas.addEventListener('wheel',manual,{passive:true});
+canvas.addEventListener('touchmove',manual,{passive:true});
+function face(link) {
+  if (transitioning || covered()) return;
+  expanded=null;
+  const from=yaw, delta=wrap(link.bearing*RAD-yaw), start=performance.now();
+  const token=facing={};
+  canvas.focus({preventScroll:true});
+  function frame(now) {
+    if (facing!==token) return;
+    const t=reduced.matches ? 1 : clamp((now-start)/300,0,1);
+    yaw=from+delta*smooth(t);
+    draw();
+    if (t<1) requestAnimationFrame(frame); else facing=null;
+  }
+  frame(start);
+}
+window.addEventListener('keydown',e=>{
+  if (e.target.isContentEditable || e.target.closest('input,textarea,select,[role=textbox]') ||
+      e.altKey || e.ctrlKey || e.metaKey) return;
+  const go=e.key.toLowerCase()==='w' || (e.key==='ArrowUp' && e.shiftKey);
+  if (e.key==='Backspace' || go) {
+    if (e.key==='Backspace' && e.target!==canvas && !root.contains(e.target)) return;
+    if (covered()) { e.preventDefault();e.stopImmediatePropagation();return; }
+    e.preventDefault();e.stopImmediatePropagation();
+    if (transitioning || e.repeat || !sceneLoaded) return;
+    if (!go) return back();
+    const walks=scenes[active].links.filter(l=>l.kind==='walk');
+    if (standAt) return navigateToScene(standAt.i,null,{restore:standAt});
+    const choices=walks.length?walks:scenes[active].links.filter(l=>l.kind==='step');
+    if (choices.length) follow(choices.sort((a,b)=>angularDistance(a)-angularDistance(b))[0]);
+  } else if (e.key.startsWith('Arrow')) manual();
+},true);
+function angularDistance(l) { return Math.abs(wrap(l.bearing*RAD-yaw)); }
+
+
+function button(cls,label,fn) {
+  const b=document.createElement('button');
+  b.type='button'; b.className='mv '+cls;
+  b.setAttribute('aria-label',label);
+  b.textContent=label;
+  b.onclick=event=>{ if (!covered() && !transitioning) fn?.(event); };
+  root.append(b);
+  return b;
+}
+const previous=button('action','Back',back);
+const stand=button('action','Stand up',()=>navigateToScene(standAt.i,null,{restore:standAt}));
+const retry=button('action','Retry');
+const inset=document.createElement('span');
+inset.className='mvInsets';
+root.append(inset);
+let entries=[],expanded=null,leaveTimer=0;
+function highlight(link,on) {
+  for (const e of entries) if (e.link===link || e.members?.includes(link))
+    for (const b of [e.ring,e.arrow]) b?.classList.toggle('lit',on);
+}
+function bind(b,link) {
+  b.dataset.to=link.name;
+  for (const ev of ['pointerenter','focus','pointerleave','blur'])
+    b.addEventListener(ev,()=>highlight(link,ev==='pointerenter'||ev==='focus'));
+}
+function rebuild() {
+  for (const e of entries) { e.arrow.remove(); e.ring?.remove(); }
+  expanded=null;
+  entries=scenes[active].links.map(link=>{
+    const e={link};
+    if (link.ring) {
+      const glyph=link.kind==='pose' ? (link.name==='Bed'?
+        '<circle cx="4" cy="9" r="2"/><path d="M8 10l4 2h8M2 15h20M2 8v10M22 13v5"/>':
+        '<circle cx="10" cy="4" r="2"/><path d="M9 8l1 6h7l2 7M5 9l2 9h8"/>') :
+        link.throughDoor?'<path d="M6 15l6-6 6 6"/>':'<circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>';
+      e.ring=button('floor',link.label,()=>follow(link));
+      e.ring.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+glyph+'</svg>';
+      bind(e.ring,link);
+    }
+    e.arrow=button('direction',link.label,ev=>{
+      if (e.side) {
+        if (ev.target.tagName==='SMALL' && e.members.length>1) return expand(e);
+        return face(link);
+      }
+      if (e.members.length>1 && expanded!==e) { expand(e);return; }
+      if (e.members.length===1) follow(link);
+    });
+    e.arrow.innerHTML='<i></i><span></span><small></small>';
+    bind(e.arrow,link);
+    e.arrow.onpointerenter=ev=>{
+      if (ev.pointerType==='mouse' && e.members.length>1) expand(e);
+    };
+    e.arrow.onfocus=()=>{ if (e.members.length>1 && e.arrow.matches(':focus-visible')) expand(e); };
+    return e;
+  });
+}
+function expand(e) {
+  clearTimeout(leaveTimer);
+  expanded=e;
+  layout();
+}
+root.addEventListener('pointerout',e=>{
+  if (e.pointerType==='mouse' && expanded && !root.contains(e.relatedTarget)) {
+    clearTimeout(leaveTimer);
+    leaveTimer=setTimeout(()=>expand(null),320);
+  }
+});
+root.addEventListener('pointerover',()=>clearTimeout(leaveTimer));
+canvas.addEventListener('pointerdown',()=>{ if (expanded) expand(null); });
+window.addEventListener('keydown',e=>{if (e.key==='Escape' && expanded) expand(null);});
+root.addEventListener('focusout',e=>{ if (expanded && e.relatedTarget && !root.contains(e.relatedTarget)) expand(null); });
+
+// Exact inverse of the viewer's radial projection. No screen-space shifts for rings.
+function floorPoint(link) {
+  const s=scenes[active], [x,y,z]=link.aim;
+  const r=Math.atan2(x-s.x,y-s.y)-yaw;
+  const p=Math.atan2(z-(s.z??s.h),Math.hypot(x-s.x,y-s.y));
+  const dx=Math.sin(r)*Math.cos(p);
+  const dy=Math.sin(p)*Math.cos(pitch)-Math.cos(p)*Math.cos(r)*Math.sin(pitch);
+  const d=Math.sin(p)*Math.sin(pitch)+Math.cos(p)*Math.cos(r)*Math.cos(pitch);
+  if (d+projS<=.02) return null;
+  const scale=Math.hypot(innerWidth,innerHeight)*(1+projS)/(2*projRc*(projS+d));
+  return [innerWidth/2+dx*scale,innerHeight/2-dy*scale];
+}
+const measure=document.createElement('canvas').getContext('2d');
+measure.font='550 11px system-ui,sans-serif';
+function textWidth(label) {return measure.measureText(label).width;}
+// A dialog blocks every route. Only the foreground navigation panel can
+// accept its own selections. A wide, docked map does not cover the tour.
+const dialogs='.ov:not([hidden]),#help.show,dialog[open],[role=dialog]:not(#help,[hidden],[aria-hidden=true],dialog),[aria-modal=true]:not([hidden],[aria-hidden=true])';
+function cover() {
+  if (document.querySelector(dialogs)) return 'dialog';
+  if (document.querySelector('#menuPanel:not([hidden])')) return 'menuPanel';
+  if (innerWidth<720 && document.querySelector('#mapPanel:not([hidden])')) return 'mapPanel';
+  return null;
+}
+function covered(panel) {
+  const front=cover();
+  return !!front && front!==panel;
+}
+const sceneControls=document.querySelectorAll('#strip,nav.bottom,#menuPanel,#mapPanel,#toggleMenu,#toggleMap,#lightSwitch');
+function syncNavigation() {
+  const front=cover();
+  for (const el of sceneControls) {
+    const toggle=el.id==='toggleMenu' || el.id==='toggleMap';
+    el.inert=!!front && (toggle ? front==='dialog' : el.id!==front);
+  }
+  // Help can open between a selection and the image arriving, or mid-blend.
+  if (front && sceneLoaded && transitioning && !pendingMove?.force && pendingMove?.panel!==front) manual();
+  if (sceneLoaded) layout();
+}
+root.style.setProperty('--touch',MOVE.touch+'px');
+function layout() {
+  if (motion) return;
+  const blocked=covered();
+  root.hidden=blocked;root.inert=blocked;
+  if (blocked) {facing=null;expanded=null;return;}
+  const w=innerWidth,h=innerHeight, safe=inset.getBoundingClientRect();
+  const left=safe.left+6,right=safe.right-6,top=safe.top+6,bottom=safe.bottom-6;
+  const taken=[];
+  for (const el of document.querySelectorAll('#mapPanel,#menuPanel,#credit,.site-pills a,.home-btn,.home-pill,header,#lightSwitch,#strip,nav.bottom,#duskTip,#lap')) {
+    const box=el.getBoundingClientRect();
+    if (!box.width || !box.height) continue;
+    // Reserve the complete extent during the tip's slide, including its notch.
+    if (el.id==='duskTip') taken.push({left:box.left,right:box.right,top:el.offsetTop-25,bottom:el.offsetTop+el.offsetHeight});
+    else taken.push(box);
+  }
+  const fits=(x,y,a,b)=>x-a>=left && x+a<=right && y-b>=top && y+b<=bottom &&
+    !taken.some(t=>x+a+2>t.left && x-a-2<t.right && y+b+2>t.top && y-b-2<t.bottom);
+  function put(btn,x,y,a,b) {
+    btn.style.left=x+'px';btn.style.top=y+'px';btn.hidden=false;
+    taken.push({left:x-a,right:x+a,top:y-b,bottom:y+b});
+  }
+  function place(btn,x,y,a,b,drift=false) {
+    const base=clamp(x,left+a,right-a);
+    const target=clamp(y,top+b,bottom-b);
+    for (let dx=0;dx<=(drift?w:0);dx+=24) {
+      for (let dy=0;dy<h;dy+=8) for (const sign of [1,-1]) {
+        for (const xx of dx?[base+dx,base-dx]:[base]) {
+          const yy=target+dy*sign;
+          if (fits(xx,yy,a,b)) {put(btn,xx,yy,a,b);return true;}
+        }
+      }
+    }
+    btn.hidden=true;
+    return false;
+  }
+  previous.hidden=!historyStack.length;
+  stand.hidden=!standAt;
+  if (!retry.hidden) place(retry,w/2,h*.42,48,22,true);
+  if (!stand.hidden) place(stand,w/2,105,53,22,true);
+  if (!previous.hidden) place(previous,left+36,104,36,22,true);
+  if (!sceneLoaded) return;
+  const scale=Math.hypot(w,h)/(2*projRc);
+  const band=h/2+Math.min(.27*h,projR(17*RAD,projS)*scale);
+  function arrowPosition(x,a,options) {
+    // Expanded groups may stack above the band to keep every option reachable.
+    const minY=options?top+36:h*.52, maxY=options?bottom-36:h*.91;
+    for (let dx=0;dx<=MOVE.arrowDrift;dx+=6) {
+      for (const xx of dx?[x+dx,x-dx]:[x]) {
+        if (xx-a<left || xx+a>right) continue;
+        for (let dy=0;band-dy>=minY || band+dy<=maxY;dy+=8) {
+          for (const y of [band-dy,band+dy])
+            if (y>=minY && y<=maxY && fits(xx,y,a,36)) return [xx,y];
+        }
+      }
+    }
+    return null;
+  }
+  const ordered=entries.slice().sort((a,b)=>angularDistance(a.link)-angularDistance(b.link));
+  for (const e of ordered) if (e.ring) {
+    const pt=floorPoint(e.link);
+    const radius=MOVE.touch/2;
+    if (pt && fits(...pt,radius,radius)) put(e.ring,...pt,radius,radius);
+    else e.ring.hidden=true;
+  }
+  const groups=[],sides={left:[],right:[]};
+  for (const e of ordered) {
+    e.placed=false;
+    e.members=[e.link];e.side=null;
+    e.rel=wrap(e.link.bearing*RAD-yaw);
+    e.x=w/2+projR(e.rel,projS)*scale;
+    if (Math.abs(e.rel)>Math.PI/2 || e.x<left+20 || e.x>right-20) {
+      e.side=e.rel<0?'left':'right';
+      sides[e.side].push(e);
+    } else {
+      const g=groups.find(g=>Math.abs(e.rel-g.rel)<=MOVE.group*RAD);
+      if (g) g.members.push(e.link);
+      else groups.push(e);
+    }
+  }
+  // Keep the closest cue per side in view. Turning reveals the next one.
+  for (const list of Object.values(sides)) {
+    if (!list.length) continue;
+    list[0].members=list.map(e=>e.link);
+    groups.push(list[0]);
+  }
+  // Resolve membership before expanding. A child never becomes a second
+  // group under the pointer, and all original leaders keep their positions.
+  if (expanded && !groups.includes(expanded)) expanded=null;
+  const children=expanded ? ordered.filter(e=>expanded.members.includes(e.link)) : [];
+  if (expanded) {
+    expanded.members=[expanded.link];
+    groups.push(...children.filter(e=>e!==expanded));
+  }
+  const primary=groups.find(g=>!g.side);
+  for (const e of groups) {
+    const {arrow:b,link:l}=e;
+    const count=e.members.length;
+    const half=Math.max(MOVE.touch,Math.ceil((textWidth(l.label)+18)/2));
+    // Keep the bearing through the lower band first. Try both sides of
+    // obstacles within the drift limit, then offer a turn instead of a walk.
+    if (!e.side) {
+      // A cue that turns to an already centered exit would go nowhere.
+      // On short screens allow a centered group to stack above floor rings.
+      const pos=arrowPosition(e.x,half,false) ||
+        ((children.includes(e) || Math.abs(e.rel)<MOVE.group*RAD) && arrowPosition(e.x,half,true));
+      if (pos) {put(b,...pos,half,36);e.placed=true;}
+      else e.side=e.rel<0?'left':'right';
+    }
+    const side=e.side;
+    const named=!!side || e.members.some(l=>!l.ring) || l.kind==='pose' || (coarse.matches && e===primary) || children.includes(e);
+    const label=l.label;
+    const tag=b.children[1];
+    tag.textContent=label;
+    b.children[2].textContent=count>1?'+'+(count-1):'';
+    b.className='mv direction '+(side||'')+(named?' named':'')+(children.includes(e)?' option':'');
+    b.setAttribute('aria-label',side?'Turn toward '+label:count>1?e.members.map(l=>l.label).join(', '):label);
+    b.dataset.targets=JSON.stringify(e.members.map(l=>l.name));
+    b.style.setProperty('--angle',(side?(side==='left'?-90:90):e.rel/RAD)+'deg');
+    const a=side?Math.max(50,Math.ceil((textWidth(label)+42+(count>1?20:0))/2)):half;
+    b.style.setProperty('--width',2*a+'px');
+    if (side) e.placed=place(b,side==='left'?left+a:right-a,h*.45,a,MOVE.touch/2,true);
+  }
+  for (const e of ordered) if (!e.placed) e.arrow.hidden=true;
+
+}
+const obstacles=new ResizeObserver(syncNavigation);
+new MutationObserver(syncNavigation).observe(document.body,{childList:true});
+const changes=new MutationObserver(syncNavigation);
+window.addEventListener('resize',syncNavigation);
+for (const el of document.querySelectorAll('.ov,dialog,[role=dialog],[aria-modal],#mapPanel,#menuPanel,#strip,nav.bottom,header,#duskTip,.site-pills a,.home-pill,.home-btn,#credit,#lightSwitch,#lap')) {
+  obstacles.observe(el);
+  changes.observe(el,{attributes:true,attributeFilter:['hidden','open','class','style','aria-expanded','aria-hidden','aria-modal']});
+}
+previous.hidden=stand.hidden=retry.hidden=true;
+
+
 
 function resize() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1553,293 +2077,6 @@ function resize() {
   }
   setFov();
   draw();
-}
-
-// 3D direction from the eye to the floor point of the target (or to a doorway aim point):
-// pitch = -atan2(eye z minus target floor z, horizontal distance), so a target on a higher floor looks up.
-function calculateHotspotVector(src, dest, link) {
-  const aim = link && link.aim;
-  const tx = aim ? aim[0] : dest.x;
-  const ty = aim ? aim[1] : dest.y;
-  const tfz = aim ? aim[2] : dest.fz;
-  const dx = tx - src.x;
-  const dy = ty - src.y;
-  const dist = Math.hypot(dx, dy);
-  const targetYaw = Math.atan2(dx, dy);
-  const drop = src.z - tfz;
-  let targetPitch = -Math.atan2(drop, Math.max(0.1, dist));
-  const maxPitch = -4 * Math.PI / 180;
-  if (drop > 0 && targetPitch > maxPitch) targetPitch = maxPitch;
-  const lim = 80 * Math.PI / 180;
-  targetPitch = Math.max(-lim, Math.min(lim, targetPitch));
-  return { targetYaw, targetPitch, dist };
-}
-
-function project(targetYaw, targetPitch) {
-  let rel = ((targetYaw - yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-  const cp = Math.cos(pitch), sp = Math.sin(pitch);
-  const ct = Math.cos(targetPitch), st = Math.sin(targetPitch);
-  const cr = Math.cos(rel), sr = Math.sin(rel);
-
-  const zCam = st * sp + ct * cr * cp;
-
-  const dX = sr * ct;
-  const dY = st * cp - ct * cr * sp;
-
-  // camera-space direction is (dX, dY, -zCam), forward is -z
-  const tAng = Math.acos(Math.max(-1, Math.min(1, zCam)));
-  if (projS + Math.cos(tAng) <= 0.02) return null;
-  const rP = projR(tAng, projS);
-  const L = Math.hypot(dX, dY) || 1e-9;
-  const aspect = canvas.width / Math.max(1, canvas.height);
-  const nA = Math.hypot(aspect, 1);
-  const nx = dX / L * rP * nA / (projRc * aspect);
-  const ny = dY / L * rP * nA / projRc;
-
-  if (Math.abs(nx) > 1.25 || Math.abs(ny) > 1.25) return null;
-
-  const x = (nx + 1) * window.innerWidth * 0.5;
-  const y = (1 - ny) * window.innerHeight * 0.5;
-
-  const angleDeg = Math.acos(Math.min(1, Math.max(-1, zCam))) * 180 / Math.PI;
-  return { x, y, angleDeg, inCenter: angleDeg <= 40 };
-}
-
-function updateHotspotPositions() {
-  const currentScene = scenes[active];
-  const container = document.getElementById('hotspots');
-  const buttons = container.querySelectorAll('.hotspot');
-  let bestBtn = null;
-  let bestAngle = 40;
-  buttons.forEach(btn => {
-    const targetIdx = parseInt(btn.dataset.targetIndex, 10);
-    const dest = scenes[targetIdx];
-    const vec = calculateHotspotVector(currentScene, dest, btn.hsLink);
-    const pt = project(vec.targetYaw, vec.targetPitch);
-    btn.classList.remove('near-center');
-    if (!pt) {
-      btn.style.display = 'none';
-    } else {
-      btn.style.display = 'grid';
-      btn.style.left = pt.x + 'px';
-      btn.style.top = pt.y + 'px';
-      if (pt.inCenter && pt.angleDeg <= bestAngle) {
-        bestAngle = pt.angleDeg;
-        bestBtn = btn;
-      }
-    }
-  });
-  if (bestBtn) bestBtn.classList.add('near-center');
-  resolveLabelOverlap();
-}
-
-// Where two shown labels would overlap, only the nearer spot keeps its label; the other keeps
-// its marker and shows its label on hover or focus (.label-yield).
-const coarsePointer = window.matchMedia('(pointer: coarse)');
-function resolveLabelOverlap() {
-  const buttons = Array.from(document.querySelectorAll('#hotspots .hotspot'));
-  const shown = buttons.filter(btn => {
-    btn.classList.remove('label-yield');
-    return btn.style.display !== 'none' && (coarsePointer.matches || btn.classList.contains('near-center'));
-  });
-  shown.sort((a, b) => a.hsDist - b.hsDist);
-  const kept = [];
-  shown.forEach(btn => {
-    const label = btn.querySelector('.hotspot-label');
-    if (!label) return;
-    const r = label.getBoundingClientRect();
-    const hit = kept.some(k => r.left < k.right + 2 && r.right > k.left - 2 && r.top < k.bottom + 2 && r.bottom > k.top - 2);
-    if (hit) btn.classList.add('label-yield');
-    else kept.push(r);
-  });
-}
-
-// Far markers are drawn a little smaller (perspective), 26px at 2 m or nearer down to 20px at 9 m or more
-function markerSize(dist) {
-  const t = Math.max(0, Math.min(1, (dist - 2) / 7));
-  return Math.round(26 - 6 * t);
-}
-
-function renderHotspots() {
-  const container = document.getElementById('hotspots');
-  container.replaceChildren();
-  const currentScene = scenes[active];
-  if (!currentScene.links) return;
-
-  currentScene.links.forEach(link => {
-    if (!link.show) return;
-    const targetIdx = sceneMap.get(link.name);
-    if (targetIdx === undefined) return;
-    const dest = scenes[targetIdx];
-
-    const btn = document.createElement('button');
-    btn.className = 'hotspot';
-    btn.dataset.targetIndex = targetIdx;
-    btn.hsLink = link;
-    btn.setAttribute('aria-label', 'Go to ' + dest.label);
-
-    const vec = calculateHotspotVector(currentScene, dest, link);
-    btn.hsDist = vec.dist;
-    btn.style.setProperty('--hs', markerSize(vec.dist) + 'px');
-    // Arrive on the destination's start view (the view Rooms and the map open on); a scene
-    // without one keeps arriving facing the way you walked (from the doorway aim to the spot)
-    const hasStart = dest.startYaw !== null && dest.startYaw !== undefined;
-    const arriveYaw = hasStart ? dest.startYaw * RAD
-      : (link.aim ? Math.atan2(dest.x - link.aim[0], dest.y - link.aim[1]) : vec.targetYaw);
-    const arrivePitch = hasStart ? (dest.startPitch || 0) * RAD : 0;
-
-    if (link.throughDoor) {
-      btn.innerHTML = '<span class="hotspot-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 21h14M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M14 12v.01"/></svg></span>' +
-                      '<span class="hotspot-label">' + dest.label + '</span>';
-    } else {
-      btn.innerHTML = '<span class="pin-ring" aria-hidden="true"></span>' +
-                      '<span class="hotspot-label">' + dest.label + '</span>';
-    }
-
-    btn.addEventListener('click', () => {
-      navigateToScene(targetIdx, arriveYaw, { pitch: arrivePitch });
-    });
-
-    container.appendChild(btn);
-  });
-  updateHotspotPositions();
-}
-
-function preloadNextScenes(currIdx) {
-  const curr = scenes[currIdx];
-  if (!curr.links) return;
-  const candidates = [];
-  curr.links.forEach(link => {
-    if (!link.show) return;
-    const idx = sceneMap.get(link.name);
-    if (idx !== undefined) {
-      const targetScene = scenes[idx];
-      const dist = Math.hypot(targetScene.x - curr.x, targetScene.y - curr.y);
-      candidates.push({ targetScene, dist });
-    }
-  });
-  candidates.sort((a, b) => a.dist - b.dist);
-  candidates.slice(0, 3).forEach(({ targetScene }) => {
-    const url = getSceneImageUrl(targetScene);
-    if (!imageCache.has(url) && !loadingImages.has(url)) {
-      loadImage(url, true).catch(() => {});
-    }
-  });
-}
-
-function finishTransition() {
-  transitioning = false;
-  transitionAnim = null;
-  if (pendingNav) {
-    const next = pendingNav;
-    pendingNav = null;
-    navigateToScene(next.destIdx, next.arrivalYaw, next.opts);
-  } else if (lightDirty) {
-    lightDirty = false;
-    if (shownDusk !== (duskOn && !!scenes[active].dusk)) navigateToScene(active, null, { force: true });
-  }
-  showDuskTip();
-}
-
-function navigateToScene(destIdx, arrivalYaw, opts) {
-  if (arrivalYaw === undefined) arrivalYaw = null;
-  opts = opts || {};
-  if (transitioning) {
-    pendingNav = { destIdx, arrivalYaw, opts };
-    const warmUrl = getSceneImageUrl(scenes[destIdx]);
-    if (!imageCache.has(warmUrl) && !loadingImages.has(warmUrl)) {
-      loadImage(warmUrl, false).catch(() => {});
-    }
-    return;
-  }
-  if (sceneLoaded && destIdx === active && arrivalYaw === null && !opts.force) {
-    return;
-  }
-
-  transitioning = true;
-  const destScene = scenes[destIdx];
-  const url = getSceneImageUrl(destScene);
-  const bar = document.getElementById('loadingBar');
-
-  if (imageCache.has(url)) {
-    applyScene(destIdx, imageCache.get(url), arrivalYaw, opts.pitch, url, opts.jump);
-    return;
-  }
-
-  bar.classList.add('active');
-  loadImage(url, false).then(img => {
-    bar.classList.remove('active');
-    applyScene(destIdx, img, arrivalYaw, opts.pitch, url, opts.jump);
-  }).catch(() => {
-    bar.classList.remove('active');
-    finishTransition();
-  });
-}
-
-function applyScene(newIndex, img, arrivalYaw, arrivalPitch, url, jump) {
-  if (newIndex !== active) closeDuskTip();
-  active = newIndex;
-  sceneLoaded = true;
-  shownDusk = url.indexOf('-dusk-') >= 0;
-
-  const temp = texPrev;
-  texPrev = texCurrent;
-  texCurrent = temp;
-
-  gl.bindTexture(gl.TEXTURE_2D, texCurrent);
-  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
-
-  if (arrivalYaw !== null) {
-    yaw = arrivalYaw;
-    pitch = arrivalPitch || 0;
-  } else if (jump) {
-    pitch = 0;
-  }
-  if (jump) {
-    zoom = 1;
-    setFov();
-  }
-
-  document.getElementById('currentLabel').textContent = scenes[newIndex].label;
-  syncFloorUi(newIndex);
-
-  document.querySelectorAll('.vp-btn').forEach(b => {
-    b.setAttribute('aria-current', parseInt(b.dataset.sceneIndex, 10) === newIndex ? 'true' : 'false');
-  });
-  document.querySelectorAll('.map-dot-wrap').forEach(d => {
-    d.setAttribute('aria-current', parseInt(d.dataset.index, 10) === newIndex ? 'true' : 'false');
-  });
-
-  renderHotspots();
-
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduceMotion) {
-    blendVal = 1.0;
-    draw();
-    preloadNextScenes(newIndex);
-    finishTransition();
-    return;
-  }
-
-  blendVal = 0.0;
-  const start = performance.now();
-  const duration = 280;
-
-  function step(now) {
-    const progress = Math.min(1.0, (now - start) / duration);
-    blendVal = progress;
-    draw();
-    if (progress < 1.0) {
-      transitionAnim = requestAnimationFrame(step);
-    } else {
-      blendVal = 1.0;
-      draw();
-      preloadNextScenes(newIndex);
-      finishTransition();
-    }
-  }
-  transitionAnim = requestAnimationFrame(step);
 }
 
 function updateWedge() {
@@ -1873,8 +2110,9 @@ rooms.forEach(rg => {
     btn.innerHTML = '<img class="vp-thumb" src="img/' + vp.slug + '-thumb.jpg" loading="lazy" alt="" width="72" height="40">' +
                     '<span class="vp-text">' + vp.label + '</span>';
     btn.addEventListener('click', () => {
+      if (covered('menuPanel')) return;
       if (isNarrow()) setMenuOpen(false);
-      jumpTo(vp.index);
+      jumpTo(vp.index, 'menuPanel');
     });
     list.appendChild(btn);
   });
@@ -1994,8 +2232,8 @@ function setMenuOpen(open) {
   toggleMenuBtn.setAttribute('aria-expanded', String(open));
   menuPanel.hidden = !open;
   fitLightSwitch();
-  // If Rooms just covered the switch, tuck the open dusk tip away until the panel closes
-  if (open && scenes[active] && scenes[active].dusk && lightSwitch.hidden) holdDuskTipForMenu();
+  // Pause the tip for the full time Rooms is open.
+  if (open) holdDuskTip();
 }
 
 function setMapOpen(open) {
@@ -2133,12 +2371,12 @@ fsBtn.addEventListener('click', () => {
 
 // jumps from Rooms, the map and the floor tabs use the spot's start view when it has one;
 // without one they keep the yaw and look level. Every such jump resets the zoom.
-function jumpTo(idx) {
+function jumpTo(idx, panel = 'mapPanel') {
   const sc = scenes[idx];
   if (sc.startYaw !== null && sc.startYaw !== undefined) {
-    navigateToScene(idx, sc.startYaw * RAD, { pitch: (sc.startPitch || 0) * RAD, jump: true });
+    navigateToScene(idx, sc.startYaw * RAD, { pitch: (sc.startPitch || 0) * RAD, panel });
   } else {
-    navigateToScene(idx, null, { jump: true });
+    navigateToScene(idx, null, { panel });
   }
 }
 
@@ -2170,11 +2408,11 @@ floors.forEach((f, i) => {
   b.textContent = f.name;
   b.addEventListener('click', () => {
     if (sceneLoaded && !transitioning && scenes[active].floor === i) return;
-    showFloor(i);
+    if (transitioning) return;
     if (f.view) {
-      navigateToScene(f.first, f.view.yaw * RAD, { pitch: f.view.pitch * RAD, jump: true });
+      navigateToScene(f.first, f.view.yaw * RAD, { pitch: f.view.pitch * RAD, panel: 'mapPanel' });
     } else {
-      navigateToScene(f.first, null, { jump: true });
+      navigateToScene(f.first, null, { panel: 'mapPanel' });
     }
   });
   floorTabs.appendChild(b);
@@ -2220,14 +2458,14 @@ function fitLightSwitch() {
   const cover = !menuPanel.hidden && boxesMeet(lightSwitch.getBoundingClientRect(), menuPanel.getBoundingClientRect());
   if (!duskTip.hidden) placeDuskTip();
   lightSwitch.hidden = cover;
-  if (!cover) {
-    releaseDuskTipForMenu();
+  if (menuPanel.hidden) {
+    releaseDuskTip();
     // A tip that waited for Rooms now gets its full 8 seconds
     if (duskTipWaiting) showDuskTip();
   }
 }
 
-function holdDuskTipForMenu() {
+function holdDuskTip() {
   if (duskTipHeld || !duskTip.classList.contains('show')) return;
   duskTipHeld = true;
   duskTipLeft = Math.max(0, duskTipUntil - performance.now());
@@ -2237,8 +2475,9 @@ function holdDuskTipForMenu() {
   duskTip.hidden = true;
 }
 
-function releaseDuskTipForMenu() {
-  if (!duskTipHeld || lightSwitch.hidden) return;
+function releaseDuskTip() {
+  if (!duskTipHeld || lightSwitch.hidden || !menuPanel.hidden ||
+      document.querySelector('.ov:not([hidden])')) return;
   duskTipHeld = false;
   if (duskTipLeft <= 40) return;
   duskTip.hidden = false;
@@ -2271,11 +2510,11 @@ function showDuskTip() {
   // The tip stays off there, and on a later yard spot only while Day is active.
   if (deepDuskSpot >= 0 && (active === deepDuskSpot || duskOn)) return;
   if (document.querySelector('.ov:not([hidden])')) return;
-  // Rooms is already open and covering the switch. Hold the tip. It has not been seen yet.
+  // Rooms is open. Hold the tip. It has not been seen yet.
   lightSwitch.hidden = false;
   const cover = !menuPanel.hidden && boxesMeet(lightSwitch.getBoundingClientRect(), menuPanel.getBoundingClientRect());
-  if (cover) {
-    lightSwitch.hidden = true;
+  if (!menuPanel.hidden) {
+    lightSwitch.hidden = cover;
     duskTipWaiting = true;
     return;
   }
@@ -2320,7 +2559,7 @@ resize();
 
 // A link from a still: ?spot=<scene name>&yaw=<deg>&pitch=<deg>&mode=dusk
 // mode is optional, and only on a spot that has the Day / Dusk switch.
-// Anything missing or unknown opens the normal start. Pitch stays inside the view limits.
+// Each missing angle uses the selected start. Unknown spots use the foyer. Pitch stays inside the view limits.
 // The address bar is left as the visitor opened it.
 (function openFromLink() {
   const lim = 89 * Math.PI / 180;
@@ -2333,10 +2572,10 @@ resize();
     return Number(raw);
   }
   const spot = params ? params.get('spot') : null;
-  const idx = spot ? sceneMap.get(spot) : undefined;
+  const idx = spot ? sceneMap.get(spot) ?? scenes.findIndex(s=>s.slug===spot) : 0;
   const yawDeg = num('yaw');
   const pitchDeg = num('pitch');
-  if (idx === undefined || !Number.isFinite(yawDeg) || !Number.isFinite(pitchDeg)) {
+  if (idx < 0) {
     yaw = -10 * Math.PI / 180;
     pitch = -6 * Math.PI / 180;
     navigateToScene(0, null);
@@ -2349,8 +2588,9 @@ resize();
       b.setAttribute('aria-pressed', String(b.dataset.light === 'dusk'));
     });
   }
-  yaw = yawDeg * RAD;
-  pitch = Math.max(-lim, Math.min(lim, pitchDeg * RAD));
+  const start=preset(idx);
+  yaw = Number.isFinite(yawDeg) ? yawDeg*RAD : start.yaw;
+  pitch = Number.isFinite(pitchDeg) ? Math.max(-lim, Math.min(lim,pitchDeg*RAD)) : start.pitch;
   navigateToScene(idx, yaw, { pitch: pitch });
 })();
 
@@ -2382,6 +2622,7 @@ resize();
     el.querySelectorAll('[data-demo]').forEach(n => {
       n.innerHTML = DEMO[n.dataset.demo] || '';
     });
+    holdDuskTip();
     el.hidden = false;
     const b = el.querySelector('[data-close], button');
     if (b) b.focus({ preventScroll: true });
@@ -2397,7 +2638,7 @@ resize();
       n.textContent = '';
     });
     if (c.opener) c.opener.focus({ preventScroll: true });
-    setTimeout(showDuskTip, 0); // after this click
+    setTimeout(() => { releaseDuskTip(); showDuskTip(); }, 0);
   }
 
   function openTutorial(auto, opener) {
