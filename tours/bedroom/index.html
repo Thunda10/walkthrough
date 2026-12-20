@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noimageindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23121312'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23e5b967' stroke-width='3'/%3E%3C/svg%3E">
 <title>Bedroom</title>
-<meta name="description" content="Two 360 views of a guest bedroom.">
+<meta name="description" content="Three 360 views of a guest bedroom.">
 <style>
 :root {
   color-scheme: dark;
@@ -795,7 +795,7 @@ h1.tour-title {
 
 <script>
 (()=>{
-const SCENES = [{"name":"Doorway","slug":"doorway","label":"Doorway","x":0.75,"y":0.75,"h":1.524,"start":0.436332,"links":[{"name":"Walkway","show":true,"throughDoor":true,"kind":"step","label":"Step to Walkway","ring":false,"bearing":43.4888839,"distance":2.8959,"floorAim":[2.743,2.851,0],"surfaceM":1.507049}]},{"name":"Walkway","slug":"walkway","label":"Walkway","x":2.743,"y":2.851,"h":1.524,"start":-1.570796,"links":[{"name":"Doorway","show":true,"throughDoor":true,"kind":"step","label":"Step to Doorway","ring":false,"bearing":-136.5111161,"distance":2.8959,"floorAim":[0.75,0.75,0],"surfaceM":1.529552}]}];
+const SCENES = [{"name":"Doorway","slug":"doorway","label":"Doorway","room":"Doorway","floor":"Main","fz":0,"x":0.75,"y":0.75,"h":1.524,"start":[25.0,-5.0],"links":[{"name":"p2-b02","show":true,"throughDoor":false,"kind":"step","label":"Step to Aisle bend","ring":false,"bearing":86.82017,"distance":1.983053,"arrivalYaw":-40,"arrivalPitch":-17}]},{"name":"Walkway","slug":"walkway","label":"Walkway","room":"Walkway","floor":"Main","fz":0,"x":2.743,"y":2.851,"h":1.524,"start":[-90.0,-5.0],"links":[{"name":"p2-b02","show":true,"throughDoor":false,"kind":"step","label":"Step to Aisle bend","ring":false,"bearing":-179.625899,"distance":1.991042,"arrivalYaw":-40,"arrivalPitch":-17}]},{"name":"p2-b02","slug":"p2-b02","label":"Aisle bend","room":"Bedroom 2","floor":"Main","fz":0.0,"x":2.73,"y":0.86,"h":1.524,"start":[-40,-17],"links":[{"name":"Doorway","show":true,"throughDoor":false,"kind":"step","label":"Step to Doorway","ring":false,"bearing":-93.17983,"distance":1.983053,"arrivalYaw":25.0,"arrivalPitch":-5.0},{"name":"Walkway","show":true,"throughDoor":false,"kind":"walk","label":"Walkway","ring":true,"bearing":0.374101,"distance":1.991042,"arrivalYaw":-44.625899,"arrivalPitch":-28,"aim":[2.743,2.851,0],"surfaceM":0.014364,"correction":-45}]}];
 const scenes = SCENES;
 const canvas = document.getElementById('view');
 let gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' });
@@ -904,6 +904,8 @@ const MOVE = Object.freeze({"turnMin": 120, "turnMax": 220, "turnMinDeg": 15, "t
 const wrap = v => Math.atan2(Math.sin(v), Math.cos(v));
 const smooth = t => t*t*(3-2*t);
 const clamp = (x,a,b) => Math.max(a,Math.min(x,b));
+// Allow for rounding at exactly 45 degrees, including across the panorama seam.
+function longTurn(delta) { return Math.abs(wrap(delta)) > MOVE.limit*RAD + 1e-12; }
 function turnDuration(delta) {
   const degrees=Math.abs(delta)/RAD;
   if (degrees<1e-6) return 0;
@@ -982,12 +984,15 @@ function draw() {
   gl.uniform1f(uniforms.rc,projRc/(m?.scale || 1));
   gl.uniform1f(uniforms.ps,projS);
   gl.uniform1f(uniforms.blend,m ? m.mix : 1);
-  gl.uniform1f(uniforms.brightness,m ? m.light : 1);
+  gl.uniform1f(uniforms.brightness,m ? m.light : facing?.light ?? 1);
   gl.drawArrays(gl.TRIANGLES,0,6);
   if (typeof updateWedge==='function') updateWedge();
   if (sceneLoaded && !motion) layout();
 }
 function arrival(link,fromYaw) {
+  if (Number.isFinite(link.arrivalYaw)) {
+    return {yaw:fromYaw+wrap(link.arrivalYaw*RAD-fromYaw),pitch:link.arrivalPitch*RAD,zoom};
+  }
   const b=link.bearing*RAD;
   const look=clamp(wrap(fromYaw-b)/RAD,-MOVE.offset,MOVE.offset);
   const safe=link.safe;
@@ -1003,7 +1008,7 @@ function snapshot() { return {i:active,yaw,pitch,zoom,standAt}; }
 function isPose(i) { return ['Sofa','Chair','Bed'].includes(scenes[i].name); }
 function openSmallTour(initial) {
   const q=new URLSearchParams(location.search);
-  const found=scenes.findIndex(s=>[s.name,s.slug,s.key].some(x=>x && x===q.get('spot')));
+  const found=scenes.findIndex(s=>[s.name,s.slug,s.key,s.label].some(x=>x && x===q.get('spot')));
   const i=found>=0?found:initial;
   const pose=preset(i);
   if (found>=0 || !q.has('spot')) {
@@ -1037,7 +1042,8 @@ async function navigateToScene(i,angle=null,opts={}) {
   if (transitioning || !scenes[i] || (sceneLoaded && !opts.force && covered(opts.panel))) return;
   transitioning=true;
   const request=pendingMove={panel:opts.panel,force:opts.force};
-  facing=null;
+  stopFacing();
+  if (sceneLoaded && i!==active && typeof closeDuskTip==='function') closeDuskTip();
   retry.hidden=true;
   loading(true);
   let url=imageURL(scenes[i]),img;
@@ -1065,9 +1071,11 @@ async function navigateToScene(i,angle=null,opts={}) {
     return;
   }
   loading(false);
-  const from=snapshot(), walk=opts.link?.kind==='walk' && !isPose(active) && !isPose(i);
-  const end=opts.restore || (opts.force ? from : walk ? arrival(opts.link,yaw) :
+  const from=snapshot(), onFoot=opts.link?.kind==='walk' && !isPose(active) && !isPose(i);
+  const end=opts.restore || (opts.force ? from : onFoot ? arrival(opts.link,from.yaw) :
     angle!==null ? {yaw:angle,pitch:opts.pitch??0,zoom:1} : preset(i));
+  // A long walk turn uses the step fade, but keeps the walk arrival and zoom.
+  const walk=onFoot && !longTurn(end.yaw-from.yaw);
   motion={i,url,from,end,opts,walk,assist:true,mix:0,scale:1,light:1,
           turnMs:walk ? turnDuration(end.yaw-from.yaw) : 0, start:walk ? null : performance.now()};
   [currentTexture,spareTexture]=[spareTexture,currentTexture];
@@ -1104,18 +1112,24 @@ function advanceMove(now) {
     m.scale=1+MOVE.push*Math.sin(Math.PI*t)**2;
     if(t===1) return settle();
   } else {
-    // Swap under a fully black frame, even if a refresh missed the midpoint.
-    const t=Math.min(1,elapsed/(MOVE.dim/2));
-    m.light=m.mix?smooth(t):1-smooth(t);
-    if(t===1) {
-      if(m.mix) return settle();
-      m.mix=1;m.start=now;
+    if (fadeFrame(m,now,()=>{
       ({yaw,pitch,zoom}=m.end);
       setFov(m.i);
-    }
+    })) return settle();
   }
   draw();
   m.raf=requestAnimationFrame(advanceMove);
+}
+// Always draw the black midpoint, even when a refresh comes late.
+function fadeFrame(state,now,swap) {
+  const t=clamp((now-state.start)/(MOVE.dim/2),0,1);
+  state.light=state.mix ? smooth(t) : 1-smooth(t);
+  if (t<1) return false;
+  if (state.mix) return true;
+  state.mix=1;
+  state.start=now;
+  swap();
+  return false;
 }
 function settle() {
   const {i,url,opts,end,from,assist}=motion;
@@ -1132,7 +1146,7 @@ function settle() {
   else if (!isPose(i)) standAt=null;
   else if (!first && !isPose(active)) standAt=from;
   else if (!standAt) {
-    const n=sceneMap.get(scenes[i].name==='Bed'?'Bedroom':'Living room');
+    const n=sceneMap.get(scenes[i].links.find(l=>l.kind==='stand')?.name ?? (scenes[i].name==='Bed'?'Bedroom':'Living room'));
     standAt={i:n,...preset(n),standAt:null};
   }
   active=i;
@@ -1147,38 +1161,164 @@ function settle() {
   if (!first && !opts.force && !covered()) canvas.focus({preventScroll:true});
   if (typeof afterScene==='function') afterScene();
 }
-function manual() {
+function stopFacing() {
+  const dimmed=facing && facing.light<1;
   facing=null;
+  if (dimmed) draw();
+}
+function manual() {
+  stopFacing();
   expanded=null;
   if (!sceneLoaded || !transitioning || motion?.opts.force) return;
   if (motion) {
     cancelAnimationFrame(motion.raf);
+    // Keep the destination once it is the main picture.
+    if (motion.walk ? motion.mix > 0.5 : motion.mix === 1) return settle();
     [currentTexture,spareTexture]=[spareTexture,currentTexture];
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,currentTexture);
     gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,spareTexture);
-    if (!motion.walk && motion.mix) ({yaw,pitch,zoom}=motion.from);
     motion=null;
   }
   pendingMove=null;transitioning=false;loading(false);root.hidden=covered();
   setFov();draw();
   if (typeof afterScene==='function') afterScene();
 }
-canvas.addEventListener('pointerdown',()=>{ facing=null; canvas.focus({preventScroll:true}); });
-canvas.addEventListener('pointermove',e=>{if (drag && (e.movementX || e.movementY || e.pointerType==='touch')) manual();},true);
-canvas.addEventListener('wheel',manual,{passive:true});
-canvas.addEventListener('touchmove',manual,{passive:true});
+let pinchDistance=0;
+function clearViewGesture() {
+  if (drag && canvas.hasPointerCapture(drag.pointer)) canvas.releasePointerCapture(drag.pointer);
+  drag=null;
+  pinching=false;
+  pinchDistance=0;
+  canvas.style.cursor='grab';
+  stopFacing();
+}
+function installViewControls() {
+  canvas.addEventListener('pointerdown', e => {
+    if (covered() || e.target !== canvas) return;
+    stopFacing();
+    canvas.focus({preventScroll:true});
+    if (drag && e.pointerType === 'touch') {
+      drag = null;
+      pinching = true;
+      return;
+    }
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    drag = { x: e.clientX, y: e.clientY, pointer: e.pointerId };
+    canvas.style.cursor = 'grabbing';
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (!drag || pinching || drag.pointer !== e.pointerId || covered()) return;
+    if (e.movementX || e.movementY || e.pointerType==='touch') manual();
+    const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+
+    const k = fov * Math.PI / 180 / Math.max(1, window.innerHeight);
+    yaw -= dx * k;
+    pitch = Math.max(-89 * Math.PI / 180, Math.min(89 * Math.PI / 180, pitch + dy * k));
+    draw();
+  });
+
+  function endDrag(e) {
+    if (drag && drag.pointer === e.pointerId) {
+      drag = null;
+      canvas.style.cursor = 'grab';
+    }
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  canvas.style.cursor = 'grab';
+
+  canvas.addEventListener('wheel', e => {
+    if (covered()) return;
+    manual();
+    e.preventDefault();
+    zoom = clampZoom(zoom * (e.deltaY > 0 ? 1.06 : 1 / 1.06));
+    setFov();
+    draw();
+  }, { passive: false });
+
+  canvas.addEventListener('touchstart', e => {
+    if (covered()) return;
+    if (e.touches.length === 2) {
+      pinching = true;
+      drag = null;
+      pinchDistance = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', e => {
+    if (covered() || !pinching) return;
+    if (e.touches.length === 2) {
+      manual();
+      e.preventDefault();
+      const curDist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      if (pinchDistance > 0) {
+        if (curDist > 0) zoom = clampZoom(zoom * pinchDistance / curDist);
+        setFov();
+        draw();
+      }
+      pinchDistance = curDist;
+    }
+  }, { passive: false });
+
+  function endPinch(e) {
+    pinchDistance = 0;
+    if (!e.touches || e.touches.length === 0) pinching = false;
+  }
+  canvas.addEventListener('touchend', endPinch);
+  canvas.addEventListener('touchcancel', endPinch);
+
+  window.addEventListener('keydown', e => {
+    if (covered()) return;
+    const step = 0.06;
+    if (e.key === 'ArrowLeft') {
+      yaw -= step;
+    } else if (e.key === 'ArrowRight') {
+      yaw += step;
+    } else if (e.key === 'ArrowUp') {
+      pitch = Math.min(89 * Math.PI / 180, pitch + step);
+    } else if (e.key === 'ArrowDown') {
+      pitch = Math.max(-89 * Math.PI / 180, pitch - step);
+    } else {
+      return;
+    }
+    draw();
+  });
+}
+
 function face(link) {
   if (transitioning || covered()) return;
   expanded=null;
   const from=yaw, delta=wrap(link.bearing*RAD-yaw), start=performance.now();
-  const token=facing={};
+  const fade=longTurn(delta);
+  const token=facing={start,light:1,mix:0};
   canvas.focus({preventScroll:true});
   function frame(now) {
     if (facing!==token) return;
-    const t=reduced.matches ? 1 : clamp((now-start)/300,0,1);
-    yaw=from+delta*smooth(t);
+    if (covered()) return stopFacing();
+    let done;
+    if (reduced.matches) {
+      yaw=from+delta;
+      done=true;
+    } else if (fade) {
+      done=fadeFrame(token,now,()=>{ yaw=from+delta; });
+    } else {
+      const t=clamp((now-start)/300,0,1);
+      yaw=from+delta*smooth(t);
+      done=t===1;
+    }
+    if (done) facing=null;
     draw();
-    if (t<1) requestAnimationFrame(frame); else facing=null;
+    if (!done) requestAnimationFrame(frame);
   }
   frame(start);
 }
@@ -1196,7 +1336,7 @@ window.addEventListener('keydown',e=>{
     if (standAt) return navigateToScene(standAt.i,null,{restore:standAt});
     const choices=walks.length?walks:scenes[active].links.filter(l=>l.kind==='step');
     if (choices.length) follow(choices.sort((a,b)=>angularDistance(a)-angularDistance(b))[0]);
-  } else if (e.key.startsWith('Arrow')) manual();
+  } else if (e.key.startsWith('Arrow') && !covered()) manual();
 },true);
 function angularDistance(l) { return Math.abs(wrap(l.bearing*RAD-yaw)); }
 
@@ -1229,7 +1369,11 @@ function bind(b,link) {
 function rebuild() {
   for (const e of entries) { e.arrow.remove(); e.ring?.remove(); }
   expanded=null;
-  entries=scenes[active].links.map(link=>{
+  const links=scenes[active].links;
+  const standing=links.find(link=>link.kind==='stand');
+  if (standing) stand.dataset.to=standing.name;
+  else delete stand.dataset.to;
+  entries=links.filter(link=>link.kind!=='stand').map(link=>{
     const e={link};
     if (link.ring) {
       const glyph=link.kind==='pose' ? (link.name==='Bed'?
@@ -1304,6 +1448,7 @@ function covered(panel) {
 const sceneControls=document.querySelectorAll('#strip,nav.bottom,#menuPanel,#mapPanel,#toggleMenu,#toggleMap,#lightSwitch');
 function syncNavigation() {
   const front=cover();
+  if (front) clearViewGesture();
   for (const el of sceneControls) {
     const toggle=el.id==='toggleMenu' || el.id==='toggleMap';
     el.inert=!!front && (toggle ? front==='dialog' : el.id!==front);
@@ -1317,7 +1462,7 @@ function layout() {
   if (motion) return;
   const blocked=covered();
   root.hidden=blocked;root.inert=blocked;
-  if (blocked) {facing=null;expanded=null;return;}
+  if (blocked) {expanded=null;return;}
   const w=innerWidth,h=innerHeight, safe=inset.getBoundingClientRect();
   const left=safe.left+6,right=safe.right-6,top=safe.top+6,bottom=safe.bottom-6;
   const taken=[];
@@ -1439,8 +1584,14 @@ function layout() {
 
 }
 const obstacles=new ResizeObserver(syncNavigation);
-new MutationObserver(syncNavigation).observe(document.body,{childList:true});
 const changes=new MutationObserver(syncNavigation);
+// The credit is inserted after the viewer script. Its bottom offset can
+// change without a resize when the phone map closes.
+new MutationObserver(()=>{
+  const credit=document.getElementById('credit');
+  if (credit) changes.observe(credit,{attributes:true,attributeFilter:['style']});
+  syncNavigation();
+}).observe(document.body,{childList:true});
 window.addEventListener('resize',syncNavigation);
 for (const el of document.querySelectorAll('.ov,dialog,[role=dialog],[aria-modal],#mapPanel,#menuPanel,#strip,nav.bottom,header,#duskTip,.site-pills a,.home-pill,.home-btn,#credit,#lightSwitch,#lap')) {
   obstacles.observe(el);
@@ -1475,98 +1626,7 @@ SCENES.forEach((sc, i) => {
   stripEl.appendChild(b);
 });
 
-canvas.addEventListener('pointerdown', e => {
-  if (e.target !== canvas) return;
-  if (drag && e.pointerType === 'touch') {
-    drag = null;
-    pinching = true;
-    return;
-  }
-  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
-  drag = { x: e.clientX, y: e.clientY, pointer: e.pointerId };
-  canvas.style.cursor = 'grabbing';
-});
-
-canvas.addEventListener('pointermove', e => {
-  if (!drag || pinching || drag.pointer !== e.pointerId) return;
-  const dx = e.clientX - drag.x;
-  const dy = e.clientY - drag.y;
-  drag.x = e.clientX;
-  drag.y = e.clientY;
-
-  const k = fov * Math.PI / 180 / Math.max(1, window.innerHeight);
-  yaw -= dx * k;
-  pitch = Math.max(-89 * Math.PI / 180, Math.min(89 * Math.PI / 180, pitch + dy * k));
-  draw();
-});
-
-function endDrag(e) {
-  if (drag && drag.pointer === e.pointerId) {
-    drag = null;
-    canvas.style.cursor = 'grab';
-  }
-}
-canvas.addEventListener('pointerup', endDrag);
-canvas.addEventListener('pointercancel', endDrag);
-canvas.style.cursor = 'grab';
-
-canvas.addEventListener('wheel', e => {
-  e.preventDefault();
-  zoom = clampZoom(zoom * (e.deltaY > 0 ? 1.06 : 1 / 1.06));
-  setFov();
-  draw();
-}, { passive: false });
-
-let pinchDist = 0;
-canvas.addEventListener('touchstart', e => {
-  if (e.touches.length === 2) {
-    pinching = true;
-    drag = null;
-    pinchDist = Math.hypot(
-      e.touches[0].clientX - e.touches[1].clientX,
-      e.touches[0].clientY - e.touches[1].clientY
-    );
-  }
-}, { passive: false });
-
-canvas.addEventListener('touchmove', e => {
-  if (e.touches.length === 2) {
-    e.preventDefault();
-    const curDist = Math.hypot(
-      e.touches[0].clientX - e.touches[1].clientX,
-      e.touches[0].clientY - e.touches[1].clientY
-    );
-    if (pinchDist > 0) {
-      if (curDist > 0) zoom = clampZoom(zoom * pinchDist / curDist);
-      setFov();
-      draw();
-    }
-    pinchDist = curDist;
-  }
-}, { passive: false });
-
-function endPinch(e) {
-  pinchDist = 0;
-  if (!e.touches || e.touches.length === 0) pinching = false;
-}
-canvas.addEventListener('touchend', endPinch);
-canvas.addEventListener('touchcancel', endPinch);
-
-window.addEventListener('keydown', e => {
-  const step = 0.06;
-  if (e.key === 'ArrowLeft') {
-    yaw -= step;
-  } else if (e.key === 'ArrowRight') {
-    yaw += step;
-  } else if (e.key === 'ArrowUp') {
-    pitch = Math.min(89 * Math.PI / 180, pitch + step);
-  } else if (e.key === 'ArrowDown') {
-    pitch = Math.max(-89 * Math.PI / 180, pitch - step);
-  } else {
-    return;
-  }
-  draw();
-});
+installViewControls();
 
 const fsBtn = document.getElementById('fullscreen');
 fsBtn.addEventListener('click', () => {
