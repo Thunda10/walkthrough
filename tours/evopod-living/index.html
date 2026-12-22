@@ -724,6 +724,47 @@ h1.tour-title {
 }
 .site-pills { position: fixed; top: 0; left: 50%; transform: translateX(-50%); z-index: 35; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; width: max-content; max-width: calc(100vw - 24px); pointer-events: none; }
 .site-pills .home-pill { position: relative; left: auto; transform: none; pointer-events: auto; }
+.light-switch {
+  pointer-events: auto;
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-left: auto;
+  margin-right: 8px;
+  padding: 2px;
+  border-radius: 18px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel-bg);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 4px 18px rgba(0,0,0,0.4);
+}
+.light-switch button {
+  min-height: 32px;
+  padding: 4px 14px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-dim);
+  transition: background 0.16s, color 0.16s;
+}
+.light-switch button:hover {
+  color: var(--text);
+}
+.light-switch button[aria-pressed="true"] {
+  background: var(--accent);
+  color: #121312;
+}
+@media (max-width: 480px) {
+  .light-switch { margin-right: 0; }
+}
+@media (max-width: 359px) {
+  .light-switch button { padding: 4px 5px; font-size: 11px; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .light-switch { background: #1c1d1b; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .light-switch { background: #1c1d1b; backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
 </style>
 <script type="application/ld+json">
 {
@@ -841,6 +882,9 @@ h1.tour-title {
 (()=>{
 const SCENES = [{"name":"Deck","slug":"deck","label":"Deck","room":"Deck","floor":"Main","fz":0,"x":0.0,"y":-0.725,"h":1.524,"start":[0,-5.0],"links":[{"name":"p2-e10","show":true,"throughDoor":true,"kind":"walk","label":"Inside entry","ring":true,"bearing":-18.522157,"distance":1.038858,"arrivalYaw":4.477843,"arrivalPitch":-8,"aim":[-0.33,0.26,0.01],"surfaceM":4e-06,"correction":23}]},{"name":"Living room","slug":"living-room","label":"Living room","room":"Living room","floor":"Main","fz":0.0,"x":-0.55,"y":1.345,"h":1.524,"start":[0,-5.0],"links":[{"name":"p2-e10","show":true,"throughDoor":false,"kind":"walk","label":"Inside entry","ring":true,"bearing":168.53782,"distance":1.107125,"arrivalYaw":168.53782,"arrivalPitch":-8,"aim":[-0.33,0.26,0.01],"surfaceM":4e-06,"correction":0},{"name":"Sofa","show":true,"throughDoor":false,"kind":"pose","label":"Sit on the sofa","ring":false,"bearing":100.437475,"distance":1.405838,"arrivalYaw":-90.0,"arrivalPitch":-5.0},{"name":"Chair","show":true,"throughDoor":false,"kind":"pose","label":"Sit in the chair","ring":false,"bearing":-159.534833,"distance":1.156155,"arrivalYaw":0,"arrivalPitch":-5.0},{"name":"Kitchenette","show":true,"throughDoor":false,"kind":"walk","label":"Kitchenette","ring":true,"bearing":6.751258,"distance":1.616207,"arrivalYaw":-0.248742,"arrivalPitch":-8,"aim":[-0.36,2.95,0.0],"surfaceM":1e-06,"correction":-7}]},{"name":"Kitchenette","slug":"kitchenette","label":"Kitchenette","room":"Kitchenette","floor":"Main","fz":0.0,"x":-0.36,"y":2.95,"h":1.524,"start":[-115.0,-19.0],"links":[{"name":"p2-e09","show":true,"throughDoor":true,"kind":"step","label":"Step to Bedroom entry","ring":false,"bearing":-1.101706,"distance":1.040192,"arrivalYaw":20,"arrivalPitch":-8},{"name":"Bath","show":true,"throughDoor":true,"kind":"step","label":"Step to Bath","ring":false,"bearing":49.600096,"distance":0.64123,"arrivalYaw":108.0,"arrivalPitch":0},{"name":"Living room","show":true,"throughDoor":false,"kind":"walk","label":"Living room","ring":true,"bearing":-173.248742,"distance":1.616207,"arrivalYaw":157.751258,"arrivalPitch":-8,"aim":[-0.55,1.345,0.0],"surfaceM":1e-06,"correction":-29}]},{"name":"Bath","slug":"bath","label":"Bath","room":"Bath","floor":"Main","fz":0,"x":0.11,"y":3.35,"h":1.35,"start":[108.0,0],"links":[{"name":"Kitchenette","show":true,"throughDoor":true,"kind":"step","label":"Step to Kitchenette","ring":false,"bearing":-130.399904,"distance":0.64123,"arrivalYaw":-115.0,"arrivalPitch":-19.0}]},{"name":"Bedroom","slug":"bedroom","label":"Bedroom","room":"Bedroom","floor":"Main","fz":0,"x":-0.25,"y":4.98,"h":1.524,"start":[0,-5.0],"links":[{"name":"p2-e09","show":true,"throughDoor":false,"kind":"step","label":"Step to Bedroom entry","ring":false,"bearing":-172.519114,"distance":0.998499,"arrivalYaw":20,"arrivalPitch":-8},{"name":"Bed","show":true,"throughDoor":false,"kind":"pose","label":"Lie on the bed","ring":false,"bearing":91.893386,"distance":1.454513,"arrivalYaw":-63.0,"arrivalPitch":10.0}]},{"name":"Sofa","slug":"sofa","label":"Sofa","room":"Sofa","floor":"Main","fz":0,"x":0.78,"y":1.1,"h":1.14,"start":[-90,-5],"links":[{"name":"Living room","show":true,"throughDoor":false,"kind":"stand","label":"Stand up","ring":false,"bearing":-79.562525,"distance":1.405838,"arrivalYaw":0,"arrivalPitch":-5.0},{"name":"Chair","show":true,"throughDoor":false,"kind":"pose","label":"Sit in the chair","ring":false,"bearing":-114.762443,"distance":1.891521,"arrivalYaw":0,"arrivalPitch":-5.0}]},{"name":"Chair","slug":"chair","label":"Chair","room":"Chair","floor":"Main","fz":0,"x":-0.937,"y":0.308,"h":1.19,"start":[0,-5],"links":[{"name":"Living room","show":true,"throughDoor":false,"kind":"stand","label":"Stand up","ring":false,"bearing":20.465167,"distance":1.156155,"arrivalYaw":0,"arrivalPitch":-5.0},{"name":"Sofa","show":true,"throughDoor":false,"kind":"pose","label":"Sit on the sofa","ring":false,"bearing":65.237557,"distance":1.891521,"arrivalYaw":-90.0,"arrivalPitch":-5.0}]},{"name":"Bed","slug":"bed","label":"Bed","room":"Bed","floor":"Main","fz":0,"x":0.96,"y":4.94,"h":0.717831,"start":[-55,10],"links":[{"name":"Bedroom","show":true,"throughDoor":false,"kind":"stand","label":"Stand up","ring":false,"bearing":-88.106614,"distance":1.454513,"arrivalYaw":0,"arrivalPitch":-5.0}],"startTall":[-63.0,10.0]},{"name":"p2-e09","slug":"p2-e09","label":"Bedroom entry","room":"Bedroom","floor":"Main","fz":0.0,"x":-0.38,"y":3.99,"h":1.524,"start":[20,-8],"links":[{"name":"Kitchenette","show":true,"throughDoor":true,"kind":"walk","label":"Kitchenette","ring":true,"bearing":178.898294,"distance":1.040192,"arrivalYaw":-179.101706,"arrivalPitch":-8,"aim":[-0.36,2.95,0.0],"surfaceM":1e-06,"correction":2},{"name":"Bedroom","show":true,"throughDoor":false,"kind":"step","label":"Step to Bedroom","ring":false,"bearing":7.480886,"distance":0.998499,"arrivalYaw":0,"arrivalPitch":-5.0}]},{"name":"p2-e10","slug":"p2-e10","label":"Inside entry","room":"Living room","floor":"Main","fz":0.01,"x":-0.33,"y":0.26,"h":1.534,"start":[1,-5],"links":[{"name":"Deck","show":true,"throughDoor":true,"kind":"walk","label":"Deck","ring":true,"bearing":161.477843,"distance":1.038858,"arrivalYaw":161.477843,"arrivalPitch":-8,"aim":[0.0,-0.725,0],"surfaceM":0.005638,"correction":0},{"name":"Living room","show":true,"throughDoor":false,"kind":"walk","label":"Living room","ring":true,"bearing":-11.46218,"distance":1.107125,"arrivalYaw":2.53782,"arrivalPitch":-8,"aim":[-0.55,1.345,0.0],"surfaceM":3e-06,"correction":14}]}];
 const scenes = SCENES;
+const finishes = [{"id":"pine","label":"Pine","suffix":""},{"id":"birch","label":"Birch","suffix":"-birch"}];
+let finishIdx = 0;
+let shownFinish = 0;
 const canvas = document.getElementById('view');
 let gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' });
 const gl2 = !!gl;
@@ -931,9 +975,11 @@ let transitioning = false;
 const sceneMap = new Map(scenes.map((s,i)=>[s.name,i]));
 let sceneLoaded = false;
 function imageURL(sc, small=false) {
-  return 'img/' + sc.slug + (!small && use6144 && innerWidth > 1024 ? '-6144.jpg' : '-4096.jpg');
+  return 'img/' + sc.slug + finishes[finishIdx].suffix + (!small && use6144 && innerWidth > 1024 ? '-6144.jpg' : '-4096.jpg');
 }
+function thumbURL(sc) { return 'img/' + sc.slug + finishes[finishIdx].suffix + '-thumb.jpg'; }
 function commitScene(idx) {
+  shownFinish = finishIdx;
   document.getElementById('currentLabel').textContent = scenes[idx].label;
   document.querySelectorAll('.th').forEach(b => b.setAttribute('aria-current', String(b.dataset.name === scenes[idx].name)));
 }
@@ -944,6 +990,39 @@ function preset(i) {
 }
 
 function walkPitch() { return homePitch(); }
+
+// The switch must exist before the movement code collects the scene controls.
+if (finishes.length > 1) {
+  const group = document.createElement('div');
+  group.id = 'lightSwitch';
+  group.className = 'light-switch';
+  group.setAttribute('role', 'group');
+  group.setAttribute('aria-label', 'Finish');
+  finishes.forEach((f, k) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.finish = f.id;
+    b.setAttribute('aria-pressed', String(k === finishIdx));
+    b.textContent = f.label;
+    b.addEventListener('click', () => setFinish(k));
+    group.appendChild(b);
+  });
+  document.querySelector('.top-actions').before(group);
+}
+function markFinish(k) {
+  finishIdx = k;
+  document.querySelectorAll('#lightSwitch button').forEach((b, n) => b.setAttribute('aria-pressed', String(n === k)));
+  document.querySelectorAll('#strip img').forEach((img, n) => { img.src = thumbURL(scenes[n]); });
+}
+function setFinish(k) {
+  if (k === finishIdx || !sceneLoaded || transitioning || covered()) return;
+  markFinish(k);
+  navigateToScene(active, null, { force: true }).then(afterScene);
+}
+// A load that failed or was dropped by a drag leaves the old look on screen.
+function afterScene() {
+  if (sceneLoaded && !transitioning && finishIdx !== shownFinish) markFinish(shownFinish);
+}
 // Inlined in the viewer closure. All internal angles are radians except graph bearings.
 const MOVE = Object.freeze({"turnMin": 120, "turnMax": 220, "turnMinDeg": 15, "turnMaxDeg": 45, "blend": 430, "push": 0.04, "offset": 15, "near": 20, "limit": 45, "pitch": -8, "group": 12, "surface": 0.1, "arrowDrift": 60, "touch": 44, "dim": 260, "firstFrameDeg": 1, "forward": 3, "flank": 1.5, "widePitch": -14, "tallPitch": -5});
 const wrap = v => Math.atan2(Math.sin(v), Math.cos(v));
@@ -1698,6 +1777,8 @@ fsBtn.addEventListener('click', () => {
 
 window.addEventListener('resize', resize);
 resize();
+const wanted = new URLSearchParams(location.search).get('finish');
+markFinish(Math.max(0, finishes.findIndex(f => f.id === wanted)));
 openSmallTour(0);
 
 // onboarding, rotate prompt, and tutorials
