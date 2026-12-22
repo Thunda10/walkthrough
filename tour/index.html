@@ -45,7 +45,8 @@
 </head>
 <body>
 <style>
-#hotspots { position:fixed; inset:0; pointer-events:none; z-index:10; }
+#hotspots { position:fixed; inset:0; pointer-events:none; z-index:10; overflow:hidden; overflow:clip; }
+/* Clipped, because a control reaching past the edge widens the page on phones. */
 #hotspots[hidden], #hotspots [hidden] { display:none !important; }
 .mvInsets { position:absolute; inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 #hotspots .mv {
@@ -55,8 +56,27 @@
 }
 #hotspots .mv:focus-visible { outline:2px solid #e5b967; outline-offset:1px; }
 #hotspots .floor { border-radius:50%; }
-.mv.floor svg {
-  width:26px; height:26px; padding:3px; border:1.5px solid #fffffff0; border-radius:50%;
+/* The view itself takes the pointer, so a drag may start on a ring. Keys still reach the button. */
+#hotspots :is(.floor,.figure) { pointer-events:none; }
+.floorCaption {
+  position:absolute; z-index:2; transform:translateX(-50%); pointer-events:none;
+  background:rgba(18,20,19,.78); border-radius:9px; padding:3px 8px;
+  color:white; font:550 11px/1.2 system-ui,sans-serif; white-space:nowrap;
+}
+.mv:is(.floor,.figure) span {
+  position:absolute; bottom:calc(50% + var(--diameter,26px)/2 + 6px); left:50%; transform:translateX(calc(-50% + var(--shift,0px)));
+  background:rgba(18,20,19,.78); border-radius:9px; font-size:11px; padding:3px 8px; white-space:nowrap; display:none;
+}
+.mv:is(.far,.named):is(.lit,:focus-visible) span { display:block; }
+#hotspots .mv:is(.floor,.figure).lit { z-index:1; }
+/* The loading bar stops at the edge. Passing it widened the page on phones for a moment, and taps missed. */
+@keyframes barProgress {
+  0% { transform:translateX(-1%) scaleX(.08); }
+  50% { transform:translateX(35%) scaleX(.65); }
+  100% { transform:translateX(82%) scaleX(.15); }
+}
+.mv:is(.floor,.figure) svg {
+  width:var(--diameter,26px); height:var(--diameter,26px); padding:3px; border:1.5px solid #fffffff0; border-radius:50%;
   background:rgba(18,20,19,.72); box-shadow:0 0 0 3px #ffffff22,0 3px 10px #0008;
   stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; fill:none;
 }
@@ -88,13 +108,34 @@
 .direction:is(.named,:hover,:focus-visible,.lit) span { opacity:1; }
 #hotspots .mv:is(:hover,:focus-visible,.lit) { color:#ffda91; }
 .mv:is(:hover,:focus-visible,.lit) i { opacity:1; }
-.mv.floor.lit svg { border-color:currentColor; background:#252820ef; }
-#loading.travelLoad { top:0; height:4px; background:#e5b967; pointer-events:none; }
+.mv.figure svg { width:32px; height:32px; border-radius:10px; }
+.mv.floor.tread svg { padding:0; stroke-width:4; background:rgba(18,20,19,.86); }
+.mv.floor.far svg { background:rgba(18,20,19,.5); box-shadow:0 0 0 2px #ffffff1c,0 1px 4px #0007; }
+.mv.floor.plain svg > * { display:none; }
+.mv:is(.floor,.figure).lit svg { border-color:currentColor; background:#252820ef; }
+#loading.travelLoad { top:0; height:4px; min-height:0; padding:0; border:0; background:#e5b967; pointer-events:none; }
 #loading.travelLoad > div { display:none; }
 
 #hotspots .mv, #hotspots .mv * { box-sizing:border-box; }
 .direction:is(.left,.right) span { white-space:nowrap; }
 
+</style>
+<style>
+.brand {
+  position: relative;
+  isolation: isolate;
+  color: white;
+  text-shadow: 0 1px 8px rgba(0,0,0,0.85);
+}
+.brand::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: -65px -125px;
+  opacity: .56;
+  background: radial-gradient(ellipse closest-side, #000a 0%, #000a 29%, #0009 42%, #0008 50%, #0006 60%, #0004 70%, #0002 80%, #0001 87%, transparent 100%);
+}
 </style>
 <canvas id="view" aria-label="Interactive 360 degree bathroom panorama"></canvas><div id="shade"></div>
 <header class="top"><h1 class="brand">Modern bathroom</h1><div class="top-actions"><button class="full" id="fullscreen" aria-label="Enter fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="help-btn" id="helpBtn" aria-label="How to use the tour" title="Help">?</button></div></header>
@@ -106,7 +147,7 @@
 <div class="help-grid">
 <div class="help-tile mouse"><div class="demo"><svg viewBox="0 0 160 92" aria-hidden="true"><rect width="160" height="92" rx="8" fill="#1e2220"/><path d="M36 42H124L160 92H0z" fill="#322d26"/><path d="M44 34h72M44 34l8-6M44 34l8 6M116 34l-8-6M116 34l-8 6" stroke="#e5b967" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="80" cy="60" r="8" fill="#f4f1eb"/></svg></div><b>Drag to look around<br>Scroll to zoom</b></div>
 <div class="help-tile touch"><div class="demo"><svg viewBox="0 0 160 92" aria-hidden="true"><rect width="160" height="92" rx="8" fill="#1e2220"/><rect x="48" y="20" width="64" height="52" rx="6" fill="rgba(229,185,103,.12)" stroke="#e5b967" stroke-width="2" stroke-dasharray="5 3"/><circle cx="68" cy="54" r="8" fill="#f4f1eb"/><circle cx="92" cy="38" r="8" fill="#f4f1eb"/><path d="M73 50l13-8" stroke="#e5b967" stroke-width="2"/></svg></div><b>Drag to look around<br>Pinch to zoom</b></div>
-<div class="help-tile"><div class="demo"><svg viewBox="0 0 160 92" aria-hidden="true"><rect width="160" height="92" rx="8" fill="#1e2220"/><path d="M36 38H124L160 92H0z" fill="#322d26"/><path d="M60 68l20-16 20 16" fill="none" stroke="#f4f1eb" stroke-width="6"/></svg></div><b><span class="mouse">Click</span><span class="touch">Tap</span> an arrow or a thumbnail to move</b></div>
+<div class="help-tile"><div class="demo"><svg viewBox="0 0 160 92" aria-hidden="true"><rect width="160" height="92" rx="8" fill="#1e2220"/><path d="M36 38H124L160 92H0z" fill="#322d26"/><circle cx="80" cy="64" r="15" fill="none" stroke="#e5b967" stroke-width="2"/><circle cx="80" cy="64" r="11" fill="rgba(18,20,19,.78)" stroke="#f4f1eb" stroke-width="2"/><circle cx="80" cy="64" r="3.5" fill="#e5b967"/><path d="M84 66l13 5-5.5 2.5L89 79z" fill="#f4f1eb" stroke="#121312" stroke-width="1.2" stroke-linejoin="round"/></svg></div><b><span class="mouse">Click</span><span class="touch">Tap</span> any ring or open floor to move</b></div>
 <div class="help-tile mouse"><div class="demo"><svg viewBox="0 0 160 92" aria-hidden="true"><rect width="160" height="92" rx="8" fill="#1e2220"/><g fill="#222522" stroke="rgba(255,255,255,.32)" stroke-width="2"><rect x="52" y="15" width="34" height="28" rx="5"/><rect x="89" y="15" width="34" height="28" rx="5"/><rect x="52" y="49" width="34" height="28" rx="5"/><rect x="89" y="49" width="34" height="28" rx="5"/></g><g fill="#e5b967" font-family="system-ui,sans-serif" font-size="20" font-weight="700" text-anchor="middle"><text x="69" y="36">&#8593;</text><text x="106" y="36">&#8595;</text><text x="69" y="70">&#8592;</text><text x="106" y="70">&#8594;</text></g></svg></div><b>Use arrow keys to look around</b></div>
 </div><button class="help-ok" id="helpOk">Got it</button></div></div>
 <div class="loading" id="loading"><div><div class="loader"></div><div>Loading 360 tour</div><div style="font-size:12px;color:#aaa;margin-top:4px">Drag to look around</div></div></div><div class="error" id="error">This browser can't show the tour, so try a different one.</div>
@@ -128,8 +169,9 @@ const clampZoom=z=>Math.max(.35,Math.min(1,z));
 
 const sceneMap = new Map(scenes.map((s,i)=>[s.name,i]));
 const graph = {"Entry":[{"name":"Vanity","show":true,"throughDoor":false,"kind":"step","label":"Step to Vanity","ring":false,"bearing":-175.9143832,"distance":1.06952,"floorAim":[1.143,0.8128,0],"surfaceM":0.0},{"name":"Shower","show":true,"throughDoor":true,"kind":"step","label":"Step to Shower","ring":false,"bearing":-28.0724869,"distance":0.4318,"floorAim":[1.016,2.2606,0],"surfaceM":0.0}],"Vanity":[{"name":"Entry","show":true,"throughDoor":false,"kind":"step","label":"Step to Entry","ring":false,"bearing":4.0856168,"distance":1.06952,"floorAim":[1.2192,1.8796,0],"surfaceM":0.0},{"name":"Shower","show":true,"throughDoor":true,"kind":"step","label":"Step to Shower","ring":false,"bearing":-5.0131138,"distance":1.45336,"floorAim":[1.016,2.2606,0],"surfaceM":0.0}],"Shower":[{"name":"Entry","show":true,"throughDoor":true,"kind":"step","label":"Step to Entry","ring":false,"bearing":151.9275131,"distance":0.4318,"floorAim":[1.2192,1.8796,0],"surfaceM":0.0},{"name":"Vanity","show":true,"throughDoor":true,"kind":"step","label":"Step to Vanity","ring":false,"bearing":174.9868862,"distance":1.45336,"floorAim":[1.143,0.8128,0],"surfaceM":0.0}]};
+const sight = {"Entry":{"floorRuns":"ffffffffffffffffffffffffffba05010601089e179c199a1b981d962026036a2214060c04672411080c0565280e080d05622c0b090e065e31070a0e082b032c37030a0e0b250926470e0e1d141a4d0e130c270102060201550da909ffffffffffffff30","seen":[[2,0.4],[1,1.1]],"open":[6,6,7,7,7,7,8,8,9,8,8,7,7,6,6,6,6,6,6,6,6,6,6,6,7,7,8,8,9,10,12,14,18,19,19,18,18,18,19,19,20,20,21,21,18,16,15,14,13,13,13,12,12,12,12,12,12,12,13,13,13,12,10,9,9,8,8,7,7,7,7,6],"sphere":"img/entry-sphere.webp"},"Vanity":{"floorRuns":"ffffffffffffffffffffffffffff23079f010102050c9f179d189c199003071c8e278d298b2a2e0522052e2f280b1c0a2a3422141013243b1a3f1c470a4e0effffffffffffffff9e","seen":[[0,1.1],[2,1.5]],"open":[17,17,17,18,18,16,14,12,11,9,9,8,8,7,7,6,6,5,5,5,6,6,6,6,8,8,9,9,10,9,9,9,8,8,8,8,8,8,8,8,8,9,9,9,10,11,12,14,13,12,11,11,11,11,11,11,11,11,11,12,13,14,14,16,17,19,20,19,18,18,17,17],"sphere":"data:image/webp;base64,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"},"Shower":{"floorRuns":"ffffffffffffffffffffff9b04af12a1149f159e179c199a1a991c961f5201402251013e250c053f013b2909073f01382e05070f09290134330208100929011f0306020243120a28011e50130b27011e50130b27011c51140d25011b52140e2401195413112201175612142001145a0f192e8a229a0dffffff87","seen":[[0,0.4],[1,1.5]],"open":[3,3,3,3,3,3,3,3,4,4,4,5,6,7,8,8,8,8,8,8,8,8,8,9,9,10,10,11,12,14,16,19,24,23,23,22,22,22,23,23,24,24,19,17,15,14,13,12,11,11,10,10,10,10,10,10,10,10,9,7,6,5,4,4,4,3,3,3,3,3,3,3],"sphere":"img/shower-sphere.webp"}};
 for (const s of scenes) {
-  Object.assign(s,{x:s.pos[0]*.0254,y:s.pos[1]*.0254,h:1.524,links:graph[s.name]});
+  Object.assign(s,{x:s.pos[0]*.0254,y:s.pos[1]*.0254,h:1.524,links:graph[s.name],...sight[s.name]});
 }
 function imageURL(sc) { return 'img/'+sc.key+(large?'':'-4k')+'.jpg'; }
 function preset(i) {
@@ -141,10 +183,27 @@ function commitScene(i) {
 function afterScene() { dispatchEvent(new Event('tourready')); }
 function walkPitch() { return pitch; }
 // Inlined in the viewer closure. All internal angles are radians except graph bearings.
-const MOVE = Object.freeze({"turnMin": 120, "turnMax": 220, "turnMinDeg": 15, "turnMaxDeg": 45, "blend": 430, "push": 0.04, "offset": 15, "near": 20, "limit": 45, "pitch": -8, "group": 12, "surface": 0.1, "arrowDrift": 60, "touch": 44, "dim": 260, "firstFrameDeg": 1, "forward": 3, "flank": 1.5, "widePitch": -14, "tallPitch": -5});
+// A page may define before this code:
+//   tourSettings = {dockedMap: true}   the map stays open beside a usable view on wide screens
+//   spherePreview(scene)               the small picture of the look being shown (else scene.sphere)
+// Scene fields: x, y, z or h (eye), fz (floor), links, seated, sphere (hex, data: or file address),
+// seen [[scene index, metres], ...] and open (72 headings, whole decimetres).
+const MOVE = Object.freeze({
+  turnMin:70, turnMax:140, turnMinDeg:15, turnMaxDeg:45, dim:180,
+  nearMetres:2.5, farMetres:8, blendNear:260, blendFar:340, pushNear:.04, pushFar:.07,
+  offset:15, limit:45, pitch:-8, widePitch:-14, tallPitch:-5, forward:3, flank:1.5, flankDeg:20, least:2,
+  group:12, arrowDrift:60, touch:44,
+  ring:26, ringMetres:3.2, ringMin:12, dotMin:16, gapMouse:20, gapTouch:30,
+  reachMouse:22, reachTouch:30, horizon:3, pickMetres:1.5, pickShare:.3,
+  slopMouse:6, slopTouch:10, press:400, twice:300, twicePx:12,
+  walkCone:20, walkMin:1, walkMax:5, walkBest:3, aheadDeg:50, preload:2
+});
+const settings = typeof tourSettings==='undefined' ? {} : tourSettings;
 const wrap = v => Math.atan2(Math.sin(v), Math.cos(v));
 const smooth = t => t*t*(3-2*t);
 const clamp = (x,a,b) => Math.max(a,Math.min(x,b));
+// Allow for rounding at exactly 45 degrees, including across the panorama seam.
+function longTurn(delta) { return Math.abs(wrap(delta)) > MOVE.limit*RAD + 1e-12; }
 function turnDuration(delta) {
   const degrees=Math.abs(delta)/RAD;
   if (degrees<1e-6) return 0;
@@ -156,7 +215,7 @@ const coarse = matchMedia('(pointer: coarse)');
 const root = document.getElementById('hotspots');
 const bar = document.getElementById('loadingBar') || document.getElementById('loading');
 const historyStack = [];
-let pendingMove=null, standAt = null, motion = null, facing = null;
+let pendingMove=null, standAt = null, motion = null, facing = null, queue = [], resting = [];
 canvas.tabIndex = 0;
 root.setAttribute('role','navigation');
 root.setAttribute('aria-label','Nearby views');
@@ -223,28 +282,45 @@ function draw() {
   gl.uniform1f(uniforms.rc,projRc/(m?.scale || 1));
   gl.uniform1f(uniforms.ps,projS);
   gl.uniform1f(uniforms.blend,m ? m.mix : 1);
-  gl.uniform1f(uniforms.brightness,m ? m.light : 1);
+  gl.uniform1f(uniforms.brightness,m ? m.light : facing?.light ?? 1);
   gl.drawArrays(gl.TRIANGLES,0,6);
   if (typeof updateWedge==='function') updateWedge();
   if (sceneLoaded && !motion) layout();
 }
-function arrival(link,fromYaw) {
-  const b=link.bearing*RAD;
-  const look=clamp(wrap(fromYaw-b)/RAD,-MOVE.offset,MOVE.offset);
-  const safe=link.safe;
-  let d=link.correction;
-  if (!d) {
-    // Keep a fractional look only between adjacent passing rays.
-    d=safe.includes(Math.floor(look)) && safe.includes(Math.ceil(look)) ? look :
-      safe.reduce((a,v)=>Math.abs(v-look)<Math.abs(a-look)?v:a);
+// The view on arrival, or null when nothing near the travel direction is open enough.
+function arrival(link,fromYaw,i) {
+  if (Number.isFinite(link.arrivalYaw)) {
+    return {yaw:fromYaw+wrap(link.arrivalYaw*RAD-fromYaw),pitch:link.arrivalPitch*RAD,zoom};
   }
-  return {yaw:fromYaw+wrap(b+d*RAD-fromYaw),pitch:walkPitch(),zoom};
+  const open=scenes[i].open;
+  if (!open) return null;
+  const turn=openTurn(open,link.bearing,wrap(fromYaw-link.bearing*RAD)/RAD);
+  if (turn===null) return null;
+  const heading=(link.bearing+turn)*RAD, blind=scenes[i].blind;
+  if (blind && Math.abs(wrap(heading-blind[0]*RAD))<=blind[1]*RAD) return null;
+  return {yaw:fromYaw+wrap(heading-fromYaw),pitch:walkPitch(),zoom};
+}
+function openTurn(open,bearing,look) {
+  const ahead=a=>{
+    const k=((a%360)+360)%360/5;
+    return Math.min(open[Math.floor(k)%72],open[Math.ceil(k)%72])/10;
+  };
+  const clear=t=>ahead(bearing+t)>=MOVE.forward &&
+    ahead(bearing+t-MOVE.flankDeg)>=MOVE.flank && ahead(bearing+t+MOVE.flankDeg)>=MOVE.flank;
+  const kept=clamp(look,-MOVE.offset,MOVE.offset), side=kept<0?-1:1;
+  if (clear(kept)) return kept;
+  let best=0;
+  for (let t=0;t<=MOVE.limit;t+=5) for (const turn of [side*t,-side*t]) {
+    if (clear(turn)) return turn;
+    if (ahead(bearing+turn)>ahead(bearing+best)) best=turn;
+  }
+  return ahead(bearing+best)>=MOVE.least ? best : null;
 }
 function snapshot() { return {i:active,yaw,pitch,zoom,standAt}; }
-function isPose(i) { return ['Sofa','Chair','Bed'].includes(scenes[i].name); }
+function isPose(i) { return scenes[i].seated ?? ['Sofa','Chair','Bed'].includes(scenes[i].name); }
 function openSmallTour(initial) {
   const q=new URLSearchParams(location.search);
-  const found=scenes.findIndex(s=>[s.name,s.slug,s.key].some(x=>x && x===q.get('spot')));
+  const found=scenes.findIndex(s=>[s.name,s.slug,s.key,s.label].some(x=>x && x===q.get('spot')));
   const i=found>=0?found:initial;
   const pose=preset(i);
   if (found>=0 || !q.has('spot')) {
@@ -257,10 +333,28 @@ function openSmallTour(initial) {
   navigateToScene(i,null,{restore:pose});
 }
 function back() {
-  const last=historyStack.at(-1);
-  if (last) navigateToScene(last.i,null,{restore:last,back:true});
+  soon(()=>{
+    const last=historyStack.at(-1);
+    if (last) navigateToScene(last.i,null,{restore:last,back:true});
+  });
 }
 function follow(link) { if (!covered()) navigateToScene(sceneMap.get(link.name),null,{link}); }
+// A command during a move ends that move at once. Before its picture is here, the command waits for it.
+function finishMove() {
+  if (!motion) return;
+  cancelAnimationFrame(motion.raf);
+  settle();
+}
+function soon(command) {
+  finishMove();
+  if (transitioning) queue.push(command);
+  else command();
+}
+function rest() {
+  transitioning=false;
+  const waiting=resting.splice(0);
+  if (waiting.length) requestAnimationFrame(()=>waiting.forEach(go=>go()));
+}
 function loading(on) {
   if (bar.id==='loadingBar') bar.classList.toggle('active',on);
   else {
@@ -268,48 +362,160 @@ function loading(on) {
     bar.classList.toggle('travelLoad',sceneLoaded);
   }
 }
-async function decode(url) {
+async function decode(url,job) {
   const img=new Image();
+  if (job) job.img=img;
+  else img.fetchPriority='high';
   img.src=url;
   await img.decode();
   return img;
 }
+// A texture may change hands twice while an earlier download is still in flight.
+const upgrades=new WeakMap();
+function drop(texture) {
+  const job=upgrades.get(texture);
+  upgrades.delete(texture);
+  if (job?.img) job.img.src='';
+}
+function previewSource(scene) { return typeof spherePreview==='function' ? spherePreview(scene) : scene.sphere; }
+const isAddress=source=>/[:./]/.test(source.slice(0,64));
+async function previewImage(scene) {
+  const source=previewSource(scene);
+  if (!source) throw Error('No preview');
+  if (isAddress(source)) return decode(source);
+  const bytes=new Uint8Array(source.length/2);
+  for (let j=0;j<bytes.length;j++) bytes[j]=parseInt(source.slice(j*2,j*2+2),16);
+  const url=URL.createObjectURL(new Blob([bytes],{type:'image/webp'}));
+  try { return await decode(url); }
+  finally { URL.revokeObjectURL(url); }
+}
+function upload(unit,texture,img) {
+  gl.activeTexture(unit);
+  gl.bindTexture(gl.TEXTURE_2D,texture);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);
+  if (gl.getError()!==gl.NO_ERROR) throw Error('Texture upload failed');
+}
+function showQuality() {
+  const job=upgrades.get(currentTexture);
+  loading(!!job && !job.failed);
+  retry.hidden=!job?.failed;
+  if (job?.failed) retry.onclick=()=>refine(currentTexture,active);
+}
+async function refine(texture,i) {
+  drop(texture);
+  const job={failed:false};
+  upgrades.set(texture,job);
+  if (!transitioning) { showQuality(); layout(); }
+  for (const url of new Set([imageURL(scenes[i]),imageURL(scenes[i],true)])) {
+    try {
+      const img=await decode(url,job);
+      // A large upload takes longer than a frame, so it waits for the end of a move.
+      while (transitioning && upgrades.get(texture)===job) await new Promise(go=>resting.push(go));
+      if (upgrades.get(texture)!==job) return;
+      upload(texture===currentTexture ? gl.TEXTURE0 : gl.TEXTURE1,texture,img);
+      upgrades.delete(texture);
+      if (texture===currentTexture) { showQuality(); draw(); preload(); }
+      return;
+    } catch(err) {
+      if (upgrades.get(texture)!==job) return;
+    }
+  }
+  job.failed=true;
+  if (texture===currentTexture && !transitioning) { showQuality(); layout(); }
+}
+// Downloads for likely next moves. They go to the browser cache only and stop when the visitor leaves.
+const fetched=new Set();
+let ahead=null;
+function stopPreload(url) {
+  if (ahead?.url && ahead.url!==url) ahead.stop.abort();
+  ahead=null;
+}
+async function preload() {
+  const line=navigator.connection;
+  if (ahead || transitioning || !sceneLoaded || upgrades.has(currentTexture) || location.protocol==='file:' ||
+      line?.saveData || /[23]g/.test(line?.effectiveType || '')) return;
+  ahead={stop:new AbortController(),url:null,left:MOVE.preload,busy:true};
+  const job=ahead;
+  for (const e of targets()) {
+    const url=previewSource(scenes[e.i]);
+    if (url && isAddress(url) && !url.startsWith('data:') && !await store(job,url)) return;
+  }
+  job.busy=false;
+  preloadPictures();
+}
+async function store(job,url) {
+  if (fetched.has(url)) return true;
+  job.url=url;
+  try {
+    const answer=await fetch(url,{priority:'low',signal:job.stop.signal});
+    await answer.arrayBuffer();
+    if (answer.ok) fetched.add(url);
+  } catch(err) {}
+  job.url=null;
+  return ahead===job;
+}
+async function preloadPictures() {
+  const job=ahead;
+  if (!job || job.busy) return;
+  job.busy=true;
+  while (job.left) {
+    const wanted=e=>e && !fetched.has(imageURL(scenes[e.i]));
+    const next=wanted(lit) ? lit : targets().find(e=>wanted(e) && angularDistance(e.link)<=MOVE.aheadDeg*RAD);
+    if (!next) break;
+    job.left--;
+    if (!await store(job,imageURL(scenes[next.i]))) return;
+  }
+  job.busy=false;
+}
 async function navigateToScene(i,angle=null,opts={}) {
-  if (transitioning || !scenes[i] || (sceneLoaded && !opts.force && covered(opts.panel))) return;
+  if (!scenes[i] || (sceneLoaded && !opts.force && covered(opts.panel))) return;
+  if (transitioning) {
+    if (opts.force) return;
+    finishMove();
+    queue=[];
+  }
   transitioning=true;
+  stopPreload(imageURL(scenes[i]));
   const request=pendingMove={panel:opts.panel,force:opts.force};
-  facing=null;
+  stopFacing();
+  if (sceneLoaded && i!==active && typeof closeDuskTip==='function') closeDuskTip();
   retry.hidden=true;
   loading(true);
-  let url=imageURL(scenes[i]),img;
+  let url=imageURL(scenes[i]),img,preview=true;
   try {
-    try { img=await decode(url); }
+    try { img=await previewImage(scenes[i]); }
     catch(err) {
-      const fallback=imageURL(scenes[i],true);
-      if (fallback===url) throw err;
-      url=fallback;
-      img=await decode(url);
+      preview=false;
+      try { img=await decode(url); }
+      catch(error) { url=imageURL(scenes[i],true); img=await decode(url); }
     }
     if (request!==pendingMove) return;
-    gl.activeTexture(gl.TEXTURE1);
-    gl.bindTexture(gl.TEXTURE_2D,spareTexture);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);
-    if (gl.getError()!==gl.NO_ERROR) throw Error('Texture upload failed');
+    drop(spareTexture);
+    upload(gl.TEXTURE1,spareTexture,img);
   } catch(err) {
     if (request!==pendingMove) return;
+    queue=[];
+    rest();
+    showQuality();
     loading(false);
-    transitioning=false;
     retry.hidden=false;
     retry.onclick=()=>navigateToScene(i,angle,opts);
     layout();
     return;
   }
-  loading(false);
-  const from=snapshot(), walk=opts.link?.kind==='walk' && !isPose(active) && !isPose(i);
-  const end=opts.restore || (opts.force ? from : walk ? arrival(opts.link,yaw) :
-    angle!==null ? {yaw:angle,pitch:opts.pitch??0,zoom:1} : preset(i));
+  if (preview) refine(spareTexture,i);
+  else loading(false);
+  const from=snapshot(), link=opts.link;
+  const onFoot=link?.kind==='walk' && !isPose(i) ? arrival(link,from.yaw,i) : null;
+  const end=opts.restore || (opts.force ? from : onFoot ||
+    (angle!==null ? {yaw:angle,pitch:opts.pitch??0,zoom:1} : preset(i)));
+  // A long walk turn uses the step fade, but keeps the walk arrival and zoom.
+  const walk=!!onFoot && !isPose(active) && !longTurn(end.yaw-from.yaw);
+  const span=clamp((metres(i)-MOVE.nearMetres)/(MOVE.farMetres-MOVE.nearMetres),0,1);
   motion={i,url,from,end,opts,walk,assist:true,mix:0,scale:1,light:1,
+          blend:MOVE.blendNear+(MOVE.blendFar-MOVE.blendNear)*span,
+          push:MOVE.pushNear+(MOVE.pushFar-MOVE.pushNear)*span,
           turnMs:walk ? turnDuration(end.yaw-from.yaw) : 0, start:walk ? null : performance.now()};
   [currentTexture,spareTexture]=[spareTexture,currentTexture];
   gl.activeTexture(gl.TEXTURE0);
@@ -317,7 +523,7 @@ async function navigateToScene(i,angle=null,opts={}) {
   gl.activeTexture(gl.TEXTURE1);
   gl.bindTexture(gl.TEXTURE_2D,spareTexture);
   root.hidden=true;
-  if (!sceneLoaded || reduced.matches) return settle();
+  if (!sceneLoaded || reduced.matches || queue.length) return settle();
   draw();
   motion.ready=performance.now();
   motion.raf=requestAnimationFrame(advanceMove);
@@ -339,24 +545,30 @@ function advanceMove(now) {
     // One clock keeps a refresh spanning the turn end from delaying the blend.
     const rotation=m.turnMs ? smooth(Math.min(1,elapsed/m.turnMs)) : 1;
     yaw=m.from.yaw+(m.end.yaw-m.from.yaw)*rotation;
-    const t=clamp((elapsed-m.turnMs)/MOVE.blend,0,1);
+    const t=clamp((elapsed-m.turnMs)/m.blend,0,1);
     m.mix=smooth(t);
     pitch=m.from.pitch+(m.end.pitch-m.from.pitch)*m.mix;
-    m.scale=1+MOVE.push*Math.sin(Math.PI*t)**2;
+    m.scale=1+m.push*Math.sin(Math.PI*t)**2;
     if(t===1) return settle();
   } else {
-    // Swap under a fully black frame, even if a refresh missed the midpoint.
-    const t=Math.min(1,elapsed/(MOVE.dim/2));
-    m.light=m.mix?smooth(t):1-smooth(t);
-    if(t===1) {
-      if(m.mix) return settle();
-      m.mix=1;m.start=now;
+    if (fadeFrame(m,now,()=>{
       ({yaw,pitch,zoom}=m.end);
       setFov(m.i);
-    }
+    })) return settle();
   }
   draw();
   m.raf=requestAnimationFrame(advanceMove);
+}
+// Always draw the black midpoint, even when a refresh comes late.
+function fadeFrame(state,now,swap) {
+  const t=clamp((now-state.start)/(MOVE.dim/2),0,1);
+  state.light=state.mix ? smooth(t) : 1-smooth(t);
+  if (t<1) return false;
+  if (state.mix) return true;
+  state.mix=1;
+  state.start=now;
+  swap();
+  return false;
 }
 function settle() {
   const {i,url,opts,end,from,assist}=motion;
@@ -371,55 +583,225 @@ function settle() {
   if (assist) ({yaw,pitch,zoom}=end);
   if (opts.restore && 'standAt' in end) standAt=end.standAt;
   else if (!isPose(i)) standAt=null;
-  else if (!first && !isPose(active)) standAt=from;
-  else if (!standAt) {
-    const n=sceneMap.get(scenes[i].name==='Bed'?'Bedroom':'Living room');
-    standAt={i:n,...preset(n),standAt:null};
+  else if (!(opts.link?.kind==='pose' && isPose(active) && standAt)) {
+    // Moving between seats keeps the view from before sitting down.
+    const n=sceneMap.get(scenes[i].links.find(l=>l.kind==='stand').name);
+    standAt=opts.link?.kind==='pose' && active===n ? from : {i:n,...preset(n),standAt:null};
   }
   active=i;
   commitScene(i,url,from.i);
   sceneLoaded=true;
   motion=null;
-  transitioning=false;
+  drop(spareTexture);
+  rest();
+  showQuality();
   setFov();
   root.hidden=covered();
   rebuild();
   draw();
   if (!first && !opts.force && !covered()) canvas.focus({preventScroll:true});
   if (typeof afterScene==='function') afterScene();
+  if (covered()) queue=[];
+  const next=queue.shift();
+  if (next) next();
+  else if (first) requestAnimationFrame(preload);
+  else preload();
+}
+function stopFacing() {
+  const dimmed=facing && facing.light<1;
+  facing=null;
+  if (dimmed) draw();
 }
 function manual() {
-  facing=null;
+  stopFacing();
   expanded=null;
   if (!sceneLoaded || !transitioning || motion?.opts.force) return;
   if (motion) {
     cancelAnimationFrame(motion.raf);
+    // Keep the destination once it is the main picture.
+    if (motion.walk ? motion.mix > 0.5 : motion.mix === 1) return settle();
     [currentTexture,spareTexture]=[spareTexture,currentTexture];
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,currentTexture);
     gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,spareTexture);
-    if (!motion.walk && motion.mix) ({yaw,pitch,zoom}=motion.from);
     motion=null;
+    drop(spareTexture);
   }
-  pendingMove=null;transitioning=false;loading(false);root.hidden=covered();
-  setFov();draw();
+  pendingMove=null;queue=[];rest();showQuality();root.hidden=covered();
+  setFov();draw();preload();
   if (typeof afterScene==='function') afterScene();
 }
-canvas.addEventListener('pointerdown',()=>{ facing=null; canvas.focus({preventScroll:true}); });
-canvas.addEventListener('pointermove',e=>{if (drag && (e.movementX || e.movementY || e.pointerType==='touch')) manual();},true);
-canvas.addEventListener('wheel',manual,{passive:true});
-canvas.addEventListener('touchmove',manual,{passive:true});
+let pinchDistance=0;
+function clearViewGesture() {
+  if (drag && canvas.hasPointerCapture(drag.pointer)) canvas.releasePointerCapture(drag.pointer);
+  drag=null;
+  pinching=false;
+  pinchDistance=0;
+  light(null);
+  canvas.style.cursor='grab';
+  stopFacing();
+}
+let pointer=null,lastTap=null;
+// A short press that stays in place goes to the spot the pointer chose.
+function tap(e,press) {
+  const x=e.clientX,y=e.clientY;
+  if (!sceneLoaded || covered() || press.moved || press.button || e.timeStamp-press.at>MOVE.press) return;
+  const again=lastTap && e.timeStamp-lastTap.at<MOVE.twice && Math.hypot(x-lastTap.x,y-lastTap.y)<MOVE.twicePx;
+  lastTap={x,y,at:e.timeStamp};
+  if (again) return;
+  if (motion) {
+    finishMove();
+    const under=document.elementFromPoint(x,y)?.closest('#hotspots button');
+    if (under) return under.click();
+  }
+  pick(x,y,e.pointerType==='touch')?.select();
+}
+function installViewControls() {
+  canvas.addEventListener('pointerdown', e => {
+    if (covered() || e.target !== canvas) return;
+    stopFacing();
+    canvas.focus({preventScroll:true});
+    if (drag && e.pointerType === 'touch') {
+      drag = null;
+      pinching = true;
+      return;
+    }
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    drag = { x: e.clientX, y: e.clientY, pointer: e.pointerId, x0: e.clientX, y0: e.clientY,
+             at: e.timeStamp, button: e.button, moved: false };
+    canvas.style.cursor = 'grabbing';
+  });
+
+  function beyond(e) {
+    return Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > (e.pointerType === 'touch' ? MOVE.slopTouch : MOVE.slopMouse);
+  }
+  canvas.addEventListener('pointerleave', () => { pointer = null; if (!drag) light(null); });
+  canvas.addEventListener('pointermove', e => {
+    pointer = e.pointerType === 'touch' ? null : { x: e.clientX, y: e.clientY };
+    if (!drag) hover();
+    if (!drag || pinching || drag.pointer !== e.pointerId || covered()) return;
+    if (!drag.moved && beyond(e)) {
+      drag.moved = true;
+      light(null);
+      canvas.style.cursor = 'grabbing';
+    }
+    // A still press during a move may become a tap on the next picture.
+    if (!drag.moved && transitioning) return;
+    if (e.movementX || e.movementY || e.pointerType==='touch') manual();
+    const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+
+    const k = fov * Math.PI / 180 / Math.max(1, window.innerHeight);
+    yaw -= dx * k;
+    pitch = Math.max(-89 * Math.PI / 180, Math.min(89 * Math.PI / 180, pitch + dy * k));
+    draw();
+  });
+
+  function endDrag(e) {
+    if (drag && drag.pointer === e.pointerId) {
+      const press = drag;
+      press.moved ||= beyond(e);
+      drag = null;
+      canvas.style.cursor = 'grab';
+      if (e.type === 'pointerup') tap(e, press);
+      hover();
+    }
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  canvas.style.cursor = 'grab';
+
+  canvas.addEventListener('wheel', e => {
+    if (covered()) return;
+    manual();
+    e.preventDefault();
+    zoom = clampZoom(zoom * (e.deltaY > 0 ? 1.06 : 1 / 1.06));
+    setFov();
+    draw();
+  }, { passive: false });
+
+  canvas.addEventListener('touchstart', e => {
+    if (covered()) return;
+    if (e.touches.length === 2) {
+      pinching = true;
+      drag = null;
+      pinchDistance = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', e => {
+    if (covered() || !pinching) return;
+    if (e.touches.length === 2) {
+      manual();
+      e.preventDefault();
+      const curDist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      if (pinchDistance > 0) {
+        if (curDist > 0) zoom = clampZoom(zoom * pinchDistance / curDist);
+        setFov();
+        draw();
+      }
+      pinchDistance = curDist;
+    }
+  }, { passive: false });
+
+  function endPinch(e) {
+    // The press is already handled. Stop a second click on a control that has just appeared here.
+    if (e.type === 'touchend' && e.cancelable) e.preventDefault();
+    pinchDistance = 0;
+    if (!e.touches || e.touches.length === 0) pinching = false;
+  }
+  canvas.addEventListener('touchend', endPinch, { passive: false });
+  canvas.addEventListener('touchcancel', endPinch);
+
+  window.addEventListener('keydown', e => {
+    if (covered()) return;
+    const step = 0.06;
+    if (e.key === 'ArrowLeft') {
+      yaw -= step;
+    } else if (e.key === 'ArrowRight') {
+      yaw += step;
+    } else if (e.key === 'ArrowUp') {
+      pitch = Math.min(89 * Math.PI / 180, pitch + step);
+    } else if (e.key === 'ArrowDown') {
+      pitch = Math.max(-89 * Math.PI / 180, pitch - step);
+    } else {
+      return;
+    }
+    draw();
+  });
+}
+
 function face(link) {
   if (transitioning || covered()) return;
   expanded=null;
   const from=yaw, delta=wrap(link.bearing*RAD-yaw), start=performance.now();
-  const token=facing={};
+  const fade=longTurn(delta);
+  const token=facing={start,light:1,mix:0};
   canvas.focus({preventScroll:true});
   function frame(now) {
     if (facing!==token) return;
-    const t=reduced.matches ? 1 : clamp((now-start)/300,0,1);
-    yaw=from+delta*smooth(t);
+    if (covered()) return stopFacing();
+    let done;
+    if (reduced.matches) {
+      yaw=from+delta;
+      done=true;
+    } else if (fade) {
+      done=fadeFrame(token,now,()=>{ yaw=from+delta; });
+    } else {
+      const t=clamp((now-start)/300,0,1);
+      yaw=from+delta*smooth(t);
+      done=t===1;
+    }
+    if (done) facing=null;
     draw();
-    if (t<1) requestAnimationFrame(frame); else facing=null;
+    if (!done) requestAnimationFrame(frame);
   }
   frame(start);
 }
@@ -431,14 +813,19 @@ window.addEventListener('keydown',e=>{
     if (e.key==='Backspace' && e.target!==canvas && !root.contains(e.target)) return;
     if (covered()) { e.preventDefault();e.stopImmediatePropagation();return; }
     e.preventDefault();e.stopImmediatePropagation();
-    if (transitioning || e.repeat || !sceneLoaded) return;
-    if (!go) return back();
-    const walks=scenes[active].links.filter(l=>l.kind==='walk');
-    if (standAt) return navigateToScene(standAt.i,null,{restore:standAt});
-    const choices=walks.length?walks:scenes[active].links.filter(l=>l.kind==='step');
-    if (choices.length) follow(choices.sort((a,b)=>angularDistance(a)-angularDistance(b))[0]);
-  } else if (e.key.startsWith('Arrow')) manual();
+    if (e.repeat || !sceneLoaded) return;
+    if (go) soon(forward);
+    else back();
+  } else if (e.key.startsWith('Arrow') && !covered()) manual();
 },true);
+function forward() {
+  if (standAt) return navigateToScene(standAt.i,null,{restore:standAt});
+  const ahead=targets().filter(e=>angularDistance(e.link)<=MOVE.walkCone*RAD && e.plan>=MOVE.walkMin && e.plan<=MOVE.walkMax);
+  if (ahead.length) return ahead.sort((a,b)=>Math.abs(a.plan-MOVE.walkBest)-Math.abs(b.plan-MOVE.walkBest))[0].select();
+  const links=scenes[active].links, walks=links.filter(l=>l.kind==='walk');
+  const choices=walks.length?walks:links.filter(l=>l.kind==='step');
+  if (choices.length) follow(choices.sort((a,b)=>angularDistance(a)-angularDistance(b))[0]);
+}
 function angularDistance(l) { return Math.abs(wrap(l.bearing*RAD-yaw)); }
 
 
@@ -447,7 +834,7 @@ function button(cls,label,fn) {
   b.type='button'; b.className='mv '+cls;
   b.setAttribute('aria-label',label);
   b.textContent=label;
-  b.onclick=event=>{ if (!covered() && !transitioning) fn?.(event); };
+  b.onclick=event=>{ if (!covered()) fn?.(event); };
   root.append(b);
   return b;
 }
@@ -457,37 +844,167 @@ const retry=button('action','Retry');
 const inset=document.createElement('span');
 inset.className='mvInsets';
 root.append(inset);
-let entries=[],expanded=null,leaveTimer=0;
+let entries=[],distant=[],lit=null,expanded=null,leaveTimer=0;
+const floorOf=s=>s.fz??0, eyeOf=s=>s.z??s.h;
+function metres(i) { const a=scenes[active],b=scenes[i]; return Math.hypot(b.x-a.x,b.y-a.y); }
+// Every spot a floor click or a forward key may choose, nearest first.
+function targets() { return [...entries,...distant].filter(e=>e.floor).sort((a,b)=>a.d-b.d); }
 function highlight(link,on) {
-  for (const e of entries) if (e.link===link || e.members?.includes(link))
-    for (const b of [e.ring,e.arrow]) b?.classList.toggle('lit',on);
+  for (const e of [...entries,...distant]) if (e.link===link || e.members?.includes(link)) {
+    e.arrow?.classList.toggle('lit',on);
+    if (e.link!==link) continue;
+    e.ring?.classList.toggle('lit',on);
+    showRing(e);
+  }
+}
+// A ring hidden only because another one is close shows while it is the chosen one.
+function showRing(e) {
+  if (!e.ring) return;
+  const on=e.ring.classList.contains('lit');
+  e.ring.hidden=!(e.shown || (e.spaced && on));
+  if (e.ring.hidden || !on) return;
+  const half=(textWidth(e.link.label)+18)/2, x=e.at[0];
+  e.ring.style.setProperty('--shift',clamp(x,half+6,Math.max(half+6,innerWidth-half-6))-x+'px');
+}
+function light(e) {
+  if (!e) caption.hidden=true;
+  if (e===lit) return;
+  if (lit) highlight(lit.link,false);
+  lit=e;
+  if (e) highlight(e.link,true);
+  canvas.dataset.to=e ? e.link.name : '';
+  if (e) preloadPictures();
+}
+// A destination can be outside the crop, under the map or part of a folded group.
+const caption=document.createElement('span');
+caption.className='floorCaption';
+caption.hidden=true;
+root.append(caption);
+function hover() {
+  if (drag) return;
+  light(pointer && sceneLoaded && !motion && !covered() ? pick(pointer.x,pointer.y,false) : null);
+  canvas.style.cursor=lit ? 'pointer' : 'grab';
+  caption.hidden=true;
+  if (lit && pointer) {
+    const named=lit.arrow && !lit.arrow.hidden && lit.arrow.dataset.to===lit.link.name;
+    if (!named && (!lit.ring || lit.ring.hidden || !lit.ring.lastChild.getClientRects().length)) {
+      caption.textContent=lit.link.label;
+      caption.hidden=false;
+      const half=caption.offsetWidth/2;
+      caption.style.left=clamp(pointer.x,half+6,innerWidth-half-6)+'px';
+      caption.style.top=(pointer.y>68 ? pointer.y-60 : pointer.y+16)+'px';
+    }
+  }
+}
+// The one rule for hover, click and tap: a ring under the pointer, else the spot nearest the floor there.
+// Each two-degree cell records whether the viewing ray reaches open floor first.
+// Alternating hidden and open runs are stored as hex bytes. 255 continues a run.
+const floorMasks=new WeakMap();
+function openFloor(scene,heading,rise) {
+  if (!scene.floorRuns) return true;
+  let mask=floorMasks.get(scene);
+  if (!mask) {
+    mask=new Uint8Array(180*45);
+    let start=0,end=0,on=false;
+    for (let i=0;i<scene.floorRuns.length;i+=2) {
+      const n=parseInt(scene.floorRuns.slice(i,i+2),16);
+      end+=n;
+      if (n===255) continue;
+      if (on) mask.fill(1,start,end);
+      start=end;
+      on=!on;
+    }
+    floorMasks.set(scene,mask);
+  }
+  const col=Math.floor(((heading/RAD%360+360)%360)/2);
+  return mask[Math.min(44,Math.floor(-rise/RAD/2))*180+col];
+}
+function pick(x,y,touch) {
+  let best=null,least=touch ? MOVE.reachTouch : MOVE.reachMouse;
+  for (const e of [...entries,...distant]) if (e.ring && e.shown) {
+    const gap=Math.hypot(e.at[0]-x,e.at[1]-y);
+    if (gap<=least) { best=e; least=gap; }
+  }
+  if (best) return best;
+  const [heading,rise]=viewRay(x,y);
+  if (rise>-MOVE.horizon*RAD || !openFloor(scenes[active],heading,rise)) return null;
+  const s=scenes[active];
+  least=Infinity;
+  for (const e of targets()) {
+    const to=scenes[e.i], height=eyeOf(s)-floorOf(to);
+    if (height<=0) continue;
+    const plan=height/Math.tan(-rise), reach=height/Math.sin(-rise);
+    const gap=Math.hypot(s.x+plan*Math.sin(heading)-to.x,s.y+plan*Math.cos(heading)-to.y);
+    if (gap<least && gap<=Math.max(MOVE.pickMetres,MOVE.pickShare*reach)) { best=e; least=gap; }
+  }
+  return best;
+}
+// The heading and rise of the view through a pixel, as in the fragment shader.
+function viewRay(x,y) {
+  const unit=2*projRc/Math.hypot(innerWidth,innerHeight);
+  const vx=(x-innerWidth/2)*unit, vy=(innerHeight/2-y)*unit, r=Math.hypot(vx,vy);
+  const k=r*r/((projS+1)**2);
+  const dc=k*k*projS*projS-(k+1)*(k*projS*projS-1);
+  const c=(-k*projS+Math.sqrt(Math.max(dc,0)))/(k+1);
+  const sn=r>1e-6 ? Math.sqrt(Math.max(1-c*c,0))/r : 0;
+  const up=vy*sn*Math.cos(pitch)+c*Math.sin(pitch);
+  const on=c*Math.cos(pitch)-vy*sn*Math.sin(pitch);
+  return [yaw+Math.atan2(vx*sn,on),Math.asin(clamp(up,-1,1))];
 }
 function bind(b,link) {
   b.dataset.to=link.name;
   for (const ev of ['pointerenter','focus','pointerleave','blur'])
     b.addEventListener(ev,()=>highlight(link,ev==='pointerenter'||ev==='focus'));
 }
+function floorRing(e,seen) {
+  const to=scenes[e.i];
+  e.far=true;
+  e.d=seen;
+  e.aim=[to.x,to.y,floorOf(to)];
+  e.ring=button('floor far',e.link.label,e.select);
+  e.ring.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/></svg><span></span>';
+  e.ring.lastChild.textContent=e.link.label;
+  e.size=clamp(MOVE.ring*MOVE.ringMetres/seen,MOVE.ringMin,MOVE.ring);
+  e.ring.style.setProperty('--diameter',e.size+'px');
+  e.ring.classList.toggle('plain',e.size<MOVE.dotMin);
+  bind(e.ring,e.link);
+}
 function rebuild() {
-  for (const e of entries) { e.arrow.remove(); e.ring?.remove(); }
+  light(null);
+  for (const e of [...entries,...distant]) { e.arrow?.remove(); e.ring?.remove(); }
   expanded=null;
-  entries=scenes[active].links.map(link=>{
-    const e={link};
-    if (link.ring) {
-      const glyph=link.kind==='pose' ? (link.name==='Bed'?
-        '<circle cx="4" cy="9" r="2"/><path d="M8 10l4 2h8M2 15h20M2 8v10M22 13v5"/>':
-        '<circle cx="10" cy="4" r="2"/><path d="M9 8l1 6h7l2 7M5 9l2 9h8"/>') :
+  const here=scenes[active], links=here.links;
+  const seen=new Map((here.seen || []).filter(([i])=>i!==active && !isPose(i)));
+  const standing=links.find(link=>link.kind==='stand');
+  if (standing) stand.dataset.to=standing.name;
+  else delete stand.dataset.to;
+  entries=links.filter(link=>link.kind!=='stand' || link.aim).map(link=>{
+    const i=sceneMap.get(link.name), to=scenes[i], plan=metres(i);
+    const e={link,i,plan,d:seen.get(i) ?? Math.hypot(plan,eyeOf(here)-floorOf(to))};
+    e.floor=link.kind==='walk' || seen.has(i);
+    const action=(link.kind==='pose' || link.kind==='stand') && !!link.aim;
+    e.select=link.kind==='stand' ? ()=>navigateToScene(standAt.i,null,{restore:standAt}) : ()=>follow(link);
+    if (link.ring || action) {
+      const glyph=link.kind==='stand' ? '<circle cx="12" cy="4" r="2"/><path d="M12 8v7m-6-3 6-4 6 4M8 22l4-7 4 7"/>' :
+        link.kind==='pose' ? (link.name==='Bed' ?
+          '<circle cx="4" cy="9" r="2"/><path d="M8 10l4 2h8M2 15h20M2 8v10M22 13v5"/>' :
+          '<circle cx="10" cy="4" r="2"/><path d="M9 8l1 6h7l2 7M5 9l2 9h8"/>') :
+        link.treadRadius?'<path d="M5 16l7-8 7 8"/>' :
         link.throughDoor?'<path d="M6 15l6-6 6 6"/>':'<circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>';
-      e.ring=button('floor',link.label,()=>follow(link));
-      e.ring.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+glyph+'</svg>';
+      e.aim=link.aim;
+      e.ring=button(action && !link.ring?'figure':'floor',link.label,e.select);
+      if (link.treadRadius) e.ring.classList.add('tread');
+      e.ring.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+glyph+'</svg><span></span>';
+      e.ring.lastChild.textContent=link.label;
       bind(e.ring,link);
-    }
+    } else if (seen.has(i)) floorRing(e,seen.get(i));
     e.arrow=button('direction',link.label,ev=>{
       if (e.side) {
         if (ev.target.tagName==='SMALL' && e.members.length>1) return expand(e);
         return face(link);
       }
       if (e.members.length>1 && expanded!==e) { expand(e);return; }
-      if (e.members.length===1) follow(link);
+      if (e.members.length===1) e.select();
     });
     e.arrow.innerHTML='<i></i><span></span><small></small>';
     bind(e.arrow,link);
@@ -497,6 +1014,16 @@ function rebuild() {
     e.arrow.onfocus=()=>{ if (e.members.length>1 && e.arrow.matches(':focus-visible')) expand(e); };
     return e;
   });
+  distant=[...seen].filter(([i])=>!entries.some(e=>e.i===i)).map(([i,d])=>{
+    const to=scenes[i];
+    const link={name:to.name,label:to.label ?? to.name,kind:'walk',bearing:Math.atan2(to.x-here.x,to.y-here.y)/RAD};
+    const e={link,i,plan:metres(i),floor:true,select:()=>follow(link)};
+    floorRing(e,d);
+    return e;
+  });
+  // Keyboard order: nearest first.
+  for (const e of [...entries,...distant].sort((a,b)=>a.d-b.d))
+    root.append(...[e.ring,e.arrow].filter(Boolean));
 }
 function expand(e) {
   clearTimeout(leaveTimer);
@@ -514,9 +1041,9 @@ canvas.addEventListener('pointerdown',()=>{ if (expanded) expand(null); });
 window.addEventListener('keydown',e=>{if (e.key==='Escape' && expanded) expand(null);});
 root.addEventListener('focusout',e=>{ if (expanded && e.relatedTarget && !root.contains(e.relatedTarget)) expand(null); });
 
-// Exact inverse of the viewer's radial projection. No screen-space shifts for rings.
-function floorPoint(link) {
-  const s=scenes[active], [x,y,z]=link.aim;
+// Exact inverse of the viewer's radial projection for points in the room.
+function floorPoint(e,[x,y,z]=e.aim) {
+  const s=scenes[active];
   const r=Math.atan2(x-s.x,y-s.y)-yaw;
   const p=Math.atan2(z-(s.z??s.h),Math.hypot(x-s.x,y-s.y));
   const dx=Math.sin(r)*Math.cos(p);
@@ -530,12 +1057,12 @@ const measure=document.createElement('canvas').getContext('2d');
 measure.font='550 11px system-ui,sans-serif';
 function textWidth(label) {return measure.measureText(label).width;}
 // A dialog blocks every route. Only the foreground navigation panel can
-// accept its own selections. A wide, docked map does not cover the tour.
+// accept its own selections.
 const dialogs='.ov:not([hidden]),#help.show,dialog[open],[role=dialog]:not(#help,[hidden],[aria-hidden=true],dialog),[aria-modal=true]:not([hidden],[aria-hidden=true])';
 function cover() {
   if (document.querySelector(dialogs)) return 'dialog';
   if (document.querySelector('#menuPanel:not([hidden])')) return 'menuPanel';
-  if (innerWidth<720 && document.querySelector('#mapPanel:not([hidden])')) return 'mapPanel';
+  if (!(settings.dockedMap && innerWidth>=720) && document.querySelector('#mapPanel:not([hidden])')) return 'mapPanel';
   return null;
 }
 function covered(panel) {
@@ -545,6 +1072,7 @@ function covered(panel) {
 const sceneControls=document.querySelectorAll('#strip,nav.bottom,#menuPanel,#mapPanel,#toggleMenu,#toggleMap,#lightSwitch');
 function syncNavigation() {
   const front=cover();
+  if (front) clearViewGesture();
   for (const el of sceneControls) {
     const toggle=el.id==='toggleMenu' || el.id==='toggleMap';
     el.inert=!!front && (toggle ? front==='dialog' : el.id!==front);
@@ -558,7 +1086,7 @@ function layout() {
   if (motion) return;
   const blocked=covered();
   root.hidden=blocked;root.inert=blocked;
-  if (blocked) {facing=null;expanded=null;return;}
+  if (blocked) {expanded=null;light(null);return;}
   const w=innerWidth,h=innerHeight, safe=inset.getBoundingClientRect();
   const left=safe.left+6,right=safe.right-6,top=safe.top+6,bottom=safe.bottom-6;
   const taken=[];
@@ -611,13 +1139,31 @@ function layout() {
     }
     return null;
   }
+  // The nearest direction to the view leads each group.
   const ordered=entries.slice().sort((a,b)=>angularDistance(a.link)-angularDistance(b.link));
-  for (const e of ordered) if (e.ring) {
-    const pt=floorPoint(e.link);
-    const radius=MOVE.touch/2;
-    if (pt && fits(...pt,radius,radius)) put(e.ring,...pt,radius,radius);
-    else e.ring.hidden=true;
+  const near=[...entries].filter(e=>e.ring && !e.far).sort((a,b)=>a.d-b.d);
+  const far=[...entries,...distant].filter(e=>e.far).sort((a,b)=>a.d-b.d);
+  const placed=[], gap=coarse.matches?MOVE.gapTouch:MOVE.gapMouse, radius=MOVE.touch/2;
+  // A ring stays on its true floor point. It is hidden under a control or beside a nearer ring.
+  function setRing(e,room) {
+    const pt=e.at=floorPoint(e);
+    const free=!!pt && fits(...pt,room,room);
+    e.spaced=free && placed.some(q=>Math.hypot(q[0]-pt[0],q[1]-pt[1])<gap);
+    e.shown=free && !e.spaced;
+    if (e.shown) placed.push(pt);
+    if (free) { e.ring.style.left=pt[0]+'px';e.ring.style.top=pt[1]+'px'; }
+    showRing(e);
   }
+  for (const e of near) {
+    setRing(e,radius);
+    if (e.shown && e.link.treadRadius) {
+      const [x,y,z]=e.aim, r=e.link.treadRadius;
+      const edge=floorPoint(e,[x+r*Math.cos(yaw),y-r*Math.sin(yaw),z]);
+      const diameter=2*Math.hypot(edge[0]-e.at[0],edge[1]-e.at[1]);
+      e.ring.style.setProperty('--diameter',Math.min(MOVE.ring,diameter)+'px');
+    }
+  }
+  for (const [x,y] of placed) taken.push({ring:true,left:x-radius,right:x+radius,top:y-radius,bottom:y+radius});
   const groups=[],sides={left:[],right:[]};
   for (const e of ordered) {
     e.placed=false;
@@ -659,7 +1205,7 @@ function layout() {
       // On short screens allow a centered group to stack above floor rings.
       const pos=arrowPosition(e.x,half,false) ||
         ((children.includes(e) || Math.abs(e.rel)<MOVE.group*RAD) && arrowPosition(e.x,half,true));
-      if (pos) {put(b,...pos,half,36);e.placed=true;}
+      if (pos) {put(b,...pos,half,36);e.placed=true;e.box=taken.at(-1);}
       else e.side=e.rel<0?'left':'right';
     }
     const side=e.side;
@@ -668,7 +1214,7 @@ function layout() {
     const tag=b.children[1];
     tag.textContent=label;
     b.children[2].textContent=count>1?'+'+(count-1):'';
-    b.className='mv direction '+(side||'')+(named?' named':'')+(children.includes(e)?' option':'');
+    b.className='mv direction '+(side||'')+(named?' named':'')+(children.includes(e)?' option':'')+(b.classList.contains('lit')?' lit':'');
     b.setAttribute('aria-label',side?'Turn toward '+label:count>1?e.members.map(l=>l.label).join(', '):label);
     b.dataset.targets=JSON.stringify(e.members.map(l=>l.name));
     b.style.setProperty('--angle',(side?(side==='left'?-90:90):e.rel/RAD)+'deg');
@@ -677,11 +1223,27 @@ function layout() {
     if (side) e.placed=place(b,side==='left'?left+a:right-a,h*.45,a,MOVE.touch/2,true);
   }
   for (const e of ordered) if (!e.placed) e.arrow.hidden=true;
-
+  // The arrow already names its exit. Otherwise the ring does.
+  for (const e of near) e.ring.classList.toggle('named',!e.placed || !!e.side || e.members.length>1);
+  // Far rings use the room the controls really cover. The spacing rule handles the rings above.
+  for (let n=taken.length;n--;) if (taken[n].ring) taken.splice(n,1);
+  for (const e of groups) if (e.placed && !e.side) {
+    const box=e.box, x=(box.left+box.right)/2, y=box.bottom-36, half=(textWidth(e.link.label)+14)/2;
+    Object.assign(box,{left:x-radius,right:x+radius,top:y-radius,bottom:y+radius});
+    if (e.arrow.classList.contains('named')) taken.push({left:x-half,right:x+half,top:y-36,bottom:y-14});
+  }
+  for (const e of far) setRing(e,e.size/2+2);
+  hover();
 }
 const obstacles=new ResizeObserver(syncNavigation);
-new MutationObserver(syncNavigation).observe(document.body,{childList:true});
 const changes=new MutationObserver(syncNavigation);
+// The credit is inserted after the viewer script. Its bottom offset can
+// change without a resize when the phone map closes.
+new MutationObserver(()=>{
+  const credit=document.getElementById('credit');
+  if (credit) changes.observe(credit,{attributes:true,attributeFilter:['style']});
+  syncNavigation();
+}).observe(document.body,{childList:true});
 window.addEventListener('resize',syncNavigation);
 for (const el of document.querySelectorAll('.ov,dialog,[role=dialog],[aria-modal],#mapPanel,#menuPanel,#strip,nav.bottom,header,#duskTip,.site-pills a,.home-pill,.home-btn,#credit,#lightSwitch,#lap')) {
   obstacles.observe(el);
@@ -690,13 +1252,11 @@ for (const el of document.querySelectorAll('.ov,dialog,[role=dialog],[aria-modal
 previous.hidden=stand.hidden=retry.hidden=true;
 
 
-
 function resize(){W=canvas.clientWidth||innerWidth;H=canvas.clientHeight||innerHeight;const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);gl.viewport(0,0,canvas.width,canvas.height);setFov();draw()}
 
 scenes.forEach((s,i)=>{const b=document.createElement('button');b.className='choice';b.setAttribute('aria-label',s.name);b.innerHTML='<img src="img/thumb-'+s.key+'.jpg" alt=""><span>'+s.name+'</span>';b.addEventListener('click',()=>navigateToScene(i));document.getElementById('choices').appendChild(b)});
-canvas.addEventListener('pointerdown',e=>{if(e.target!==canvas)return;if(drag&&e.pointerType==='touch'){drag=null;pinching=true;return}try{canvas.setPointerCapture(e.pointerId)}catch(_){}drag={x:e.clientX,y:e.clientY,pointer:e.pointerId,moved:0};canvas.style.cursor='grabbing'});canvas.addEventListener('pointermove',e=>{if(!drag||pinching||e.pointerId!==drag.pointer)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;const k=fov*Math.PI/180/Math.max(1,H);drag.moved+=Math.abs(dx)+Math.abs(dy);if(drag.moved>6&&helpOpen&&Date.now()-helpAt>1500)closeHelp();yaw-=dx*k;pitch=Math.max(-89*Math.PI/180,Math.min(89*Math.PI/180,pitch+dy*k));draw()});function endDrag(){drag=null;canvas.style.cursor='grab'}canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
-canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=clampZoom(zoom*(e.deltaY>0?1.06:1/1.06));setFov();draw()},{passive:false});let pinch=0;canvas.addEventListener('touchstart',e=>{if(e.touches.length===2){pinching=true;drag=null;pinch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)}},{passive:false});canvas.addEventListener('touchmove',e=>{if(e.touches.length===2){e.preventDefault();const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pinch&&d){zoom=clampZoom(zoom*pinch/d);setFov();draw()}pinch=d}},{passive:false});function endPinch(e){pinch=0;if(!e.touches||e.touches.length===0)pinching=false}canvas.addEventListener('touchend',endPinch);canvas.addEventListener('touchcancel',endPinch);
-addEventListener('keydown',e=>{const step=.075;if(e.key==='ArrowLeft')yaw-=step;else if(e.key==='ArrowRight')yaw+=step;else if(e.key==='ArrowUp')pitch=Math.min(89*Math.PI/180,pitch+step);else if(e.key==='ArrowDown')pitch=Math.max(-89*Math.PI/180,pitch-step);else return;draw()});document.getElementById('fullscreen').addEventListener('click',()=>{try{const d=document.documentElement,p=(d.requestFullscreen||d.webkitRequestFullscreen)?.call(d);if(p&&p.catch)p.catch(()=>{})}catch(e){}});addEventListener('resize',resize);addEventListener('orientationchange',()=>{resize();setTimeout(resize,300)});if(window.visualViewport)visualViewport.addEventListener('resize',resize);
+installViewControls();
+document.getElementById('fullscreen').addEventListener('click',()=>{try{const d=document.documentElement,p=(d.requestFullscreen||d.webkitRequestFullscreen)?.call(d);if(p&&p.catch)p.catch(()=>{})}catch(e){}});addEventListener('resize',resize);addEventListener('orientationchange',()=>{resize();setTimeout(resize,300)});if(window.visualViewport)visualViewport.addEventListener('resize',resize);
 {const d=document.documentElement;if(!d.requestFullscreen&&!d.webkitRequestFullscreen){document.getElementById('fullscreen').hidden=true;d.classList.add('nofs')}}
 const help=document.getElementById('help');let helpOpen=false,helpAt=0,helpTimer;
 function openHelp(){help.classList.toggle('is-touch',matchMedia('(pointer:coarse)').matches);help.classList.toggle('is-phone',Math.min(innerWidth,innerHeight)<600);help.classList.add('show');helpOpen=true;helpAt=Date.now();clearTimeout(helpTimer);helpTimer=setTimeout(closeHelp,8000)}

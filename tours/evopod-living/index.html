@@ -780,7 +780,8 @@ h1.tour-title {
 </head>
 <body>
 <style>
-#hotspots { position:fixed; inset:0; pointer-events:none; z-index:10; }
+#hotspots { position:fixed; inset:0; pointer-events:none; z-index:10; overflow:hidden; overflow:clip; }
+/* Clipped, because a control reaching past the edge widens the page on phones. */
 #hotspots[hidden], #hotspots [hidden] { display:none !important; }
 .mvInsets { position:absolute; inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 #hotspots .mv {
@@ -790,8 +791,27 @@ h1.tour-title {
 }
 #hotspots .mv:focus-visible { outline:2px solid #e5b967; outline-offset:1px; }
 #hotspots .floor { border-radius:50%; }
-.mv.floor svg {
-  width:26px; height:26px; padding:3px; border:1.5px solid #fffffff0; border-radius:50%;
+/* The view itself takes the pointer, so a drag may start on a ring. Keys still reach the button. */
+#hotspots :is(.floor,.figure) { pointer-events:none; }
+.floorCaption {
+  position:absolute; z-index:2; transform:translateX(-50%); pointer-events:none;
+  background:rgba(18,20,19,.78); border-radius:9px; padding:3px 8px;
+  color:white; font:550 11px/1.2 system-ui,sans-serif; white-space:nowrap;
+}
+.mv:is(.floor,.figure) span {
+  position:absolute; bottom:calc(50% + var(--diameter,26px)/2 + 6px); left:50%; transform:translateX(calc(-50% + var(--shift,0px)));
+  background:rgba(18,20,19,.78); border-radius:9px; font-size:11px; padding:3px 8px; white-space:nowrap; display:none;
+}
+.mv:is(.far,.named):is(.lit,:focus-visible) span { display:block; }
+#hotspots .mv:is(.floor,.figure).lit { z-index:1; }
+/* The loading bar stops at the edge. Passing it widened the page on phones for a moment, and taps missed. */
+@keyframes barProgress {
+  0% { transform:translateX(-1%) scaleX(.08); }
+  50% { transform:translateX(35%) scaleX(.65); }
+  100% { transform:translateX(82%) scaleX(.15); }
+}
+.mv:is(.floor,.figure) svg {
+  width:var(--diameter,26px); height:var(--diameter,26px); padding:3px; border:1.5px solid #fffffff0; border-radius:50%;
   background:rgba(18,20,19,.72); box-shadow:0 0 0 3px #ffffff22,0 3px 10px #0008;
   stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; fill:none;
 }
@@ -823,13 +843,37 @@ h1.tour-title {
 .direction:is(.named,:hover,:focus-visible,.lit) span { opacity:1; }
 #hotspots .mv:is(:hover,:focus-visible,.lit) { color:#ffda91; }
 .mv:is(:hover,:focus-visible,.lit) i { opacity:1; }
-.mv.floor.lit svg { border-color:currentColor; background:#252820ef; }
-#loading.travelLoad { top:0; height:4px; background:#e5b967; pointer-events:none; }
+.mv.figure svg { width:32px; height:32px; border-radius:10px; }
+.mv.floor.tread svg { padding:0; stroke-width:4; background:rgba(18,20,19,.86); }
+.mv.floor.far svg { background:rgba(18,20,19,.5); box-shadow:0 0 0 2px #ffffff1c,0 1px 4px #0007; }
+.mv.floor.plain svg > * { display:none; }
+.mv:is(.floor,.figure).lit svg { border-color:currentColor; background:#252820ef; }
+#loading.travelLoad { top:0; height:4px; min-height:0; padding:0; border:0; background:#e5b967; pointer-events:none; }
 #loading.travelLoad > div { display:none; }
 
 #hotspots .mv, #hotspots .mv * { box-sizing:border-box; }
 .direction:is(.left,.right) span { white-space:nowrap; }
 
+</style>
+<style>
+.heading-wrap {
+  position: relative;
+  isolation: isolate;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.heading-wrap::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: -65px -125px;
+  opacity: .56;
+  background: radial-gradient(ellipse closest-side, #000a 0%, #000a 29%, #0009 42%, #0008 50%, #0006 60%, #0004 70%, #0002 80%, #0001 87%, transparent 100%);
+}
+.heading-wrap .scene-indicator { color: white; }
 </style>
 <div id="loadingBar" class="loading-bar" aria-hidden="true"></div>
 <canvas id="view" aria-label="Interactive 360 degree panorama viewer"></canvas>
@@ -861,7 +905,7 @@ h1.tour-title {
       <div class="tcard"><div class="demo" data-demo="drag"></div><b>Drag to look around</b></div>
       <div class="tcard"><div class="demo" data-demo="pinch"></div><b>Pinch to zoom</b></div>
     </div>
-    <p class="note">Use an arrow or ring to move.</p>
+    <p class="note">Tap any ring or open floor to move.</p>
     <button class="primary" data-close>Got it</button>
   </div>
 </div>
@@ -873,14 +917,14 @@ h1.tour-title {
       <div class="tcard"><div class="demo" data-demo="arrows"></div><b>Use the arrow keys to look around</b></div>
     </div>
     <p class="note">Press Esc to close.</p>
-    <p class="note">Use an arrow or ring to move.</p>
+    <p class="note">Click any ring or open floor to move.</p>
     <button class="primary" data-close>Got it</button>
   </div>
 </div>
 
 <script>
 (()=>{
-const SCENES = [{"name":"Deck","slug":"deck","label":"Deck","room":"Deck","floor":"Main","fz":0,"x":0.0,"y":-0.725,"h":1.524,"start":[0,-5.0],"links":[{"name":"p2-e10","show":true,"throughDoor":true,"kind":"walk","label":"Inside entry","ring":true,"bearing":-18.522157,"distance":1.038858,"arrivalYaw":4.477843,"arrivalPitch":-8,"aim":[-0.33,0.26,0.01],"surfaceM":4e-06,"correction":23}]},{"name":"Living room","slug":"living-room","label":"Living room","room":"Living room","floor":"Main","fz":0.0,"x":-0.55,"y":1.345,"h":1.524,"start":[0,-5.0],"links":[{"name":"p2-e10","show":true,"throughDoor":false,"kind":"walk","label":"Inside entry","ring":true,"bearing":168.53782,"distance":1.107125,"arrivalYaw":168.53782,"arrivalPitch":-8,"aim":[-0.33,0.26,0.01],"surfaceM":4e-06,"correction":0},{"name":"Sofa","show":true,"throughDoor":false,"kind":"pose","label":"Sit on the sofa","ring":false,"bearing":100.437475,"distance":1.405838,"arrivalYaw":-90.0,"arrivalPitch":-5.0},{"name":"Chair","show":true,"throughDoor":false,"kind":"pose","label":"Sit in the chair","ring":false,"bearing":-159.534833,"distance":1.156155,"arrivalYaw":0,"arrivalPitch":-5.0},{"name":"Kitchenette","show":true,"throughDoor":false,"kind":"walk","label":"Kitchenette","ring":true,"bearing":6.751258,"distance":1.616207,"arrivalYaw":-0.248742,"arrivalPitch":-8,"aim":[-0.36,2.95,0.0],"surfaceM":1e-06,"correction":-7}]},{"name":"Kitchenette","slug":"kitchenette","label":"Kitchenette","room":"Kitchenette","floor":"Main","fz":0.0,"x":-0.36,"y":2.95,"h":1.524,"start":[-115.0,-19.0],"links":[{"name":"p2-e09","show":true,"throughDoor":true,"kind":"step","label":"Step to Bedroom entry","ring":false,"bearing":-1.101706,"distance":1.040192,"arrivalYaw":20,"arrivalPitch":-8},{"name":"Bath","show":true,"throughDoor":true,"kind":"step","label":"Step to Bath","ring":false,"bearing":49.600096,"distance":0.64123,"arrivalYaw":108.0,"arrivalPitch":0},{"name":"Living room","show":true,"throughDoor":false,"kind":"walk","label":"Living room","ring":true,"bearing":-173.248742,"distance":1.616207,"arrivalYaw":157.751258,"arrivalPitch":-8,"aim":[-0.55,1.345,0.0],"surfaceM":1e-06,"correction":-29}]},{"name":"Bath","slug":"bath","label":"Bath","room":"Bath","floor":"Main","fz":0,"x":0.11,"y":3.35,"h":1.35,"start":[108.0,0],"links":[{"name":"Kitchenette","show":true,"throughDoor":true,"kind":"step","label":"Step to Kitchenette","ring":false,"bearing":-130.399904,"distance":0.64123,"arrivalYaw":-115.0,"arrivalPitch":-19.0}]},{"name":"Bedroom","slug":"bedroom","label":"Bedroom","room":"Bedroom","floor":"Main","fz":0,"x":-0.25,"y":4.98,"h":1.524,"start":[0,-5.0],"links":[{"name":"p2-e09","show":true,"throughDoor":false,"kind":"step","label":"Step to Bedroom entry","ring":false,"bearing":-172.519114,"distance":0.998499,"arrivalYaw":20,"arrivalPitch":-8},{"name":"Bed","show":true,"throughDoor":false,"kind":"pose","label":"Lie on the bed","ring":false,"bearing":91.893386,"distance":1.454513,"arrivalYaw":-63.0,"arrivalPitch":10.0}]},{"name":"Sofa","slug":"sofa","label":"Sofa","room":"Sofa","floor":"Main","fz":0,"x":0.78,"y":1.1,"h":1.14,"start":[-90,-5],"links":[{"name":"Living room","show":true,"throughDoor":false,"kind":"stand","label":"Stand up","ring":false,"bearing":-79.562525,"distance":1.405838,"arrivalYaw":0,"arrivalPitch":-5.0},{"name":"Chair","show":true,"throughDoor":false,"kind":"pose","label":"Sit in the chair","ring":false,"bearing":-114.762443,"distance":1.891521,"arrivalYaw":0,"arrivalPitch":-5.0}]},{"name":"Chair","slug":"chair","label":"Chair","room":"Chair","floor":"Main","fz":0,"x":-0.937,"y":0.308,"h":1.19,"start":[0,-5],"links":[{"name":"Living room","show":true,"throughDoor":false,"kind":"stand","label":"Stand up","ring":false,"bearing":20.465167,"distance":1.156155,"arrivalYaw":0,"arrivalPitch":-5.0},{"name":"Sofa","show":true,"throughDoor":false,"kind":"pose","label":"Sit on the sofa","ring":false,"bearing":65.237557,"distance":1.891521,"arrivalYaw":-90.0,"arrivalPitch":-5.0}]},{"name":"Bed","slug":"bed","label":"Bed","room":"Bed","floor":"Main","fz":0,"x":0.96,"y":4.94,"h":0.717831,"start":[-55,10],"links":[{"name":"Bedroom","show":true,"throughDoor":false,"kind":"stand","label":"Stand up","ring":false,"bearing":-88.106614,"distance":1.454513,"arrivalYaw":0,"arrivalPitch":-5.0}],"startTall":[-63.0,10.0]},{"name":"p2-e09","slug":"p2-e09","label":"Bedroom entry","room":"Bedroom","floor":"Main","fz":0.0,"x":-0.38,"y":3.99,"h":1.524,"start":[20,-8],"links":[{"name":"Kitchenette","show":true,"throughDoor":true,"kind":"walk","label":"Kitchenette","ring":true,"bearing":178.898294,"distance":1.040192,"arrivalYaw":-179.101706,"arrivalPitch":-8,"aim":[-0.36,2.95,0.0],"surfaceM":1e-06,"correction":2},{"name":"Bedroom","show":true,"throughDoor":false,"kind":"step","label":"Step to Bedroom","ring":false,"bearing":7.480886,"distance":0.998499,"arrivalYaw":0,"arrivalPitch":-5.0}]},{"name":"p2-e10","slug":"p2-e10","label":"Inside entry","room":"Living room","floor":"Main","fz":0.01,"x":-0.33,"y":0.26,"h":1.534,"start":[1,-5],"links":[{"name":"Deck","show":true,"throughDoor":true,"kind":"walk","label":"Deck","ring":true,"bearing":161.477843,"distance":1.038858,"arrivalYaw":161.477843,"arrivalPitch":-8,"aim":[0.0,-0.725,0],"surfaceM":0.005638,"correction":0},{"name":"Living room","show":true,"throughDoor":false,"kind":"walk","label":"Living room","ring":true,"bearing":-11.46218,"distance":1.107125,"arrivalYaw":2.53782,"arrivalPitch":-8,"aim":[-0.55,1.345,0.0],"surfaceM":3e-06,"correction":14}]}];
+const SCENES = [{"name":"Deck","slug":"deck","label":"Deck","room":"Deck","floor":"Main","fz":0,"x":0.0,"y":-0.725,"h":1.524,"start":[0,-5.0],"links":[{"name":"p2-e10","show":true,"throughDoor":true,"kind":"walk","label":"Inside entry","ring":true,"bearing":-18.522157,"distance":1.038858,"arrivalYaw":4.477843,"arrivalPitch":-8,"aim":[-0.33,0.26,0.01],"surfaceM":4e-06,"correction":23}],"floorRuns":"ffffffffeb02b202b205af05ae06ad07ad07ac0804019f03010b05029e0e06039b01010e06039d0e06049e0c05059e0d01099d17991c971e961f2e013e0127202d023c0128212e0238022921010429033603292629053205292616090a072e070a091627140a0a092a090a0a1428140a0a0c240c0a0a142b110c06131a13060c11310e2e082e0e3601010a640a010143016401ffffffffffff81","seen":[[9,1.0],[1,2.1],[2,3.7],[8,4.7]],"open":[45,28,30,30,22,26,22,19,7,7,6,6,6,5,5,5,5,11,11,11,7,11,11,12,120,120,120,120,86,120,120,120,120,120,120,120,120,120,120,72,84,80,95,120,93,120,120,120,120,7,6,11,11,11,11,11,5,5,5,5,6,6,6,7,7,17,17,24,28,40,45,67],"sphere":"data:image/webp;base64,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"},{"name":"Living room","slug":"living-room","label":"Living room","room":"Living room","floor":"Main","fz":0.0,"x":-0.55,"y":1.345,"h":1.524,"start":[0,-5.0],"links":[{"name":"p2-e10","show":true,"throughDoor":false,"kind":"walk","label":"Inside entry","ring":true,"bearing":168.53782,"distance":1.107125,"arrivalYaw":168.53782,"arrivalPitch":-8,"aim":[-0.33,0.26,0.01],"surfaceM":4e-06,"correction":0},{"name":"Sofa","show":true,"throughDoor":false,"kind":"pose","label":"Sit on the sofa","ring":false,"bearing":100.437475,"distance":1.405838,"arrivalYaw":-90.0,"arrivalPitch":-5.0},{"name":"Chair","show":true,"throughDoor":false,"kind":"pose","label":"Sit in the chair","ring":false,"bearing":-159.534833,"distance":1.156155,"arrivalYaw":0,"arrivalPitch":-5.0},{"name":"Kitchenette","show":true,"throughDoor":false,"kind":"walk","label":"Kitchenette","ring":true,"bearing":6.751258,"distance":1.616207,"arrivalYaw":-0.248742,"arrivalPitch":-8,"aim":[-0.36,2.95,0.0],"surfaceM":1e-06,"correction":-7}],"floorRuns":"ffffffffffffff0d03b103b103b10847016408470c5909450d590c420d580d420d580d400f570e3f10570e3c13570e3a15561037175611341a551211011f01071c4c140e030102251a01014b150c0f1e1b4b180717181b3503121b0317191c310712321b1e2a01030a10331b1e01022602030c0e33182101032503030e0a351427270203120201023b092d2702035301342801038b289302011d93020a15a4020c03ffffffff5e","seen":[[9,1.1],[2,1.6],[0,2.1],[8,2.6]],"open":[46,48,48,24,16,13,11,10,9,8,10,12,17,17,17,17,16,13,16,16,6,17,17,18,19,20,20,19,17,18,21,120,120,120,120,120,13,13,13,13,14,13,5,5,5,5,5,7,7,6,6,6,6,6,6,6,6,5,5,6,6,6,7,7,7,7,7,6,6,9,20,24]},{"name":"Kitchenette","slug":"kitchenette","label":"Kitchenette","room":"Kitchenette","floor":"Main","fz":0.0,"x":-0.36,"y":2.95,"h":1.524,"start":[-115.0,-19.0],"links":[{"name":"p2-e09","show":true,"throughDoor":true,"kind":"step","label":"Step to Bedroom entry","ring":false,"bearing":-1.101706,"distance":1.040192,"arrivalYaw":20,"arrivalPitch":-8},{"name":"Bath","show":true,"throughDoor":true,"kind":"step","label":"Step to Bath","ring":false,"bearing":49.600096,"distance":0.64123,"arrivalYaw":108.0,"arrivalPitch":0},{"name":"Living room","show":true,"throughDoor":false,"kind":"walk","label":"Living room","ring":true,"bearing":-173.248742,"distance":1.616207,"arrivalYaw":157.751258,"arrivalPitch":-8,"aim":[-0.55,1.345,0.0],"surfaceM":1e-06,"correction":-29}],"floorRuns":"ffffffffffffae05af07ac08ad075202560105084e055201060b4a065102050b4b055202050b4a065106010b4a07511301010201440751184407220106042418440721020604241844071f0406042418440709051006040524184408020b0e11241844150d12241844150b14241844150817241844150619231a43180319221d3d020134231e3b392121373b1f25333d1d28303f1b2f264418381a4a13a109ffffffffff72","seen":[[3,0.6],[8,1.0],[1,1.6],[9,2.7],[0,3.7]],"open":[31,32,32,33,33,9,8,10,10,11,12,14,16,16,15,15,15,3,3,3,3,4,4,4,4,4,5,5,6,6,7,10,31,34,120,120,120,29,30,20,21,18,8,7,6,6,5,5,4,4,4,4,4,4,4,4,4,4,4,4,4,5,5,6,6,7,8,9,21,28,31,31]},{"name":"Bath","slug":"bath","label":"Bath","room":"Bath","floor":"Main","fz":0,"x":0.11,"y":3.35,"h":1.35,"start":[108.0,0],"links":[{"name":"Kitchenette","show":true,"throughDoor":true,"kind":"step","label":"Step to Kitchenette","ring":false,"bearing":-130.399904,"distance":0.64123,"arrivalYaw":-115.0,"arrivalPitch":-19.0}],"floorRuns":"ffffffffffffff70020101b004b00304013e026c0304033b026d0a3a026e0a39026f0a3703700a3503720a3305720a31074d03220c2d094907220d290c420e220e280c3f1122110101230c33020a112215210d31030a1122191d102e040911221f17162606081222260805021725070812224c2422224c2224224c2026224c1e2a204c1b301d4c17371a4c1044144c0a530b5003ffffef01ffffb4","seen":[[2,0.6],[8,0.8],[1,2.1]],"open":[3,3,4,4,4,4,4,4,4,4,5,6,8,10,10,11,10,10,11,11,11,11,12,11,12,12,6,5,5,4,4,4,4,4,4,3,3,3,3,34,35,30,26,21,16,17,17,16,15,9,9,9,9,9,12,9,9,9,9,9,9,15,16,18,20,22,25,30,29,27,4,3]},{"name":"Bedroom","slug":"bedroom","label":"Bedroom","room":"Bedroom","floor":"Main","fz":0,"x":-0.25,"y":4.98,"h":1.524,"start":[0,-5.0],"links":[{"name":"p2-e09","show":true,"throughDoor":false,"kind":"step","label":"Step to Bedroom entry","ring":false,"bearing":-172.519114,"distance":0.998499,"arrivalYaw":20,"arrivalPitch":-8},{"name":"Bed","show":true,"throughDoor":false,"kind":"pose","label":"Lie on the bed","ring":false,"bearing":91.893386,"distance":1.454513,"arrivalYaw":-63.0,"arrivalPitch":10.0}],"floorRuns":"ffffffffff4a03b104ae07ad07ad08ac08ac09ab09ab09aa0ba90ca60ea60fa50fa510a4100b022c02691108042c042401421105072c076411010b2c0b110103014a0d040d2a0d7010241071121e1273161416763c793a7c368032842e8928911ea00a","seen":[[2,2.0],[1,3.6],[9,4.7]],"open":[11,11,11,12,12,12,13,13,14,15,17,16,15,14,14,14,13,13,13,13,13,14,14,14,15,16,17,15,13,13,12,11,11,11,20,120,120,50,40,29,15,12,12,13,13,12,11,10,9,9,9,8,8,8,8,8,8,8,9,9,9,10,11,12,13,13,12,12,11,11,11,11]},{"name":"Sofa","slug":"sofa","label":"Sofa","room":"Sofa","floor":"Main","fz":0,"x":0.78,"y":1.1,"h":1.14,"start":[-90,-5],"links":[{"name":"Living room","show":true,"throughDoor":false,"kind":"stand","label":"Stand up","ring":false,"bearing":-79.562525,"distance":1.405838,"arrivalYaw":0,"arrivalPitch":-5.0},{"name":"Chair","show":true,"throughDoor":false,"kind":"pose","label":"Sit in the chair","ring":false,"bearing":-114.762443,"distance":1.891521,"arrivalYaw":0,"arrivalPitch":-5.0}],"floorRuns":"ffffffffffffffff2906a90c0e012402730c0c0a0202050102040b04740c0a0b0204020103050707760c060b07030406030a761d07040214762605137618020c05137614171377111b1178101d0f790f1d11780f1c1476101914780f010115167a0d010411157d0c011401147f0b01140112821f0111822f8c26932199120503","seen":[[9,1.4],[0,2.0]],"open":[9,9,9,9,12,10,9,8,7,6,6,5,5,5,5,4,4,4,4,4,4,4,5,5,5,5,6,6,7,8,9,11,11,11,11,10,10,10,11,120,120,101,105,114,20,18,17,19,22,22,21,20,21,20,20,20,7,21,21,22,24,23,27,28,29,11,10,10,10,9,9,8]},{"name":"Chair","slug":"chair","label":"Chair","room":"Chair","floor":"Main","fz":0,"x":-0.937,"y":0.308,"h":1.19,"start":[0,-5],"links":[{"name":"Living room","show":true,"throughDoor":false,"kind":"stand","label":"Stand up","ring":false,"bearing":20.465167,"distance":1.156155,"arrivalYaw":0,"arrivalPitch":-5.0},{"name":"Sofa","show":true,"throughDoor":false,"kind":"pose","label":"Sit on the sofa","ring":false,"bearing":65.237557,"distance":1.891521,"arrivalYaw":-90.0,"arrivalPitch":-5.0}],"floorRuns":"fffffffff201b306af07ad07ad07ac09ab0aab0b030101021b010c017c0f1b020b037c0d1b020c027e0c1a020b037f0d0d0a010305087f11071d803480348034803480347f357f357d377c386003163b5e08123c5d010504133a5902223736011d0428343f010c082d363b03030a3526020f3605432308102e07471e101f17084b1e1b091b0a511f350d5c15080125137a368724","seen":[[9,0.6],[2,2.7],[8,3.7]],"open":[30,58,59,36,28,22,20,21,22,24,27,26,25,24,23,22,22,21,21,21,17,15,15,16,16,26,4,4,4,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,4,4,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,5,6,6,8,10,11,17,4]},{"name":"Bed","slug":"bed","label":"Bed","room":"Bed","floor":"Main","fz":0,"x":0.96,"y":4.94,"h":0.717831,"start":[-55,10],"links":[{"name":"Bedroom","show":true,"throughDoor":false,"kind":"stand","label":"Stand up","ring":false,"bearing":-88.106614,"distance":1.454513,"arrivalYaw":0,"arrivalPitch":-5.0}],"startTall":[-63.0,10.0],"floorRuns":"","seen":[],"open":[11,8,8,11,7,5,5,4,3,3,3,3,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,3,3,4,5,5,11,11,8,8,10,10,10,10,10,11,11,12,13,24,22,20,21,25,24,24,21,21,21,21,21,24,24,25,23,20,16,17,15,14,12,12,12,11,11,11]},{"name":"p2-e09","slug":"p2-e09","label":"Bedroom entry","room":"Bedroom","floor":"Main","fz":0.0,"x":-0.38,"y":3.99,"h":1.524,"start":[20,-8],"links":[{"name":"Kitchenette","show":true,"throughDoor":true,"kind":"walk","label":"Kitchenette","ring":true,"bearing":178.898294,"distance":1.040192,"arrivalYaw":-179.101706,"arrivalPitch":-8,"aim":[-0.36,2.95,0.0],"surfaceM":1e-06,"correction":2},{"name":"Bedroom","show":true,"throughDoor":false,"kind":"step","label":"Step to Bedroom","ring":false,"bearing":7.480886,"distance":0.998499,"arrivalYaw":0,"arrivalPitch":-5.0}],"floorRuns":"fffffffffffb05b004ac010306aa020208a80ba90ca80ca80c95040f0d92060f0d490642070f0d490840070f0e480840070f0e470940070f0f450941070e10440a41080d11420b410b0913400c2a090e0e05143e0d2b090e0f04153c0e2a0a0f282402130f2a0b0f291c0a10112a0c0d2b1b0a0d132a0d0d2d190b0817290e0d2d180c031b290f0d2f162929110c31132928130c33112827150b380c282519093b0928231d024108291d980cffffffff3c","seen":[[3,0.8],[2,1.0],[1,2.6],[9,3.7],[0,4.7]],"open":[21,21,21,22,22,22,24,25,23,20,19,18,17,16,15,15,15,14,14,8,4,3,4,4,5,18,19,20,13,12,12,10,11,15,120,120,120,40,30,20,19,9,8,7,6,5,5,4,3,3,3,4,7,7,7,7,7,7,7,7,8,8,9,10,11,12,14,17,21,21,21,20]},{"name":"p2-e10","slug":"p2-e10","label":"Inside entry","room":"Living room","floor":"Main","fz":0.01,"x":-0.33,"y":0.26,"h":1.534,"start":[1,-5],"links":[{"name":"Deck","show":true,"throughDoor":true,"kind":"walk","label":"Deck","ring":true,"bearing":161.477843,"distance":1.038858,"arrivalYaw":161.477843,"arrivalPitch":-8,"aim":[0.0,-0.725,0],"surfaceM":0.005638,"correction":0},{"name":"Living room","show":true,"throughDoor":false,"kind":"walk","label":"Living room","ring":true,"bearing":-11.46218,"distance":1.107125,"arrivalYaw":2.53782,"arrivalPitch":-8,"aim":[-0.55,1.345,0.0],"surfaceM":3e-06,"correction":14}],"floorRuns":"ffffffffffa201b302b2020102af06ae07ac08ab09ab09aa0aaa0ba90c9e02070d06013b03621103023907591603032002160f0602491308031f01131b47140a021e01121c46150c021c02111c430101160d031a02111c35010b0301160f0318030f1d350503070116100515030d1f20051a0501171008110408231f061c030117110d0b2f1f071c1b1017012f1e081c1d0f461d0a1a210b481b0b080902290251190c0107010901290152180c028f150d019311a809ae01ffffffff82","seen":[[0,1.0],[1,1.1],[2,2.7],[8,3.7]],"open":[58,59,20,19,19,21,22,24,22,15,18,17,16,15,15,14,14,14,14,14,14,10,9,9,9,10,11,11,80,82,120,120,120,120,120,120,120,120,120,7,5,4,4,3,3,3,4,4,5,6,7,7,7,7,7,7,7,7,7,7,9,7,7,7,8,14,14,18,18,29,31,58]}];
 const scenes = SCENES;
 const finishes = [{"id":"pine","label":"Pine","suffix":""},{"id":"birch","label":"Birch","suffix":"-birch"}];
 let finishIdx = 0;
@@ -977,6 +1021,11 @@ let sceneLoaded = false;
 function imageURL(sc, small=false) {
   return 'img/' + sc.slug + finishes[finishIdx].suffix + (!small && use6144 && innerWidth > 1024 ? '-6144.jpg' : '-4096.jpg');
 }
+// The small picture of the look being shown. The start spot carries its own in the page.
+function spherePreview(sc) {
+  const suffix = finishes[finishIdx].suffix;
+  return sc.sphere && !suffix ? sc.sphere : 'img/' + sc.slug + suffix + '-sphere.webp';
+}
 function thumbURL(sc) { return 'img/' + sc.slug + finishes[finishIdx].suffix + '-thumb.jpg'; }
 function commitScene(idx) {
   shownFinish = finishIdx;
@@ -1012,19 +1061,38 @@ if (finishes.length > 1) {
 function markFinish(k) {
   finishIdx = k;
   document.querySelectorAll('#lightSwitch button').forEach((b, n) => b.setAttribute('aria-pressed', String(n === k)));
-  document.querySelectorAll('#strip img').forEach((img, n) => { img.src = thumbURL(scenes[n]); });
+  fillStrip();
 }
 function setFinish(k) {
-  if (k === finishIdx || !sceneLoaded || transitioning || covered()) return;
-  markFinish(k);
-  navigateToScene(active, null, { force: true }).then(afterScene);
+  if (!sceneLoaded || covered()) return;
+  // A move that is still running ends first.
+  soon(() => {
+    if (k === finishIdx || covered()) return;
+    markFinish(k);
+    navigateToScene(active, null, { force: true }).then(afterScene);
+  });
 }
 // A load that failed or was dropped by a drag leaves the old look on screen.
 function afterScene() {
   if (sceneLoaded && !transitioning && finishIdx !== shownFinish) markFinish(shownFinish);
 }
 // Inlined in the viewer closure. All internal angles are radians except graph bearings.
-const MOVE = Object.freeze({"turnMin": 120, "turnMax": 220, "turnMinDeg": 15, "turnMaxDeg": 45, "blend": 430, "push": 0.04, "offset": 15, "near": 20, "limit": 45, "pitch": -8, "group": 12, "surface": 0.1, "arrowDrift": 60, "touch": 44, "dim": 260, "firstFrameDeg": 1, "forward": 3, "flank": 1.5, "widePitch": -14, "tallPitch": -5});
+// A page may define before this code:
+//   tourSettings = {dockedMap: true}   the map stays open beside a usable view on wide screens
+//   spherePreview(scene)               the small picture of the look being shown (else scene.sphere)
+// Scene fields: x, y, z or h (eye), fz (floor), links, seated, sphere (hex, data: or file address),
+// seen [[scene index, metres], ...] and open (72 headings, whole decimetres).
+const MOVE = Object.freeze({
+  turnMin:70, turnMax:140, turnMinDeg:15, turnMaxDeg:45, dim:180,
+  nearMetres:2.5, farMetres:8, blendNear:260, blendFar:340, pushNear:.04, pushFar:.07,
+  offset:15, limit:45, pitch:-8, widePitch:-14, tallPitch:-5, forward:3, flank:1.5, flankDeg:20, least:2,
+  group:12, arrowDrift:60, touch:44,
+  ring:26, ringMetres:3.2, ringMin:12, dotMin:16, gapMouse:20, gapTouch:30,
+  reachMouse:22, reachTouch:30, horizon:3, pickMetres:1.5, pickShare:.3,
+  slopMouse:6, slopTouch:10, press:400, twice:300, twicePx:12,
+  walkCone:20, walkMin:1, walkMax:5, walkBest:3, aheadDeg:50, preload:2
+});
+const settings = typeof tourSettings==='undefined' ? {} : tourSettings;
 const wrap = v => Math.atan2(Math.sin(v), Math.cos(v));
 const smooth = t => t*t*(3-2*t);
 const clamp = (x,a,b) => Math.max(a,Math.min(x,b));
@@ -1041,7 +1109,7 @@ const coarse = matchMedia('(pointer: coarse)');
 const root = document.getElementById('hotspots');
 const bar = document.getElementById('loadingBar') || document.getElementById('loading');
 const historyStack = [];
-let pendingMove=null, standAt = null, motion = null, facing = null;
+let pendingMove=null, standAt = null, motion = null, facing = null, queue = [], resting = [];
 canvas.tabIndex = 0;
 root.setAttribute('role','navigation');
 root.setAttribute('aria-label','Nearby views');
@@ -1113,23 +1181,37 @@ function draw() {
   if (typeof updateWedge==='function') updateWedge();
   if (sceneLoaded && !motion) layout();
 }
-function arrival(link,fromYaw) {
+// The view on arrival, or null when nothing near the travel direction is open enough.
+function arrival(link,fromYaw,i) {
   if (Number.isFinite(link.arrivalYaw)) {
     return {yaw:fromYaw+wrap(link.arrivalYaw*RAD-fromYaw),pitch:link.arrivalPitch*RAD,zoom};
   }
-  const b=link.bearing*RAD;
-  const look=clamp(wrap(fromYaw-b)/RAD,-MOVE.offset,MOVE.offset);
-  const safe=link.safe;
-  let d=link.correction;
-  if (!d) {
-    // Keep a fractional look only between adjacent passing rays.
-    d=safe.includes(Math.floor(look)) && safe.includes(Math.ceil(look)) ? look :
-      safe.reduce((a,v)=>Math.abs(v-look)<Math.abs(a-look)?v:a);
+  const open=scenes[i].open;
+  if (!open) return null;
+  const turn=openTurn(open,link.bearing,wrap(fromYaw-link.bearing*RAD)/RAD);
+  if (turn===null) return null;
+  const heading=(link.bearing+turn)*RAD, blind=scenes[i].blind;
+  if (blind && Math.abs(wrap(heading-blind[0]*RAD))<=blind[1]*RAD) return null;
+  return {yaw:fromYaw+wrap(heading-fromYaw),pitch:walkPitch(),zoom};
+}
+function openTurn(open,bearing,look) {
+  const ahead=a=>{
+    const k=((a%360)+360)%360/5;
+    return Math.min(open[Math.floor(k)%72],open[Math.ceil(k)%72])/10;
+  };
+  const clear=t=>ahead(bearing+t)>=MOVE.forward &&
+    ahead(bearing+t-MOVE.flankDeg)>=MOVE.flank && ahead(bearing+t+MOVE.flankDeg)>=MOVE.flank;
+  const kept=clamp(look,-MOVE.offset,MOVE.offset), side=kept<0?-1:1;
+  if (clear(kept)) return kept;
+  let best=0;
+  for (let t=0;t<=MOVE.limit;t+=5) for (const turn of [side*t,-side*t]) {
+    if (clear(turn)) return turn;
+    if (ahead(bearing+turn)>ahead(bearing+best)) best=turn;
   }
-  return {yaw:fromYaw+wrap(b+d*RAD-fromYaw),pitch:walkPitch(),zoom};
+  return ahead(bearing+best)>=MOVE.least ? best : null;
 }
 function snapshot() { return {i:active,yaw,pitch,zoom,standAt}; }
-function isPose(i) { return ['Sofa','Chair','Bed'].includes(scenes[i].name); }
+function isPose(i) { return scenes[i].seated ?? ['Sofa','Chair','Bed'].includes(scenes[i].name); }
 function openSmallTour(initial) {
   const q=new URLSearchParams(location.search);
   const found=scenes.findIndex(s=>[s.name,s.slug,s.key,s.label].some(x=>x && x===q.get('spot')));
@@ -1145,10 +1227,28 @@ function openSmallTour(initial) {
   navigateToScene(i,null,{restore:pose});
 }
 function back() {
-  const last=historyStack.at(-1);
-  if (last) navigateToScene(last.i,null,{restore:last,back:true});
+  soon(()=>{
+    const last=historyStack.at(-1);
+    if (last) navigateToScene(last.i,null,{restore:last,back:true});
+  });
 }
 function follow(link) { if (!covered()) navigateToScene(sceneMap.get(link.name),null,{link}); }
+// A command during a move ends that move at once. Before its picture is here, the command waits for it.
+function finishMove() {
+  if (!motion) return;
+  cancelAnimationFrame(motion.raf);
+  settle();
+}
+function soon(command) {
+  finishMove();
+  if (transitioning) queue.push(command);
+  else command();
+}
+function rest() {
+  transitioning=false;
+  const waiting=resting.splice(0);
+  if (waiting.length) requestAnimationFrame(()=>waiting.forEach(go=>go()));
+}
 function loading(on) {
   if (bar.id==='loadingBar') bar.classList.toggle('active',on);
   else {
@@ -1156,51 +1256,160 @@ function loading(on) {
     bar.classList.toggle('travelLoad',sceneLoaded);
   }
 }
-async function decode(url) {
+async function decode(url,job) {
   const img=new Image();
+  if (job) job.img=img;
+  else img.fetchPriority='high';
   img.src=url;
   await img.decode();
   return img;
 }
+// A texture may change hands twice while an earlier download is still in flight.
+const upgrades=new WeakMap();
+function drop(texture) {
+  const job=upgrades.get(texture);
+  upgrades.delete(texture);
+  if (job?.img) job.img.src='';
+}
+function previewSource(scene) { return typeof spherePreview==='function' ? spherePreview(scene) : scene.sphere; }
+const isAddress=source=>/[:./]/.test(source.slice(0,64));
+async function previewImage(scene) {
+  const source=previewSource(scene);
+  if (!source) throw Error('No preview');
+  if (isAddress(source)) return decode(source);
+  const bytes=new Uint8Array(source.length/2);
+  for (let j=0;j<bytes.length;j++) bytes[j]=parseInt(source.slice(j*2,j*2+2),16);
+  const url=URL.createObjectURL(new Blob([bytes],{type:'image/webp'}));
+  try { return await decode(url); }
+  finally { URL.revokeObjectURL(url); }
+}
+function upload(unit,texture,img) {
+  gl.activeTexture(unit);
+  gl.bindTexture(gl.TEXTURE_2D,texture);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);
+  if (gl.getError()!==gl.NO_ERROR) throw Error('Texture upload failed');
+}
+function showQuality() {
+  const job=upgrades.get(currentTexture);
+  loading(!!job && !job.failed);
+  retry.hidden=!job?.failed;
+  if (job?.failed) retry.onclick=()=>refine(currentTexture,active);
+}
+async function refine(texture,i) {
+  drop(texture);
+  const job={failed:false};
+  upgrades.set(texture,job);
+  if (!transitioning) { showQuality(); layout(); }
+  for (const url of new Set([imageURL(scenes[i]),imageURL(scenes[i],true)])) {
+    try {
+      const img=await decode(url,job);
+      // A large upload takes longer than a frame, so it waits for the end of a move.
+      while (transitioning && upgrades.get(texture)===job) await new Promise(go=>resting.push(go));
+      if (upgrades.get(texture)!==job) return;
+      upload(texture===currentTexture ? gl.TEXTURE0 : gl.TEXTURE1,texture,img);
+      upgrades.delete(texture);
+      if (texture===currentTexture) { showQuality(); draw(); preload(); }
+      return;
+    } catch(err) {
+      if (upgrades.get(texture)!==job) return;
+    }
+  }
+  job.failed=true;
+  if (texture===currentTexture && !transitioning) { showQuality(); layout(); }
+}
+// Downloads for likely next moves. They go to the browser cache only and stop when the visitor leaves.
+const fetched=new Set();
+let ahead=null;
+function stopPreload(url) {
+  if (ahead?.url && ahead.url!==url) ahead.stop.abort();
+  ahead=null;
+}
+async function preload() {
+  const line=navigator.connection;
+  if (ahead || transitioning || !sceneLoaded || upgrades.has(currentTexture) || location.protocol==='file:' ||
+      line?.saveData || /[23]g/.test(line?.effectiveType || '')) return;
+  ahead={stop:new AbortController(),url:null,left:MOVE.preload,busy:true};
+  const job=ahead;
+  for (const e of targets()) {
+    const url=previewSource(scenes[e.i]);
+    if (url && isAddress(url) && !url.startsWith('data:') && !await store(job,url)) return;
+  }
+  job.busy=false;
+  preloadPictures();
+}
+async function store(job,url) {
+  if (fetched.has(url)) return true;
+  job.url=url;
+  try {
+    const answer=await fetch(url,{priority:'low',signal:job.stop.signal});
+    await answer.arrayBuffer();
+    if (answer.ok) fetched.add(url);
+  } catch(err) {}
+  job.url=null;
+  return ahead===job;
+}
+async function preloadPictures() {
+  const job=ahead;
+  if (!job || job.busy) return;
+  job.busy=true;
+  while (job.left) {
+    const wanted=e=>e && !fetched.has(imageURL(scenes[e.i]));
+    const next=wanted(lit) ? lit : targets().find(e=>wanted(e) && angularDistance(e.link)<=MOVE.aheadDeg*RAD);
+    if (!next) break;
+    job.left--;
+    if (!await store(job,imageURL(scenes[next.i]))) return;
+  }
+  job.busy=false;
+}
 async function navigateToScene(i,angle=null,opts={}) {
-  if (transitioning || !scenes[i] || (sceneLoaded && !opts.force && covered(opts.panel))) return;
+  if (!scenes[i] || (sceneLoaded && !opts.force && covered(opts.panel))) return;
+  if (transitioning) {
+    if (opts.force) return;
+    finishMove();
+    queue=[];
+  }
   transitioning=true;
+  stopPreload(imageURL(scenes[i]));
   const request=pendingMove={panel:opts.panel,force:opts.force};
   stopFacing();
   if (sceneLoaded && i!==active && typeof closeDuskTip==='function') closeDuskTip();
   retry.hidden=true;
   loading(true);
-  let url=imageURL(scenes[i]),img;
+  let url=imageURL(scenes[i]),img,preview=true;
   try {
-    try { img=await decode(url); }
+    try { img=await previewImage(scenes[i]); }
     catch(err) {
-      const fallback=imageURL(scenes[i],true);
-      if (fallback===url) throw err;
-      url=fallback;
-      img=await decode(url);
+      preview=false;
+      try { img=await decode(url); }
+      catch(error) { url=imageURL(scenes[i],true); img=await decode(url); }
     }
     if (request!==pendingMove) return;
-    gl.activeTexture(gl.TEXTURE1);
-    gl.bindTexture(gl.TEXTURE_2D,spareTexture);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);
-    if (gl.getError()!==gl.NO_ERROR) throw Error('Texture upload failed');
+    drop(spareTexture);
+    upload(gl.TEXTURE1,spareTexture,img);
   } catch(err) {
     if (request!==pendingMove) return;
+    queue=[];
+    rest();
+    showQuality();
     loading(false);
-    transitioning=false;
     retry.hidden=false;
     retry.onclick=()=>navigateToScene(i,angle,opts);
     layout();
     return;
   }
-  loading(false);
-  const from=snapshot(), onFoot=opts.link?.kind==='walk' && !isPose(active) && !isPose(i);
-  const end=opts.restore || (opts.force ? from : onFoot ? arrival(opts.link,from.yaw) :
-    angle!==null ? {yaw:angle,pitch:opts.pitch??0,zoom:1} : preset(i));
+  if (preview) refine(spareTexture,i);
+  else loading(false);
+  const from=snapshot(), link=opts.link;
+  const onFoot=link?.kind==='walk' && !isPose(i) ? arrival(link,from.yaw,i) : null;
+  const end=opts.restore || (opts.force ? from : onFoot ||
+    (angle!==null ? {yaw:angle,pitch:opts.pitch??0,zoom:1} : preset(i)));
   // A long walk turn uses the step fade, but keeps the walk arrival and zoom.
-  const walk=onFoot && !longTurn(end.yaw-from.yaw);
+  const walk=!!onFoot && !isPose(active) && !longTurn(end.yaw-from.yaw);
+  const span=clamp((metres(i)-MOVE.nearMetres)/(MOVE.farMetres-MOVE.nearMetres),0,1);
   motion={i,url,from,end,opts,walk,assist:true,mix:0,scale:1,light:1,
+          blend:MOVE.blendNear+(MOVE.blendFar-MOVE.blendNear)*span,
+          push:MOVE.pushNear+(MOVE.pushFar-MOVE.pushNear)*span,
           turnMs:walk ? turnDuration(end.yaw-from.yaw) : 0, start:walk ? null : performance.now()};
   [currentTexture,spareTexture]=[spareTexture,currentTexture];
   gl.activeTexture(gl.TEXTURE0);
@@ -1208,7 +1417,7 @@ async function navigateToScene(i,angle=null,opts={}) {
   gl.activeTexture(gl.TEXTURE1);
   gl.bindTexture(gl.TEXTURE_2D,spareTexture);
   root.hidden=true;
-  if (!sceneLoaded || reduced.matches) return settle();
+  if (!sceneLoaded || reduced.matches || queue.length) return settle();
   draw();
   motion.ready=performance.now();
   motion.raf=requestAnimationFrame(advanceMove);
@@ -1230,10 +1439,10 @@ function advanceMove(now) {
     // One clock keeps a refresh spanning the turn end from delaying the blend.
     const rotation=m.turnMs ? smooth(Math.min(1,elapsed/m.turnMs)) : 1;
     yaw=m.from.yaw+(m.end.yaw-m.from.yaw)*rotation;
-    const t=clamp((elapsed-m.turnMs)/MOVE.blend,0,1);
+    const t=clamp((elapsed-m.turnMs)/m.blend,0,1);
     m.mix=smooth(t);
     pitch=m.from.pitch+(m.end.pitch-m.from.pitch)*m.mix;
-    m.scale=1+MOVE.push*Math.sin(Math.PI*t)**2;
+    m.scale=1+m.push*Math.sin(Math.PI*t)**2;
     if(t===1) return settle();
   } else {
     if (fadeFrame(m,now,()=>{
@@ -1268,22 +1477,29 @@ function settle() {
   if (assist) ({yaw,pitch,zoom}=end);
   if (opts.restore && 'standAt' in end) standAt=end.standAt;
   else if (!isPose(i)) standAt=null;
-  else if (!first && !isPose(active)) standAt=from;
-  else if (!standAt) {
-    const n=sceneMap.get(scenes[i].links.find(l=>l.kind==='stand')?.name ?? (scenes[i].name==='Bed'?'Bedroom':'Living room'));
-    standAt={i:n,...preset(n),standAt:null};
+  else if (!(opts.link?.kind==='pose' && isPose(active) && standAt)) {
+    // Moving between seats keeps the view from before sitting down.
+    const n=sceneMap.get(scenes[i].links.find(l=>l.kind==='stand').name);
+    standAt=opts.link?.kind==='pose' && active===n ? from : {i:n,...preset(n),standAt:null};
   }
   active=i;
   commitScene(i,url,from.i);
   sceneLoaded=true;
   motion=null;
-  transitioning=false;
+  drop(spareTexture);
+  rest();
+  showQuality();
   setFov();
   root.hidden=covered();
   rebuild();
   draw();
   if (!first && !opts.force && !covered()) canvas.focus({preventScroll:true});
   if (typeof afterScene==='function') afterScene();
+  if (covered()) queue=[];
+  const next=queue.shift();
+  if (next) next();
+  else if (first) requestAnimationFrame(preload);
+  else preload();
 }
 function stopFacing() {
   const dimmed=facing && facing.light<1;
@@ -1302,9 +1518,10 @@ function manual() {
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,currentTexture);
     gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,spareTexture);
     motion=null;
+    drop(spareTexture);
   }
-  pendingMove=null;transitioning=false;loading(false);root.hidden=covered();
-  setFov();draw();
+  pendingMove=null;queue=[];rest();showQuality();root.hidden=covered();
+  setFov();draw();preload();
   if (typeof afterScene==='function') afterScene();
 }
 let pinchDistance=0;
@@ -1313,8 +1530,24 @@ function clearViewGesture() {
   drag=null;
   pinching=false;
   pinchDistance=0;
+  light(null);
   canvas.style.cursor='grab';
   stopFacing();
+}
+let pointer=null,lastTap=null;
+// A short press that stays in place goes to the spot the pointer chose.
+function tap(e,press) {
+  const x=e.clientX,y=e.clientY;
+  if (!sceneLoaded || covered() || press.moved || press.button || e.timeStamp-press.at>MOVE.press) return;
+  const again=lastTap && e.timeStamp-lastTap.at<MOVE.twice && Math.hypot(x-lastTap.x,y-lastTap.y)<MOVE.twicePx;
+  lastTap={x,y,at:e.timeStamp};
+  if (again) return;
+  if (motion) {
+    finishMove();
+    const under=document.elementFromPoint(x,y)?.closest('#hotspots button');
+    if (under) return under.click();
+  }
+  pick(x,y,e.pointerType==='touch')?.select();
 }
 function installViewControls() {
   canvas.addEventListener('pointerdown', e => {
@@ -1327,12 +1560,26 @@ function installViewControls() {
       return;
     }
     try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
-    drag = { x: e.clientX, y: e.clientY, pointer: e.pointerId };
+    drag = { x: e.clientX, y: e.clientY, pointer: e.pointerId, x0: e.clientX, y0: e.clientY,
+             at: e.timeStamp, button: e.button, moved: false };
     canvas.style.cursor = 'grabbing';
   });
 
+  function beyond(e) {
+    return Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > (e.pointerType === 'touch' ? MOVE.slopTouch : MOVE.slopMouse);
+  }
+  canvas.addEventListener('pointerleave', () => { pointer = null; if (!drag) light(null); });
   canvas.addEventListener('pointermove', e => {
+    pointer = e.pointerType === 'touch' ? null : { x: e.clientX, y: e.clientY };
+    if (!drag) hover();
     if (!drag || pinching || drag.pointer !== e.pointerId || covered()) return;
+    if (!drag.moved && beyond(e)) {
+      drag.moved = true;
+      light(null);
+      canvas.style.cursor = 'grabbing';
+    }
+    // A still press during a move may become a tap on the next picture.
+    if (!drag.moved && transitioning) return;
     if (e.movementX || e.movementY || e.pointerType==='touch') manual();
     const dx = e.clientX - drag.x;
     const dy = e.clientY - drag.y;
@@ -1347,8 +1594,12 @@ function installViewControls() {
 
   function endDrag(e) {
     if (drag && drag.pointer === e.pointerId) {
+      const press = drag;
+      press.moved ||= beyond(e);
       drag = null;
       canvas.style.cursor = 'grab';
+      if (e.type === 'pointerup') tap(e, press);
+      hover();
     }
   }
   canvas.addEventListener('pointerup', endDrag);
@@ -1395,10 +1646,12 @@ function installViewControls() {
   }, { passive: false });
 
   function endPinch(e) {
+    // The press is already handled. Stop a second click on a control that has just appeared here.
+    if (e.type === 'touchend' && e.cancelable) e.preventDefault();
     pinchDistance = 0;
     if (!e.touches || e.touches.length === 0) pinching = false;
   }
-  canvas.addEventListener('touchend', endPinch);
+  canvas.addEventListener('touchend', endPinch, { passive: false });
   canvas.addEventListener('touchcancel', endPinch);
 
   window.addEventListener('keydown', e => {
@@ -1454,14 +1707,19 @@ window.addEventListener('keydown',e=>{
     if (e.key==='Backspace' && e.target!==canvas && !root.contains(e.target)) return;
     if (covered()) { e.preventDefault();e.stopImmediatePropagation();return; }
     e.preventDefault();e.stopImmediatePropagation();
-    if (transitioning || e.repeat || !sceneLoaded) return;
-    if (!go) return back();
-    const walks=scenes[active].links.filter(l=>l.kind==='walk');
-    if (standAt) return navigateToScene(standAt.i,null,{restore:standAt});
-    const choices=walks.length?walks:scenes[active].links.filter(l=>l.kind==='step');
-    if (choices.length) follow(choices.sort((a,b)=>angularDistance(a)-angularDistance(b))[0]);
+    if (e.repeat || !sceneLoaded) return;
+    if (go) soon(forward);
+    else back();
   } else if (e.key.startsWith('Arrow') && !covered()) manual();
 },true);
+function forward() {
+  if (standAt) return navigateToScene(standAt.i,null,{restore:standAt});
+  const ahead=targets().filter(e=>angularDistance(e.link)<=MOVE.walkCone*RAD && e.plan>=MOVE.walkMin && e.plan<=MOVE.walkMax);
+  if (ahead.length) return ahead.sort((a,b)=>Math.abs(a.plan-MOVE.walkBest)-Math.abs(b.plan-MOVE.walkBest))[0].select();
+  const links=scenes[active].links, walks=links.filter(l=>l.kind==='walk');
+  const choices=walks.length?walks:links.filter(l=>l.kind==='step');
+  if (choices.length) follow(choices.sort((a,b)=>angularDistance(a)-angularDistance(b))[0]);
+}
 function angularDistance(l) { return Math.abs(wrap(l.bearing*RAD-yaw)); }
 
 
@@ -1470,7 +1728,7 @@ function button(cls,label,fn) {
   b.type='button'; b.className='mv '+cls;
   b.setAttribute('aria-label',label);
   b.textContent=label;
-  b.onclick=event=>{ if (!covered() && !transitioning) fn?.(event); };
+  b.onclick=event=>{ if (!covered()) fn?.(event); };
   root.append(b);
   return b;
 }
@@ -1480,41 +1738,167 @@ const retry=button('action','Retry');
 const inset=document.createElement('span');
 inset.className='mvInsets';
 root.append(inset);
-let entries=[],expanded=null,leaveTimer=0;
+let entries=[],distant=[],lit=null,expanded=null,leaveTimer=0;
+const floorOf=s=>s.fz??0, eyeOf=s=>s.z??s.h;
+function metres(i) { const a=scenes[active],b=scenes[i]; return Math.hypot(b.x-a.x,b.y-a.y); }
+// Every spot a floor click or a forward key may choose, nearest first.
+function targets() { return [...entries,...distant].filter(e=>e.floor).sort((a,b)=>a.d-b.d); }
 function highlight(link,on) {
-  for (const e of entries) if (e.link===link || e.members?.includes(link))
-    for (const b of [e.ring,e.arrow]) b?.classList.toggle('lit',on);
+  for (const e of [...entries,...distant]) if (e.link===link || e.members?.includes(link)) {
+    e.arrow?.classList.toggle('lit',on);
+    if (e.link!==link) continue;
+    e.ring?.classList.toggle('lit',on);
+    showRing(e);
+  }
+}
+// A ring hidden only because another one is close shows while it is the chosen one.
+function showRing(e) {
+  if (!e.ring) return;
+  const on=e.ring.classList.contains('lit');
+  e.ring.hidden=!(e.shown || (e.spaced && on));
+  if (e.ring.hidden || !on) return;
+  const half=(textWidth(e.link.label)+18)/2, x=e.at[0];
+  e.ring.style.setProperty('--shift',clamp(x,half+6,Math.max(half+6,innerWidth-half-6))-x+'px');
+}
+function light(e) {
+  if (!e) caption.hidden=true;
+  if (e===lit) return;
+  if (lit) highlight(lit.link,false);
+  lit=e;
+  if (e) highlight(e.link,true);
+  canvas.dataset.to=e ? e.link.name : '';
+  if (e) preloadPictures();
+}
+// A destination can be outside the crop, under the map or part of a folded group.
+const caption=document.createElement('span');
+caption.className='floorCaption';
+caption.hidden=true;
+root.append(caption);
+function hover() {
+  if (drag) return;
+  light(pointer && sceneLoaded && !motion && !covered() ? pick(pointer.x,pointer.y,false) : null);
+  canvas.style.cursor=lit ? 'pointer' : 'grab';
+  caption.hidden=true;
+  if (lit && pointer) {
+    const named=lit.arrow && !lit.arrow.hidden && lit.arrow.dataset.to===lit.link.name;
+    if (!named && (!lit.ring || lit.ring.hidden || !lit.ring.lastChild.getClientRects().length)) {
+      caption.textContent=lit.link.label;
+      caption.hidden=false;
+      const half=caption.offsetWidth/2;
+      caption.style.left=clamp(pointer.x,half+6,innerWidth-half-6)+'px';
+      caption.style.top=(pointer.y>68 ? pointer.y-60 : pointer.y+16)+'px';
+    }
+  }
+}
+// The one rule for hover, click and tap: a ring under the pointer, else the spot nearest the floor there.
+// Each two-degree cell records whether the viewing ray reaches open floor first.
+// Alternating hidden and open runs are stored as hex bytes. 255 continues a run.
+const floorMasks=new WeakMap();
+function openFloor(scene,heading,rise) {
+  if (!scene.floorRuns) return true;
+  let mask=floorMasks.get(scene);
+  if (!mask) {
+    mask=new Uint8Array(180*45);
+    let start=0,end=0,on=false;
+    for (let i=0;i<scene.floorRuns.length;i+=2) {
+      const n=parseInt(scene.floorRuns.slice(i,i+2),16);
+      end+=n;
+      if (n===255) continue;
+      if (on) mask.fill(1,start,end);
+      start=end;
+      on=!on;
+    }
+    floorMasks.set(scene,mask);
+  }
+  const col=Math.floor(((heading/RAD%360+360)%360)/2);
+  return mask[Math.min(44,Math.floor(-rise/RAD/2))*180+col];
+}
+function pick(x,y,touch) {
+  let best=null,least=touch ? MOVE.reachTouch : MOVE.reachMouse;
+  for (const e of [...entries,...distant]) if (e.ring && e.shown) {
+    const gap=Math.hypot(e.at[0]-x,e.at[1]-y);
+    if (gap<=least) { best=e; least=gap; }
+  }
+  if (best) return best;
+  const [heading,rise]=viewRay(x,y);
+  if (rise>-MOVE.horizon*RAD || !openFloor(scenes[active],heading,rise)) return null;
+  const s=scenes[active];
+  least=Infinity;
+  for (const e of targets()) {
+    const to=scenes[e.i], height=eyeOf(s)-floorOf(to);
+    if (height<=0) continue;
+    const plan=height/Math.tan(-rise), reach=height/Math.sin(-rise);
+    const gap=Math.hypot(s.x+plan*Math.sin(heading)-to.x,s.y+plan*Math.cos(heading)-to.y);
+    if (gap<least && gap<=Math.max(MOVE.pickMetres,MOVE.pickShare*reach)) { best=e; least=gap; }
+  }
+  return best;
+}
+// The heading and rise of the view through a pixel, as in the fragment shader.
+function viewRay(x,y) {
+  const unit=2*projRc/Math.hypot(innerWidth,innerHeight);
+  const vx=(x-innerWidth/2)*unit, vy=(innerHeight/2-y)*unit, r=Math.hypot(vx,vy);
+  const k=r*r/((projS+1)**2);
+  const dc=k*k*projS*projS-(k+1)*(k*projS*projS-1);
+  const c=(-k*projS+Math.sqrt(Math.max(dc,0)))/(k+1);
+  const sn=r>1e-6 ? Math.sqrt(Math.max(1-c*c,0))/r : 0;
+  const up=vy*sn*Math.cos(pitch)+c*Math.sin(pitch);
+  const on=c*Math.cos(pitch)-vy*sn*Math.sin(pitch);
+  return [yaw+Math.atan2(vx*sn,on),Math.asin(clamp(up,-1,1))];
 }
 function bind(b,link) {
   b.dataset.to=link.name;
   for (const ev of ['pointerenter','focus','pointerleave','blur'])
     b.addEventListener(ev,()=>highlight(link,ev==='pointerenter'||ev==='focus'));
 }
+function floorRing(e,seen) {
+  const to=scenes[e.i];
+  e.far=true;
+  e.d=seen;
+  e.aim=[to.x,to.y,floorOf(to)];
+  e.ring=button('floor far',e.link.label,e.select);
+  e.ring.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/></svg><span></span>';
+  e.ring.lastChild.textContent=e.link.label;
+  e.size=clamp(MOVE.ring*MOVE.ringMetres/seen,MOVE.ringMin,MOVE.ring);
+  e.ring.style.setProperty('--diameter',e.size+'px');
+  e.ring.classList.toggle('plain',e.size<MOVE.dotMin);
+  bind(e.ring,e.link);
+}
 function rebuild() {
-  for (const e of entries) { e.arrow.remove(); e.ring?.remove(); }
+  light(null);
+  for (const e of [...entries,...distant]) { e.arrow?.remove(); e.ring?.remove(); }
   expanded=null;
-  const links=scenes[active].links;
+  const here=scenes[active], links=here.links;
+  const seen=new Map((here.seen || []).filter(([i])=>i!==active && !isPose(i)));
   const standing=links.find(link=>link.kind==='stand');
   if (standing) stand.dataset.to=standing.name;
   else delete stand.dataset.to;
-  entries=links.filter(link=>link.kind!=='stand').map(link=>{
-    const e={link};
-    if (link.ring) {
-      const glyph=link.kind==='pose' ? (link.name==='Bed'?
-        '<circle cx="4" cy="9" r="2"/><path d="M8 10l4 2h8M2 15h20M2 8v10M22 13v5"/>':
-        '<circle cx="10" cy="4" r="2"/><path d="M9 8l1 6h7l2 7M5 9l2 9h8"/>') :
+  entries=links.filter(link=>link.kind!=='stand' || link.aim).map(link=>{
+    const i=sceneMap.get(link.name), to=scenes[i], plan=metres(i);
+    const e={link,i,plan,d:seen.get(i) ?? Math.hypot(plan,eyeOf(here)-floorOf(to))};
+    e.floor=link.kind==='walk' || seen.has(i);
+    const action=(link.kind==='pose' || link.kind==='stand') && !!link.aim;
+    e.select=link.kind==='stand' ? ()=>navigateToScene(standAt.i,null,{restore:standAt}) : ()=>follow(link);
+    if (link.ring || action) {
+      const glyph=link.kind==='stand' ? '<circle cx="12" cy="4" r="2"/><path d="M12 8v7m-6-3 6-4 6 4M8 22l4-7 4 7"/>' :
+        link.kind==='pose' ? (link.name==='Bed' ?
+          '<circle cx="4" cy="9" r="2"/><path d="M8 10l4 2h8M2 15h20M2 8v10M22 13v5"/>' :
+          '<circle cx="10" cy="4" r="2"/><path d="M9 8l1 6h7l2 7M5 9l2 9h8"/>') :
+        link.treadRadius?'<path d="M5 16l7-8 7 8"/>' :
         link.throughDoor?'<path d="M6 15l6-6 6 6"/>':'<circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>';
-      e.ring=button('floor',link.label,()=>follow(link));
-      e.ring.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+glyph+'</svg>';
+      e.aim=link.aim;
+      e.ring=button(action && !link.ring?'figure':'floor',link.label,e.select);
+      if (link.treadRadius) e.ring.classList.add('tread');
+      e.ring.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+glyph+'</svg><span></span>';
+      e.ring.lastChild.textContent=link.label;
       bind(e.ring,link);
-    }
+    } else if (seen.has(i)) floorRing(e,seen.get(i));
     e.arrow=button('direction',link.label,ev=>{
       if (e.side) {
         if (ev.target.tagName==='SMALL' && e.members.length>1) return expand(e);
         return face(link);
       }
       if (e.members.length>1 && expanded!==e) { expand(e);return; }
-      if (e.members.length===1) follow(link);
+      if (e.members.length===1) e.select();
     });
     e.arrow.innerHTML='<i></i><span></span><small></small>';
     bind(e.arrow,link);
@@ -1524,6 +1908,16 @@ function rebuild() {
     e.arrow.onfocus=()=>{ if (e.members.length>1 && e.arrow.matches(':focus-visible')) expand(e); };
     return e;
   });
+  distant=[...seen].filter(([i])=>!entries.some(e=>e.i===i)).map(([i,d])=>{
+    const to=scenes[i];
+    const link={name:to.name,label:to.label ?? to.name,kind:'walk',bearing:Math.atan2(to.x-here.x,to.y-here.y)/RAD};
+    const e={link,i,plan:metres(i),floor:true,select:()=>follow(link)};
+    floorRing(e,d);
+    return e;
+  });
+  // Keyboard order: nearest first.
+  for (const e of [...entries,...distant].sort((a,b)=>a.d-b.d))
+    root.append(...[e.ring,e.arrow].filter(Boolean));
 }
 function expand(e) {
   clearTimeout(leaveTimer);
@@ -1541,9 +1935,9 @@ canvas.addEventListener('pointerdown',()=>{ if (expanded) expand(null); });
 window.addEventListener('keydown',e=>{if (e.key==='Escape' && expanded) expand(null);});
 root.addEventListener('focusout',e=>{ if (expanded && e.relatedTarget && !root.contains(e.relatedTarget)) expand(null); });
 
-// Exact inverse of the viewer's radial projection. No screen-space shifts for rings.
-function floorPoint(link) {
-  const s=scenes[active], [x,y,z]=link.aim;
+// Exact inverse of the viewer's radial projection for points in the room.
+function floorPoint(e,[x,y,z]=e.aim) {
+  const s=scenes[active];
   const r=Math.atan2(x-s.x,y-s.y)-yaw;
   const p=Math.atan2(z-(s.z??s.h),Math.hypot(x-s.x,y-s.y));
   const dx=Math.sin(r)*Math.cos(p);
@@ -1557,12 +1951,12 @@ const measure=document.createElement('canvas').getContext('2d');
 measure.font='550 11px system-ui,sans-serif';
 function textWidth(label) {return measure.measureText(label).width;}
 // A dialog blocks every route. Only the foreground navigation panel can
-// accept its own selections. A wide, docked map does not cover the tour.
+// accept its own selections.
 const dialogs='.ov:not([hidden]),#help.show,dialog[open],[role=dialog]:not(#help,[hidden],[aria-hidden=true],dialog),[aria-modal=true]:not([hidden],[aria-hidden=true])';
 function cover() {
   if (document.querySelector(dialogs)) return 'dialog';
   if (document.querySelector('#menuPanel:not([hidden])')) return 'menuPanel';
-  if (innerWidth<720 && document.querySelector('#mapPanel:not([hidden])')) return 'mapPanel';
+  if (!(settings.dockedMap && innerWidth>=720) && document.querySelector('#mapPanel:not([hidden])')) return 'mapPanel';
   return null;
 }
 function covered(panel) {
@@ -1586,7 +1980,7 @@ function layout() {
   if (motion) return;
   const blocked=covered();
   root.hidden=blocked;root.inert=blocked;
-  if (blocked) {expanded=null;return;}
+  if (blocked) {expanded=null;light(null);return;}
   const w=innerWidth,h=innerHeight, safe=inset.getBoundingClientRect();
   const left=safe.left+6,right=safe.right-6,top=safe.top+6,bottom=safe.bottom-6;
   const taken=[];
@@ -1639,13 +2033,31 @@ function layout() {
     }
     return null;
   }
+  // The nearest direction to the view leads each group.
   const ordered=entries.slice().sort((a,b)=>angularDistance(a.link)-angularDistance(b.link));
-  for (const e of ordered) if (e.ring) {
-    const pt=floorPoint(e.link);
-    const radius=MOVE.touch/2;
-    if (pt && fits(...pt,radius,radius)) put(e.ring,...pt,radius,radius);
-    else e.ring.hidden=true;
+  const near=[...entries].filter(e=>e.ring && !e.far).sort((a,b)=>a.d-b.d);
+  const far=[...entries,...distant].filter(e=>e.far).sort((a,b)=>a.d-b.d);
+  const placed=[], gap=coarse.matches?MOVE.gapTouch:MOVE.gapMouse, radius=MOVE.touch/2;
+  // A ring stays on its true floor point. It is hidden under a control or beside a nearer ring.
+  function setRing(e,room) {
+    const pt=e.at=floorPoint(e);
+    const free=!!pt && fits(...pt,room,room);
+    e.spaced=free && placed.some(q=>Math.hypot(q[0]-pt[0],q[1]-pt[1])<gap);
+    e.shown=free && !e.spaced;
+    if (e.shown) placed.push(pt);
+    if (free) { e.ring.style.left=pt[0]+'px';e.ring.style.top=pt[1]+'px'; }
+    showRing(e);
   }
+  for (const e of near) {
+    setRing(e,radius);
+    if (e.shown && e.link.treadRadius) {
+      const [x,y,z]=e.aim, r=e.link.treadRadius;
+      const edge=floorPoint(e,[x+r*Math.cos(yaw),y-r*Math.sin(yaw),z]);
+      const diameter=2*Math.hypot(edge[0]-e.at[0],edge[1]-e.at[1]);
+      e.ring.style.setProperty('--diameter',Math.min(MOVE.ring,diameter)+'px');
+    }
+  }
+  for (const [x,y] of placed) taken.push({ring:true,left:x-radius,right:x+radius,top:y-radius,bottom:y+radius});
   const groups=[],sides={left:[],right:[]};
   for (const e of ordered) {
     e.placed=false;
@@ -1687,7 +2099,7 @@ function layout() {
       // On short screens allow a centered group to stack above floor rings.
       const pos=arrowPosition(e.x,half,false) ||
         ((children.includes(e) || Math.abs(e.rel)<MOVE.group*RAD) && arrowPosition(e.x,half,true));
-      if (pos) {put(b,...pos,half,36);e.placed=true;}
+      if (pos) {put(b,...pos,half,36);e.placed=true;e.box=taken.at(-1);}
       else e.side=e.rel<0?'left':'right';
     }
     const side=e.side;
@@ -1696,7 +2108,7 @@ function layout() {
     const tag=b.children[1];
     tag.textContent=label;
     b.children[2].textContent=count>1?'+'+(count-1):'';
-    b.className='mv direction '+(side||'')+(named?' named':'')+(children.includes(e)?' option':'');
+    b.className='mv direction '+(side||'')+(named?' named':'')+(children.includes(e)?' option':'')+(b.classList.contains('lit')?' lit':'');
     b.setAttribute('aria-label',side?'Turn toward '+label:count>1?e.members.map(l=>l.label).join(', '):label);
     b.dataset.targets=JSON.stringify(e.members.map(l=>l.name));
     b.style.setProperty('--angle',(side?(side==='left'?-90:90):e.rel/RAD)+'deg');
@@ -1705,7 +2117,17 @@ function layout() {
     if (side) e.placed=place(b,side==='left'?left+a:right-a,h*.45,a,MOVE.touch/2,true);
   }
   for (const e of ordered) if (!e.placed) e.arrow.hidden=true;
-
+  // The arrow already names its exit. Otherwise the ring does.
+  for (const e of near) e.ring.classList.toggle('named',!e.placed || !!e.side || e.members.length>1);
+  // Far rings use the room the controls really cover. The spacing rule handles the rings above.
+  for (let n=taken.length;n--;) if (taken[n].ring) taken.splice(n,1);
+  for (const e of groups) if (e.placed && !e.side) {
+    const box=e.box, x=(box.left+box.right)/2, y=box.bottom-36, half=(textWidth(e.link.label)+14)/2;
+    Object.assign(box,{left:x-radius,right:x+radius,top:y-radius,bottom:y+radius});
+    if (e.arrow.classList.contains('named')) taken.push({left:x-half,right:x+half,top:y-36,bottom:y-14});
+  }
+  for (const e of far) setRing(e,e.size/2+2);
+  hover();
 }
 const obstacles=new ResizeObserver(syncNavigation);
 const changes=new MutationObserver(syncNavigation);
@@ -1722,7 +2144,6 @@ for (const el of document.querySelectorAll('.ov,dialog,[role=dialog],[aria-modal
   changes.observe(el,{attributes:true,attributeFilter:['hidden','open','class','style','aria-expanded','aria-hidden','aria-modal']});
 }
 previous.hidden=stand.hidden=retry.hidden=true;
-
 
 
 function resize() {
@@ -1750,10 +2171,20 @@ SCENES.forEach((sc, i) => {
   b.dataset.name = sc.name;
   b.setAttribute('aria-label', sc.label);
   b.setAttribute('aria-current', i === 0 ? 'true' : 'false');
-  b.innerHTML = '<img src="img/' + sc.slug + '-thumb.jpg" alt="" width="320" height="180"><span>' + sc.label + '</span>';
+  b.innerHTML = '<img fetchpriority="low" alt="" width="320" height="180"><span>' + sc.label + '</span>';
   b.addEventListener('click', () => navigateToScene(i));
   stripEl.appendChild(b);
 });
+// Leave a connection free for a requested panorama, even on the first tap.
+let stripVersion = 0;
+async function fillStrip() {
+  const version = ++stripVersion;
+  for (const [i, img] of [...stripEl.querySelectorAll('img')].entries()) {
+    if (version !== stripVersion) return;
+    img.src = thumbURL(scenes[i]);
+    try { await img.decode(); } catch {}
+  }
+}
 stripEl.addEventListener('scroll', updateStripCue, { passive: true });
 window.addEventListener('resize', updateStripCue);
 updateStripCue();
@@ -1781,7 +2212,7 @@ const wanted = new URLSearchParams(location.search).get('finish');
 markFinish(Math.max(0, finishes.findIndex(f => f.id === wanted)));
 openSmallTour(0);
 
-// onboarding, rotate prompt, and tutorials
+// onboarding, rotate hint, and tutorials
 (() => {
   const $ = id => document.getElementById(id);
   const tutm = $('tutm');
