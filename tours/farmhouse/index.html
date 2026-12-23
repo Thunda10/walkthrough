@@ -1254,7 +1254,7 @@ h1.tour-title {
   color:white; font:550 11px/1.2 system-ui,sans-serif; white-space:nowrap;
 }
 .mv:is(.floor,.figure) span {
-  position:absolute; bottom:calc(50% + var(--diameter,26px)/2 + 6px); left:50%; transform:translateX(calc(-50% + var(--shift,0px)));
+  position:absolute; bottom:calc(50% + var(--diameter,26px)/2 + 6px); left:50%; transform:translate(calc(-50% + var(--shift,0px)),var(--drop,0px));
   background:rgba(18,20,19,.78); border-radius:9px; font-size:11px; padding:3px 8px; white-space:nowrap; display:none;
 }
 .mv:is(.far,.named):is(.lit,:focus-visible) span { display:block; }
@@ -1575,7 +1575,7 @@ const MOVE = Object.freeze({
   ring:26, ringMetres:3.2, ringMin:12, dotMin:16, gapMouse:20, gapTouch:30,
   reachMouse:22, reachTouch:30, horizon:3, pickMetres:1.5, pickShare:.3,
   slopMouse:6, slopTouch:10, press:400, twice:300, twicePx:12,
-  walkCone:20, walkMin:1, walkMax:5, walkBest:3, aheadDeg:50, preload:2
+  walkCone:20, walkMin:1, walkMax:5, walkBest:3, aheadDeg:50, preload:2, middleBytes:1.5e6
 });
 const settings = typeof tourSettings==='undefined' ? {} : tourSettings;
 const wrap = v => Math.atan2(Math.sin(v), Math.cos(v));
@@ -1741,22 +1741,64 @@ function loading(on) {
     bar.classList.toggle('travelLoad',sceneLoaded);
   }
 }
-async function decode(url,job) {
+async function loadPicture(url,job,middle=false) {
   const img=new Image();
   if (job) job.img=img;
-  else img.fetchPriority='high';
-  img.src=url;
-  await img.decode();
+  if (!job || middle) img.fetchPriority='high';
+  await new Promise((done,failed)=>{ img.onload=done; img.onerror=failed; img.src=url; });
   return img;
+}
+// Once load succeeds the image itself is usable even if the optional decode stalls.
+async function unpack(img,task) {
+  let timer;
+  try {
+    return await Promise.race([task,new Promise(done=>{timer=setTimeout(()=>done(img),2000);})]);
+  } catch(err) { return img; }
+  finally { clearTimeout(timer); }
+}
+async function decode(url,job,middle=false) {
+  const img=await loadPicture(url,job,middle);
+  return unpack(img,img.decode().then(()=>img));
+}
+async function decodeMiddle(url,job) {
+  // Decode the bytes off the drawing thread. Copying an image element can block a frame.
+  if (typeof createImageBitmap!=='function' || location.protocol==='file:') return decode(url,job,true);
+  const stop=job.stop=new AbortController();
+  const response=await fetch(url,{priority:'high',signal:stop.signal});
+  if (!response.ok) throw Error('Picture unavailable');
+  const bytes=await response.blob();
+  const bitmap=await unpack(null,createImageBitmap(bytes));
+  if (bitmap) {
+    bitmap.src=response.url;
+    return bitmap;
+  }
+  stop.signal.throwIfAborted();
+  return decode(url,job,true);
 }
 // A texture may change hands twice while an earlier download is still in flight.
 const upgrades=new WeakMap();
 function drop(texture) {
   const job=upgrades.get(texture);
   upgrades.delete(texture);
-  if (job?.img) job.img.src='';
+  job?.stop?.abort();
+  if (job?.img && !job.img.complete) job.img.src='';
+}
+// A new move gets the whole line. The picture being left goes on only if the visitor stays after all.
+function pause(texture) {
+  const job=upgrades.get(texture);
+  if (!job || job.failed) return;
+  drop(texture);
+  upgrades.set(texture,{paused:true,failed:false,better:job.better,urls:job.urls});
+}
+function resume(texture) {
+  const job=upgrades.get(texture);
+  if (job?.paused) refine(texture,job.urls,job.better);
 }
 function previewSource(scene) { return typeof spherePreview==='function' ? spherePreview(scene) : scene.sphere; }
+// The middle size picture is named after the full one: dining-1-360-6144.jpg, dining-1-mid.webp.
+function middleURL(scene) { return imageURL(scene).replace(/(-360)?(-6144|-4096|-4k)?\.jpg$/,'-mid.webp'); }
+function pictures(scene) { return [...new Set([middleURL(scene),imageURL(scene),imageURL(scene,true)])]; }
+const isMiddle=url=>url.endsWith('-mid.webp');
 const isAddress=source=>/[:./]/.test(source.slice(0,64));
 async function previewImage(scene) {
   const source=previewSource(scene);
@@ -1769,6 +1811,8 @@ async function previewImage(scene) {
   finally { URL.revokeObjectURL(url); }
 }
 function upload(unit,texture,img) {
+  // WebGL errors persist until read. Separate errors from earlier frames from this upload.
+  for (let n=0;n<8 && gl.getError()!==gl.NO_ERROR;n++);
   gl.activeTexture(unit);
   gl.bindTexture(gl.TEXTURE_2D,texture);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
@@ -1777,22 +1821,35 @@ function upload(unit,texture,img) {
 }
 function showQuality() {
   const job=upgrades.get(currentTexture);
-  loading(!!job && !job.failed);
-  retry.hidden=!job?.failed;
-  if (job?.failed) retry.onclick=()=>refine(currentTexture,active);
+  // The middle picture is good enough to end the wait and to keep when the full one fails.
+  loading(!!job && !job.failed && !job.better);
+  retry.hidden=!job?.failed || job.better;
+  if (!retry.hidden) retry.onclick=()=>refine(currentTexture,pictures(scenes[active]));
 }
-async function refine(texture,i) {
+// Shows the middle picture, then the full one, which is asked for when the middle one is here or has failed.
+async function refine(texture,urls,better=false) {
   drop(texture);
-  const job={failed:false};
+  const job={failed:false,better,urls};
   upgrades.set(texture,job);
   if (!transitioning) { showQuality(); layout(); }
-  for (const url of new Set([imageURL(scenes[i]),imageURL(scenes[i],true)])) {
+  // A cancelled transfer or a rejected texture upload need not mean the file is bad.
+  // Give each size one fresh attempt while this job still owns the texture.
+  for (const url of urls.flatMap(url=>[url,url])) {
+    const middle=isMiddle(url);
+    if (middle && job.better) continue;
     try {
-      const img=await decode(url,job);
-      // A large upload takes longer than a frame, so it waits for the end of a move.
-      while (transitioning && upgrades.get(texture)===job) await new Promise(go=>resting.push(go));
-      if (upgrades.get(texture)!==job) return;
-      upload(texture===currentTexture ? gl.TEXTURE0 : gl.TEXTURE1,texture,img);
+      const img=await (middle ? decodeMiddle : decode)(url,job);
+      try {
+        while (transitioning && upgrades.get(texture)===job) await new Promise(go=>resting.push(go));
+        if (upgrades.get(texture)!==job) return;
+        upload(texture===currentTexture ? gl.TEXTURE0 : gl.TEXTURE1,texture,img);
+      } finally { img.close?.(); }
+      if (middle) {
+        fetched.add(url);
+        job.better=true;
+        if (texture===currentTexture && !transitioning) { showQuality(); draw(); }
+        continue;
+      }
       upgrades.delete(texture);
       if (texture===currentTexture) { showQuality(); draw(); preload(); }
       return;
@@ -1805,16 +1862,23 @@ async function refine(texture,i) {
 }
 // Downloads for likely next moves. They go to the browser cache only and stop when the visitor leaves.
 const fetched=new Set();
-let ahead=null;
-function stopPreload(url) {
-  if (ahead?.url && ahead.url!==url) ahead.stop.abort();
+let ahead=null,kept=null;
+function stopPreload(scene) {
+  kept?.abort();
+  kept=null;
+  if (ahead?.url) {
+    // A download for the chosen spot goes on, but the full picture only when the middle one is here.
+    const middle=middleURL(scene);
+    if (ahead.url===middle || (ahead.url===imageURL(scene) && fetched.has(middle))) kept=ahead.stop;
+    else ahead.stop.abort();
+  }
   ahead=null;
 }
 async function preload() {
   const line=navigator.connection;
   if (ahead || transitioning || !sceneLoaded || upgrades.has(currentTexture) || location.protocol==='file:' ||
       line?.saveData || /[23]g/.test(line?.effectiveType || '')) return;
-  ahead={stop:new AbortController(),url:null,left:MOVE.preload,busy:true};
+  ahead={stop:new AbortController(),url:null,left:MOVE.preload,middle:0,last:0,size:0,tried:new Set(),busy:true};
   const job=ahead;
   for (const e of targets()) {
     const url=previewSource(scenes[e.i]);
@@ -1826,9 +1890,11 @@ async function preload() {
 async function store(job,url) {
   if (fetched.has(url)) return true;
   job.url=url;
+  job.size=0;
+  job.tried.add(url);
   try {
     const answer=await fetch(url,{priority:'low',signal:job.stop.signal});
-    await answer.arrayBuffer();
+    job.size=(await answer.arrayBuffer()).byteLength;
     if (answer.ok) fetched.add(url);
   } catch(err) {}
   job.url=null;
@@ -1838,12 +1904,19 @@ async function preloadPictures() {
   const job=ahead;
   if (!job || job.busy) return;
   job.busy=true;
-  while (job.left) {
-    const wanted=e=>e && !fetched.has(imageURL(scenes[e.i]));
-    const next=wanted(lit) ? lit : targets().find(e=>wanted(e) && angularDistance(e.link)<=MOVE.aheadDeg*RAD);
-    if (!next) break;
-    job.left--;
-    if (!await store(job,imageURL(scenes[next.i]))) return;
+  const next=address=>{
+    const wanted=e=>e && !fetched.has(address(scenes[e.i])) && !job.tried.has(address(scenes[e.i]));
+    const e=wanted(lit) ? lit : targets().find(e=>wanted(e) && angularDistance(e.link)<=MOVE.aheadDeg*RAD);
+    return e && address(scenes[e.i]);
+  };
+  // Middle pictures up to a number of bytes, judged by the last one, then a few full ones.
+  while (true) {
+    const middle=job.middle+job.last<=MOVE.middleBytes && next(middleURL);
+    const url=middle || (job.left && next(imageURL));
+    if (!url) break;
+    if (!middle) job.left--;
+    if (!await store(job,url)) return;
+    if (middle) job.middle+=job.last=job.size;
   }
   job.busy=false;
 }
@@ -1851,23 +1924,33 @@ async function navigateToScene(i,angle=null,opts={}) {
   if (!scenes[i] || (sceneLoaded && !opts.force && covered(opts.panel))) return;
   if (transitioning) {
     if (opts.force) return;
+    if (!motion && opts.panel==='menuPanel' && !pendingMove.panel && !pendingMove.force) {
+      pendingMove.room=()=>navigateToScene(i,angle,opts);
+      return;
+    }
     finishMove();
     queue=[];
   }
   transitioning=true;
-  stopPreload(imageURL(scenes[i]));
+  stopPreload(scenes[i]);
+  pause(currentTexture);
   const request=pendingMove={panel:opts.panel,force:opts.force};
   stopFacing();
   if (sceneLoaded && i!==active && typeof closeDuskTip==='function') closeDuskTip();
   retry.hidden=true;
   loading(true);
-  let url=imageURL(scenes[i]),img,preview=true;
+  const url=imageURL(scenes[i]);
+  let img,better=pictures(scenes[i]);
   try {
     try { img=await previewImage(scenes[i]); }
     catch(err) {
-      preview=false;
-      try { img=await decode(url); }
-      catch(error) { url=imageURL(scenes[i],true); img=await decode(url); }
+      // Without the small picture the move waits for the first one that arrives.
+      while (!img) {
+        const next=better.shift();
+        try { img=await decode(next); }
+        catch(error) { if (!better.length) throw error; }
+        if (img && !isMiddle(next)) better=[];
+      }
     }
     if (request!==pendingMove) return;
     drop(spareTexture);
@@ -1876,6 +1959,7 @@ async function navigateToScene(i,angle=null,opts={}) {
     if (request!==pendingMove) return;
     queue=[];
     rest();
+    resume(currentTexture);
     showQuality();
     loading(false);
     retry.hidden=false;
@@ -1883,7 +1967,7 @@ async function navigateToScene(i,angle=null,opts={}) {
     layout();
     return;
   }
-  if (preview) refine(spareTexture,i);
+  if (better.length) refine(spareTexture,better,!isMiddle(better[0]));
   else loading(false);
   const from=snapshot(), link=opts.link;
   const onFoot=link?.kind==='walk' && !isPose(i) ? arrival(link,from.yaw,i) : null;
@@ -1902,7 +1986,7 @@ async function navigateToScene(i,angle=null,opts={}) {
   gl.activeTexture(gl.TEXTURE1);
   gl.bindTexture(gl.TEXTURE_2D,spareTexture);
   root.hidden=true;
-  if (!sceneLoaded || reduced.matches || queue.length) return settle();
+  if (!sceneLoaded || reduced.matches || queue.length || request.room || cover()==='menuPanel' && !opts.panel) return settle();
   draw();
   motion.ready=performance.now();
   motion.raf=requestAnimationFrame(advanceMove);
@@ -1981,7 +2065,7 @@ function settle() {
   if (!first && !opts.force && !covered()) canvas.focus({preventScroll:true});
   if (typeof afterScene==='function') afterScene();
   if (covered()) queue=[];
-  const next=queue.shift();
+  const next=pendingMove.room || queue.shift();
   if (next) next();
   else if (first) requestAnimationFrame(preload);
   else preload();
@@ -2005,7 +2089,7 @@ function manual() {
     motion=null;
     drop(spareTexture);
   }
-  pendingMove=null;queue=[];rest();showQuality();root.hidden=covered();
+  pendingMove=null;queue=[];rest();resume(currentTexture);showQuality();root.hidden=covered();
   setFov();draw();preload();
   if (typeof afterScene==='function') afterScene();
 }
@@ -2085,6 +2169,7 @@ function installViewControls() {
       canvas.style.cursor = 'grab';
       if (e.type === 'pointerup') tap(e, press);
       hover();
+      if (press.moved) preloadPictures();
     }
   }
   canvas.addEventListener('pointerup', endDrag);
@@ -2242,8 +2327,23 @@ function showRing(e) {
   const on=e.ring.classList.contains('lit');
   e.ring.hidden=!(e.shown || (e.spaced && on));
   if (e.ring.hidden || !on) return;
-  const half=(textWidth(e.link.label)+18)/2, x=e.at[0];
-  e.ring.style.setProperty('--shift',clamp(x,half+6,Math.max(half+6,innerWidth-half-6))-x+'px');
+  const half=(textWidth(e.link.label)+18)/2, [x,y]=e.at, up=(e.size ?? MOVE.ring)/2+16;
+  const [a,b]=clearOfRings(half,[[x,y-up],[x,y+up],[x+up+half,y],[x-up-half,y]]);
+  e.ring.style.setProperty('--shift',a-x+'px');
+  e.ring.style.setProperty('--drop',b-y+up+'px');
+}
+function clearOfRings(half,places) {
+  const rings=[...entries,...distant].filter(e=>e.ring && e.shown);
+  const inside=places.map(([x,y])=>[clamp(x,half+6,innerWidth-half-6),clamp(y,16,innerHeight-16)]);
+  const clear=([x,y])=>!rings.some(e=>{
+    const r=(e.size ?? MOVE.ring)/2+3;
+    return Math.abs(e.at[0]-x)<half+r && Math.abs(e.at[1]-y)<10+r;
+  });
+  for (let dy=0;dy<innerHeight;dy+=20) for (const [x,y] of inside) {
+    if (y-dy>=16 && clear([x,y-dy])) return [x,y-dy];
+    if (dy && y+dy<=innerHeight-16 && clear([x,y+dy])) return [x,y+dy];
+  }
+  return inside[0];
 }
 function light(e) {
   if (!e) caption.hidden=true;
@@ -2270,8 +2370,10 @@ function hover() {
       caption.textContent=lit.link.label;
       caption.hidden=false;
       const half=caption.offsetWidth/2;
-      caption.style.left=clamp(pointer.x,half+6,innerWidth-half-6)+'px';
-      caption.style.top=(pointer.y>68 ? pointer.y-60 : pointer.y+16)+'px';
+      const {x,y}=pointer;
+      const [a,b]=clearOfRings(half,[[x,y-50],[x,y+26],[x+30+half,y],[x-30-half,y]]);
+      caption.style.left=a+'px';
+      caption.style.top=b-10+'px';
     }
   }
 }
@@ -2456,8 +2558,11 @@ function syncNavigation() {
     const toggle=el.id==='toggleMenu' || el.id==='toggleMap';
     el.inert=!!front && (toggle ? front==='dialog' : el.id!==front);
   }
-  // Help can open between a selection and the image arriving, or mid-blend.
-  if (front && sceneLoaded && transitioning && !pendingMove?.force && pendingMove?.panel!==front) manual();
+  // Opening Rooms completes the selected stop so Back can return to it.
+  if (front && sceneLoaded && transitioning && !pendingMove?.force && pendingMove?.panel!==front) {
+    if (front==='menuPanel') finishMove();
+    else manual();
+  }
   if (sceneLoaded) layout();
 }
 root.style.setProperty('--touch',MOVE.touch+'px');
