@@ -1698,6 +1698,11 @@ async function navigateToScene(i,angle=null,opts={}) {
     finishMove();
     queue=[];
   }
+  if (sceneLoaded && opts.panel && !opts.force && i===active) {
+    if (transitioning && !pendingMove.force) manual();
+    // A change of light or finish still on its way is not dropped: the spot then loads in the new look.
+    if (!transitioning) return turnTo(angle!==null ? {yaw:angle,pitch:opts.pitch??0,zoom:1} : preset(i),opts.panel);
+  }
   transitioning=true;
   stopPreload(scenes[i]);
   pause(currentTexture);
@@ -1753,7 +1758,7 @@ async function navigateToScene(i,angle=null,opts={}) {
   gl.activeTexture(gl.TEXTURE1);
   gl.bindTexture(gl.TEXTURE_2D,spareTexture);
   root.hidden=true;
-  if (!sceneLoaded || reduced.matches || queue.length || request.room || cover()==='menuPanel' && !opts.panel) return settle();
+  if (!sceneLoaded || reduced.matches || queue.length || request.room || !opts.force && covered(opts.panel)) return settle();
   draw();
   motion.ready=performance.now();
   motion.raf=requestAnimationFrame(advanceMove);
@@ -1868,7 +1873,7 @@ function clearViewGesture() {
   pinchDistance=0;
   light(null);
   canvas.style.cursor='grab';
-  stopFacing();
+  if (!facing?.panel || covered(facing.panel)) stopFacing();
 }
 let pointer=null,lastTap=null;
 // A short press that stays in place goes to the spot the pointer chose.
@@ -2009,6 +2014,30 @@ function installViewControls() {
   });
 }
 
+// The chosen spot is the one on screen: its picture and its download stay, only the view turns.
+function turnTo(end,panel) {
+  stopFacing();
+  expanded=null;
+  const job=upgrades.get(currentTexture);
+  if (job?.failed) refine(currentTexture,job.urls,job.better);
+  else showQuality();
+  if (!covered()) canvas.focus({preventScroll:true});
+  const from={yaw,pitch,zoom}, delta=wrap(end.yaw-yaw), start=performance.now();
+  const time=reduced.matches ? 0 : clamp(Math.abs(delta)/RAD*5,300,800);
+  const token=facing={light:1,panel};
+  function frame(now) {
+    if (facing!==token) return;
+    const t=time ? clamp((now-start)/time,0,1) : 1, k=smooth(t);
+    yaw=from.yaw+delta*k;
+    pitch=from.pitch+(end.pitch-from.pitch)*k;
+    zoom=from.zoom+(end.zoom-from.zoom)*k;
+    if (t===1) facing=null;
+    setFov();
+    draw();
+    if (t<1) requestAnimationFrame(frame);
+  }
+  frame(start);
+}
 function face(link) {
   if (transitioning || covered()) return;
   expanded=null;
@@ -2325,10 +2354,9 @@ function syncNavigation() {
     const toggle=el.id==='toggleMenu' || el.id==='toggleMap';
     el.inert=!!front && (toggle ? front==='dialog' : el.id!==front);
   }
-  // Opening Rooms completes the selected stop so Back can return to it.
+  // Opening a panel completes the selected stop so Back can return to it.
   if (front && sceneLoaded && transitioning && !pendingMove?.force && pendingMove?.panel!==front) {
-    if (front==='menuPanel') finishMove();
-    else manual();
+    finishMove();
   }
   if (sceneLoaded) layout();
 }
