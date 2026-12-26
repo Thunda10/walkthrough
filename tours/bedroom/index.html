@@ -1006,7 +1006,7 @@ body:has(#choice:not([hidden])) #credit {bottom:calc(10px + env(safe-area-inset-
 
 <script>
 (()=>{
-const SCENES = [{"name":"Doorway","slug":"doorway","label":"Doorway","room":"Doorway","floor":"Main","fz":0,"x":0.75,"y":0.75,"h":1.524,"start":[25.0,-5.0],"links":[{"name":"p2-b02","show":true,"throughDoor":false,"kind":"step","label":"Step to Aisle bend","ring":false,"bearing":86.82017,"distance":1.983053,"arrivalYaw":-40,"arrivalPitch":-17}],"floorRuns":"ffffffffffb401b303b106b403b403b404b4080a02a60fa80ca80da70ea60ea60aaa09ab09ab09aa0b070102029d0c0104010102039b0d01070105990d010701079616010929046716010c230a631701101a135e2f02010a210e024670437240763d78397e33842c8c1f9e0bffffff87","seen":[[2,2.0]],"open":[44,44,45,45,47,48,51,46,41,38,35,31,30,28,27,27,26,26,26,26,26,27,21,17,14,12,11,10,9,9,8,8,8,7,6,7,7,7,7,7,8,8,8,9,9,10,9,9,8,8,8,7,7,7,7,7,7,7,7,7,7,8,8,9,11,13,7,7,9,29,43,44],"sphere":"data:image/webp;base64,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"},{"name":"Walkway","slug":"walkway","label":"Walkway","room":"Walkway","floor":"Main","fz":0,"x":2.743,"y":2.851,"h":1.524,"start":[-90.0,-5.0],"links":[{"name":"p2-b02","show":true,"throughDoor":false,"kind":"step","label":"Step to Aisle bend","ring":false,"bearing":-179.625899,"distance":1.991042,"arrivalYaw":-40,"arrivalPitch":-17}],"floorRuns":"ffffffffffffffffff8e01a510a311200101040101290105014b112008200a050249121f0a1f0a040448121f0a1f1247151d0a1d1545161c0c1c1644171b0c1b18411a1a0c1a19411b180e181b3e1f160e161f3c20141014213a221310132338251012102734290d140d2b302d0a160a2f2c320716073526380318033b203c011a014214ffffffffffffffff41","seen":[[2,2.0]],"open":[20,20,20,23,17,16,14,12,10,9,9,8,8,7,7,7,7,7,7,7,7,7,6,6,7,7,8,8,9,10,12,14,18,25,28,28,28,28,28,29,30,31,32,34,37,38,35,33,31,30,29,28,27,27,27,27,27,28,29,30,31,33,35,33,30,28,26,25,24,24,23,23],"sphere":"img/walkway-sphere.webp"},{"name":"p2-b02","slug":"p2-b02","label":"Aisle bend","room":"Bedroom 2","floor":"Main","fz":0.0,"x":2.73,"y":0.86,"h":1.524,"start":[-40,-17],"links":[{"name":"Doorway","show":true,"throughDoor":false,"kind":"step","label":"Step to Doorway","ring":false,"bearing":-93.17983,"distance":1.983053,"arrivalYaw":25.0,"arrivalPitch":-5.0},{"name":"Walkway","show":true,"throughDoor":false,"kind":"walk","label":"Walkway","ring":true,"bearing":0.374101,"distance":1.991042,"arrivalYaw":-44.625899,"arrivalPitch":-28,"aim":[2.743,2.851,0],"surfaceM":0.014364,"correction":-45}],"floorRuns":"ffffffffffff5d01ac050103aa0aaa0ba80ca70e770a2301010e760c2112750c2112750c2113730d2114710e2114700f20166e111e18720c1d1a720b1c1c710b1b1e64010b0b1a2160040a0c1725330224030206070d152830071e0602040115142c2b0e140b021a11312630021b0d381e34021b0a40123b011c04b102ffffffffffffffe8","seen":[[0,2.0],[1,2.0]],"open":[43,40,37,27,18,14,12,11,10,9,8,7,7,7,6,6,6,6,6,6,6,6,7,7,7,8,8,9,10,10,9,9,9,8,8,8,8,8,8,8,9,9,9,10,11,11,13,15,17,19,25,28,27,27,27,27,27,28,29,30,31,33,35,38,42,47,49,47,46,44,43,43],"sphere":"img/p2-b02-sphere.webp"}];
+const SCENES = [{"name":"Doorway","slug":"doorway","label":"Doorway","room":"Doorway","floor":"Main","fz":0,"x":0.75,"y":0.75,"h":1.524,"start":[25.0,-5.0],"links":[{"name":"p2-b02","show":true,"throughDoor":false,"kind":"step","label":"Step to Aisle bend","ring":false,"bearing":86.82017,"distance":1.983053,"arrivalYaw":-40,"arrivalPitch":-17}],"floorRuns":"ffffffffffb401b303b106b403b403b404b4080a02a60fa80ca80da70ea60ea60aaa09ab09ab09aa0b070102029d0c0104010102039b0d01070105990d010701079616010929046716010c230a631701101a135e2f02010a210e024670437240763d78397e33842c8c1f9e0bffffff87","seen":[[2,2.0]],"sphere":"data:image/webp;base64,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"},{"name":"Walkway","slug":"walkway","label":"Walkway","room":"Walkway","floor":"Main","fz":0,"x":2.743,"y":2.851,"h":1.524,"start":[-90.0,-5.0],"links":[{"name":"p2-b02","show":true,"throughDoor":false,"kind":"step","label":"Step to Aisle bend","ring":false,"bearing":-179.625899,"distance":1.991042,"arrivalYaw":-40,"arrivalPitch":-17}],"floorRuns":"ffffffffffffffffff8e01a510a311200101040101290105014b112008200a050249121f0a1f0a040448121f0a1f1247151d0a1d1545161c0c1c1644171b0c1b18411a1a0c1a19411b180e181b3e1f160e161f3c20141014213a221310132338251012102734290d140d2b302d0a160a2f2c320716073526380318033b203c011a014214ffffffffffffffff41","seen":[[2,2.0]],"sphere":"img/walkway-sphere.webp"},{"name":"p2-b02","slug":"p2-b02","label":"Aisle bend","room":"Bedroom 2","floor":"Main","fz":0.0,"x":2.73,"y":0.86,"h":1.524,"start":[-40,-17],"links":[{"name":"Doorway","show":true,"throughDoor":false,"kind":"step","label":"Step to Doorway","ring":false,"bearing":-93.17983,"distance":1.983053,"arrivalYaw":25.0,"arrivalPitch":-5.0},{"name":"Walkway","show":true,"throughDoor":false,"kind":"walk","label":"Walkway","ring":true,"bearing":0.374101,"distance":1.991042,"arrivalYaw":-44.625899,"arrivalPitch":-28,"aim":[2.743,2.851,0],"surfaceM":0.014364,"correction":-45}],"floorRuns":"ffffffffffff5d01ac050103aa0aaa0ba80ca70e770a2301010e760c2112750c2112750c2113730d2114710e2114700f20166e111e18720c1d1a720b1c1c710b1b1e64010b0b1a2160040a0c1725330224030206070d152830071e0602040115142c2b0e140b021a11312630021b0d381e34021b0a40123b011c04b102ffffffffffffffe8","seen":[[0,2.0],[1,2.0]],"sphere":"img/p2-b02-sphere.webp"}];
 const scenes = SCENES;
 const canvas = document.getElementById('view');
 let gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' });
@@ -1054,7 +1054,7 @@ gl.enableVertexAttribArray(posLoc);
 gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 
 let yaw = 0;
-// wide windows start and arrive at -14 deg so the near floor circles stay on screen; tall windows keep -5
+// wide windows start at -14 deg so the near floor circles stay on screen; tall windows keep -5
 function homePitch() { return (window.innerWidth > window.innerHeight ? -14 : -5) * Math.PI / 180; }
 let pitch = homePitch();
 let fov = 85;
@@ -1109,17 +1109,15 @@ function preset(i) {
     {yaw:p ?? 0,pitch:homePitch(),zoom:1};
 }
 
-function walkPitch() { return MOVE.pitch*RAD; }
 // Inlined in the viewer closure. All internal angles are radians except graph bearings.
 // A page may define before this code:
 //   tourSettings = {dockedMap: true}   the map stays open beside a usable view on wide screens
 //   spherePreview(scene)               the small picture of the look being shown (else scene.sphere)
 // Scene fields: x, y, z or h (eye), fz (floor), links, seated, sphere (hex, data: or file address),
-// seen [[scene index, metres], ...] and open (72 headings, whole decimetres).
+// seen [[scene index, metres], ...].
 const MOVE = Object.freeze({
-  turnMin:70, turnMax:140, turnMinDeg:15, turnMaxDeg:45, dim:180,
-  nearMetres:2.5, farMetres:8, blendNear:260, blendFar:340, pushNear:.04, pushFar:.07,
-  offset:15, limit:45, pitch:-8, widePitch:-14, tallPitch:-5, forward:3, flank:1.5, flankDeg:20, least:2,
+  limit:45, dim:180,
+  nearMetres:2.5, farMetres:8, blendNear:200, blendFar:260, pushNear:.04, pushFar:.07,
   group:12, arrowDrift:60, touch:44,
   ring:26, ringMetres:3.2, ringMin:12, dotMin:16, gapMouse:20, gapTouch:30,
   reachMouse:22, reachTouch:30, horizon:3, pickMetres:1.5, pickShare:.3,
@@ -1132,12 +1130,6 @@ const smooth = t => t*t*(3-2*t);
 const clamp = (x,a,b) => Math.max(a,Math.min(x,b));
 // Allow for rounding at exactly 45 degrees, including across the panorama seam.
 function longTurn(delta) { return Math.abs(wrap(delta)) > MOVE.limit*RAD + 1e-12; }
-function turnDuration(delta) {
-  const degrees=Math.abs(delta)/RAD;
-  if (degrees<1e-6) return 0;
-  const fraction=clamp((degrees-MOVE.turnMinDeg)/(MOVE.turnMaxDeg-MOVE.turnMinDeg),0,1);
-  return MOVE.turnMin+(MOVE.turnMax-MOVE.turnMin)*fraction;
-}
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const coarse = matchMedia('(pointer: coarse)');
 const root = document.getElementById('hotspots');
@@ -1205,8 +1197,7 @@ function draw() {
   const m=motion;
   gl.uniform2f(uniforms.resolution,canvas.width,canvas.height);
   gl.uniform2f(uniforms.oldPose,yaw,pitch);
-  const target=m && !m.walk && m.assist ? m.end : {yaw,pitch};
-  gl.uniform2f(uniforms.newPose,target.yaw,target.pitch);
+  gl.uniform2f(uniforms.newPose,yaw,pitch);
   gl.uniform1f(uniforms.rc,projRc/(m?.scale || 1));
   gl.uniform1f(uniforms.ps,projS);
   gl.uniform1f(uniforms.blend,m ? m.mix : 1);
@@ -1215,36 +1206,6 @@ function draw() {
   if (typeof updateWedge==='function') updateWedge();
   if (sceneLoaded && !motion) layout();
 }
-// The view on arrival, or null when nothing near the travel direction is open enough.
-function arrival(link,fromYaw,i) {
-  if (Number.isFinite(link.arrivalYaw)) {
-    return {yaw:fromYaw+wrap(link.arrivalYaw*RAD-fromYaw),pitch:link.arrivalPitch*RAD,zoom};
-  }
-  const open=scenes[i].open;
-  if (!open) return null;
-  const turn=openTurn(open,link.bearing,wrap(fromYaw-link.bearing*RAD)/RAD);
-  if (turn===null) return null;
-  const heading=(link.bearing+turn)*RAD, blind=scenes[i].blind;
-  if (blind && Math.abs(wrap(heading-blind[0]*RAD))<=blind[1]*RAD) return null;
-  return {yaw:fromYaw+wrap(heading-fromYaw),pitch:walkPitch(),zoom};
-}
-function openTurn(open,bearing,look) {
-  const ahead=a=>{
-    const k=((a%360)+360)%360/5;
-    return Math.min(open[Math.floor(k)%72],open[Math.ceil(k)%72])/10;
-  };
-  const clear=t=>ahead(bearing+t)>=MOVE.forward &&
-    ahead(bearing+t-MOVE.flankDeg)>=MOVE.flank && ahead(bearing+t+MOVE.flankDeg)>=MOVE.flank;
-  const kept=clamp(look,-MOVE.offset,MOVE.offset), side=kept<0?-1:1;
-  if (clear(kept)) return kept;
-  let best=0;
-  for (let t=0;t<=MOVE.limit;t+=5) for (const turn of [side*t,-side*t]) {
-    if (clear(turn)) return turn;
-    if (ahead(bearing+turn)>ahead(bearing+best)) best=turn;
-  }
-  return ahead(bearing+best)>=MOVE.least ? best : null;
-}
-function snapshot() { return {i:active,yaw,pitch,zoom,standAt}; }
 function isPose(i) { return scenes[i].seated ?? ['Sofa','Chair','Bed'].includes(scenes[i].name); }
 function openSmallTour(initial) {
   const q=new URLSearchParams(location.search);
@@ -1258,12 +1219,12 @@ function openSmallTour(initial) {
         pose[key]=(key==='pitch'?clamp(+value,-89,89):+value)*RAD;
     }
   }
-  navigateToScene(i,null,{restore:pose});
+  navigateToScene(i,pose.yaw,{pitch:pose.pitch});
 }
 function back() {
   soon(()=>{
     const last=historyStack.at(-1);
-    if (last) navigateToScene(last.i,null,{restore:last,back:true});
+    if (last) navigateToScene(last.i,null,{back:last});
   });
 }
 function follow(link) { if (!covered()) navigateToScene(sceneMap.get(link.name),null,{link}); }
@@ -1481,9 +1442,10 @@ async function navigateToScene(i,angle=null,opts={}) {
     queue=[];
   }
   if (sceneLoaded && opts.panel && !opts.force && i===active) {
-    if (transitioning && !pendingMove.force) manual();
-    // A change of light or finish still on its way is not dropped: the spot then loads in the new look.
-    if (!transitioning) return turnTo(angle!==null ? {yaw:angle,pitch:opts.pitch??0,zoom:1} : preset(i),opts.panel);
+    // A light or finish change can complete without reloading this spot.
+    if (transitioning && pendingMove.force) return;
+    if (transitioning) manual();
+    return keepCurrent();
   }
   transitioning=true;
   stopPreload(scenes[i]);
@@ -1523,17 +1485,20 @@ async function navigateToScene(i,angle=null,opts={}) {
   }
   if (better.length) refine(spareTexture,better,!isMiddle(better[0]));
   else loading(false);
-  const from=snapshot(), link=opts.link;
-  const onFoot=link?.kind==='walk' && !isPose(i) ? arrival(link,from.yaw,i) : null;
-  const end=opts.restore || (opts.force ? from : onFoot ||
-    (angle!==null ? {yaw:angle,pitch:opts.pitch??0,zoom:1} : preset(i)));
-  // A long walk turn uses the step fade, but keeps the walk arrival and zoom.
-  const walk=!!onFoot && !isPose(active) && !longTurn(end.yaw-from.yaw);
-  const span=clamp((metres(i)-MOVE.nearMetres)/(MOVE.farMetres-MOVE.nearMetres),0,1);
-  motion={i,url,from,end,opts,walk,assist:true,mix:0,scale:1,light:1,
+  // Only opening the tour or taking a seat sets the camera. Travel leaves it live.
+  const from={i:active,standAt};
+  const end=!sceneLoaded ? (angle===null ? preset(i) : {yaw:angle,pitch:opts.pitch??0,zoom:1})
+    : !opts.force && isPose(i) ? preset(i) : null;
+  const walk=!end && !opts.force;
+  // A door cue may point across the room from the destination. Push only along actual travel.
+  const here=scenes[active], to=scenes[i], distance=metres(i);
+  const travel=Math.atan2(to.x-here.x,to.y-here.y);
+  const ahead=walk && opts.link && distance ? Math.max(0,Math.cos(travel-yaw)) : 0;
+  const span=clamp((distance-MOVE.nearMetres)/(MOVE.farMetres-MOVE.nearMetres),0,1);
+  motion={i,url,from,end,opts,walk,mix:0,scale:1,light:1,
           blend:MOVE.blendNear+(MOVE.blendFar-MOVE.blendNear)*span,
-          push:MOVE.pushNear+(MOVE.pushFar-MOVE.pushNear)*span,
-          turnMs:walk ? turnDuration(end.yaw-from.yaw) : 0, start:walk ? null : performance.now()};
+          push:ahead*(MOVE.pushNear+(MOVE.pushFar-MOVE.pushNear)*span),
+          start:performance.now()};
   [currentTexture,spareTexture]=[spareTexture,currentTexture];
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D,currentTexture);
@@ -1542,33 +1507,21 @@ async function navigateToScene(i,angle=null,opts={}) {
   root.hidden=true;
   if (!sceneLoaded || reduced.matches || queue.length || request.room || !opts.force && covered(opts.panel)) return settle();
   draw();
-  motion.ready=performance.now();
   motion.raf=requestAnimationFrame(advanceMove);
 }
 function advanceMove(now) {
   const m=motion;
   if (!m) return;
-  // A queued refresh can have a timestamp from before the texture upload.
-  // Keep the departure pose until the first fresh animation timestamp.
-  if (m.start===null) {
-    if (now<m.ready) {
-      m.raf=requestAnimationFrame(advanceMove);
-      return;
-    }
-    m.start=now;
-  }
+  // A queued refresh may predate the upload. The first draw already shows the departure.
   const elapsed=Math.max(0,now-m.start);
   if (m.walk) {
-    // One clock keeps a refresh spanning the turn end from delaying the blend.
-    const rotation=m.turnMs ? smooth(Math.min(1,elapsed/m.turnMs)) : 1;
-    yaw=m.from.yaw+(m.end.yaw-m.from.yaw)*rotation;
-    const t=clamp((elapsed-m.turnMs)/m.blend,0,1);
+    const t=clamp(elapsed/m.blend,0,1);
     m.mix=smooth(t);
-    pitch=m.from.pitch+(m.end.pitch-m.from.pitch)*m.mix;
     m.scale=1+m.push*Math.sin(Math.PI*t)**2;
     if(t===1) return settle();
   } else {
     if (fadeFrame(m,now,()=>{
+      if (!m.end) return;
       ({yaw,pitch,zoom}=m.end);
       setFov(m.i);
     })) return settle();
@@ -1588,7 +1541,7 @@ function fadeFrame(state,now,swap) {
   return false;
 }
 function settle() {
-  const {i,url,opts,end,from,assist}=motion;
+  const {i,url,opts,end,from}=motion;
   const first=!sceneLoaded;
   if (!first && !opts.force) {
     if (opts.back) historyStack.pop();
@@ -1597,13 +1550,12 @@ function settle() {
       if (historyStack.length>64) historyStack.shift();
     }
   }
-  if (assist) ({yaw,pitch,zoom}=end);
-  if (opts.restore && 'standAt' in end) standAt=end.standAt;
+  if (end) ({yaw,pitch,zoom}=end);
+  if (opts.back) standAt=opts.back.standAt;
   else if (!isPose(i)) standAt=null;
-  else if (!(opts.link?.kind==='pose' && isPose(active) && standAt)) {
-    // Moving between seats keeps the view from before sitting down.
-    const n=sceneMap.get(scenes[i].links.find(l=>l.kind==='stand').name);
-    standAt=opts.link?.kind==='pose' && active===n ? from : {i:n,...preset(n),standAt:null};
+  else if (!opts.force && !(opts.link?.kind==='pose' && isPose(active) && standAt)) {
+    // Keep the standing spot when changing seats.
+    standAt={i:sceneMap.get(scenes[i].links.find(l=>l.kind==='stand').name)};
   }
   active=i;
   commitScene(i,url,from.i);
@@ -1612,7 +1564,7 @@ function settle() {
   drop(spareTexture);
   rest();
   showQuality();
-  setFov();
+  setFov(end ? i : undefined);
   root.hidden=covered();
   rebuild();
   draw();
@@ -1796,29 +1748,15 @@ function installViewControls() {
   });
 }
 
-// The chosen spot is the one on screen: its picture and its download stay, only the view turns.
-function turnTo(end,panel) {
+// Reuse the current picture, including any download already in progress.
+function keepCurrent() {
   stopFacing();
   expanded=null;
   const job=upgrades.get(currentTexture);
   if (job?.failed) refine(currentTexture,job.urls,job.better);
   else showQuality();
   if (!covered()) canvas.focus({preventScroll:true});
-  const from={yaw,pitch,zoom}, delta=wrap(end.yaw-yaw), start=performance.now();
-  const time=reduced.matches ? 0 : clamp(Math.abs(delta)/RAD*5,300,800);
-  const token=facing={light:1,panel};
-  function frame(now) {
-    if (facing!==token) return;
-    const t=time ? clamp((now-start)/time,0,1) : 1, k=smooth(t);
-    yaw=from.yaw+delta*k;
-    pitch=from.pitch+(end.pitch-from.pitch)*k;
-    zoom=from.zoom+(end.zoom-from.zoom)*k;
-    if (t===1) facing=null;
-    setFov();
-    draw();
-    if (t<1) requestAnimationFrame(frame);
-  }
-  frame(start);
+  draw();
 }
 function face(link) {
   if (transitioning || covered()) return;
@@ -1861,7 +1799,7 @@ window.addEventListener('keydown',e=>{
   } else if (e.key.startsWith('Arrow') && !covered()) manual();
 },true);
 function forward() {
-  if (standAt) return navigateToScene(standAt.i,null,{restore:standAt});
+  if (standAt) return navigateToScene(standAt.i);
   const ahead=targets().filter(e=>angularDistance(e.link)<=MOVE.walkCone*RAD && e.plan>=MOVE.walkMin && e.plan<=MOVE.walkMax);
   if (ahead.length) return ahead.sort((a,b)=>Math.abs(a.plan-MOVE.walkBest)-Math.abs(b.plan-MOVE.walkBest))[0].select();
   const links=scenes[active].links, walks=links.filter(l=>l.kind==='walk');
@@ -1881,7 +1819,7 @@ function button(cls,label,fn) {
   return b;
 }
 const previous=button('action','Back',back);
-const stand=button('action','Stand up',()=>navigateToScene(standAt.i,null,{restore:standAt}));
+const stand=button('action','Stand up',()=>navigateToScene(standAt.i));
 const retry=button('action','Retry');
 const inset=document.createElement('span');
 inset.className='mvInsets';
@@ -2042,7 +1980,7 @@ function rebuild() {
     const e={link,i,plan,d:seen.get(i) ?? Math.hypot(plan,eyeOf(here)-floorOf(to))};
     e.floor=link.kind==='walk' || seen.has(i);
     const action=(link.kind==='pose' || link.kind==='stand') && !!link.aim;
-    e.select=link.kind==='stand' ? ()=>navigateToScene(standAt.i,null,{restore:standAt}) : ()=>follow(link);
+    e.select=link.kind==='stand' ? ()=>navigateToScene(standAt.i) : ()=>follow(link);
     if (link.ring || action) {
       const glyph=link.kind==='stand' ? '<circle cx="12" cy="4" r="2"/><path d="M12 8v7m-6-3 6-4 6 4M8 22l4-7 4 7"/>' :
         link.kind==='pose' ? (link.name==='Bed' ?
