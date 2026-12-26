@@ -84,6 +84,7 @@ a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
   text-decoration: none;
 }
 .brand:hover { color: var(--text); text-decoration: none; }
+.am { color: var(--accent); }
 .contact-btn {
   position: relative;
   order: 1;
