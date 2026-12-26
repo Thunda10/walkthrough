@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#121312">
+<meta name="theme-color" content="#f5f9fb">
 <meta name="robots" content="noindex, noimageindex">
 <title>Shore house 360 tour | Already Made Studio</title>
 <meta name="description" content="Walk through all four levels of a shore house, inside and out, before it is built.">
@@ -29,14 +29,6 @@
 <link rel="manifest" href="/site.webmanifest">
 <style>
 :root {
-  color-scheme: dark;
-  --bg: #121312;
-  --panel-bg: rgba(22, 24, 23, 0.84);
-  --panel-border: rgba(255, 255, 255, 0.16);
-  --accent: #e5b967;
-  --accent-soft: rgba(229, 185, 103, 0.22);
-  --text: #f4f1eb;
-  --text-dim: #b8b3a7;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--text);
   background: var(--bg);
@@ -66,27 +58,7 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.40) 0%,
-    rgba(0, 0, 0, 0.29) 2.5%,
-    rgba(0, 0, 0, 0.201) 5%,
-    rgba(0, 0, 0, 0.129) 7.5%,
-    rgba(0, 0, 0, 0.076) 10%,
-    rgba(0, 0, 0, 0.038) 12.5%,
-    rgba(0, 0, 0, 0.014) 15%,
-    rgba(0, 0, 0, 0.003) 17.5%,
-    rgba(0, 0, 0, 0) 20%,
-    rgba(0, 0, 0, 0) 70%,
-    rgba(0, 0, 0, 0.003) 73.75%,
-    rgba(0, 0, 0, 0.017) 77.5%,
-    rgba(0, 0, 0, 0.046) 81.25%,
-    rgba(0, 0, 0, 0.091) 85%,
-    rgba(0, 0, 0, 0.155) 88.75%,
-    rgba(0, 0, 0, 0.241) 92.5%,
-    rgba(0, 0, 0, 0.348) 96.25%,
-    rgba(0, 0, 0, 0.48) 100%
-  );
+
 }
 button {
   font: inherit;
@@ -107,7 +79,7 @@ button:focus-visible, [tabindex="0"]:focus-visible {
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, #bfa05d, var(--accent));
+  background: linear-gradient(90deg, var(--highlight), var(--accent));
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.2s ease, opacity 0.2s ease;
@@ -144,26 +116,17 @@ button:focus-visible, [tabindex="0"]:focus-visible {
   flex-direction: column;
   gap: 2px;
 }
-.heading-wrap::before {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  z-index: -1;
-  inset: -65px -125px;
-  opacity: .62;
-  background: radial-gradient(ellipse closest-side, #000a 0%, #000a 29%, #0009 42%, #0008 50%, #0006 60%, #0004 70%, #0002 80%, #0001 87%, transparent 100%);
-}
 h1.tour-title {
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  text-shadow: 0 1px 12px rgba(0,0,0,0.85);
+
 }
 .scene-indicator {
   font-size: 12px;
-  color: white;
-  text-shadow: 0 1px 8px rgba(0,0,0,0.85);
+  color: var(--text);
+
 }
 /* Beside the room name while a sharper picture is on its way. Placed outside the line, so nothing moves when it goes. */
 .scene-line {
@@ -176,11 +139,11 @@ h1.tour-title {
   top: calc(50% - 6px);
   width: 12px;
   height: 12px;
-  border: 2px solid rgba(18, 20, 19, 0.6);
+  border: 2px solid var(--panel-bg);
   border-top-color: var(--accent);
   border-right-color: var(--accent);
   border-radius: 50%;
-  box-shadow: 0 0 5px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--shadow);
   pointer-events: none;
   animation: sharpening 1s linear infinite;
 }
@@ -210,16 +173,16 @@ h1.tour-title {
   gap: 6px;
   font-size: 13px;
   font-weight: 500;
-  box-shadow: 0 4px 18px rgba(0,0,0,0.4);
+  box-shadow: var(--shadow);
   transition: background 0.18s, border-color 0.18s;
 }
 .action-btn:hover {
-  background: rgba(36, 40, 37, 0.94);
-  border-color: rgba(255, 255, 255, 0.35);
+  background: var(--accent-soft);
+  border-color: var(--button-edge);
 }
 .action-btn[aria-expanded="true"] {
   border-color: var(--accent);
-  background: rgba(40, 42, 38, 0.96);
+  background: var(--highlight);
 }
 .icon-only {
   width: 44px;
@@ -249,7 +212,7 @@ h1.tour-title {
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: #fff;
+  color: var(--white);
   display: grid;
   place-items: center;
   transition: transform 0.18s ease;
@@ -263,10 +226,10 @@ h1.tour-title {
   height: var(--hs);
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.9);
-  background: rgba(18, 20, 19, 0.72);
+  border: 1.5px solid var(--button-edge);
+  background: var(--panel-bg);
   backdrop-filter: blur(6px);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12), 0 4px 14px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--shadow);
   transition: background 0.18s ease, border-color 0.18s ease;
 }
 .hotspot:hover, .hotspot:focus-visible {
@@ -274,7 +237,7 @@ h1.tour-title {
   z-index: 2;
 }
 .hotspot:hover::before, .hotspot:focus-visible::before {
-  background: rgba(38, 42, 39, 0.92);
+  background: var(--accent-soft);
   border-color: var(--accent);
 }
 .pin-ring {
@@ -282,7 +245,7 @@ h1.tour-title {
   width: calc(var(--hs) * 0.23);
   height: calc(var(--hs) * 0.23);
   border-radius: 50%;
-  background: #fff;
+  background: var(--white);
   transition: background 0.18s;
 }
 .hotspot:hover .pin-ring, .hotspot:focus-visible .pin-ring {
@@ -295,7 +258,7 @@ h1.tour-title {
   display: block;
   width: calc(var(--hs) * 0.46);
   height: calc(var(--hs) * 0.46);
-  stroke: #fff;
+  stroke: var(--white);
   fill: none;
   stroke-width: 2.2;
   transition: stroke 0.18s;
@@ -311,15 +274,15 @@ h1.tour-title {
   white-space: nowrap;
   padding: 3px 7px;
   border-radius: 4px;
-  background: rgba(14, 16, 15, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #f7f4ed;
+  background: var(--panel-bg);
+  border: 1px solid var(--button-edge);
+  color: var(--text);
   font-size: 9px;
   letter-spacing: 0.02em;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.2s ease, transform 0.2s ease;
-  box-shadow: 0 3px 11px rgba(0,0,0,0.6);
+  box-shadow: var(--shadow);
 }
 @media (pointer: fine) {
   .hotspot-label {
@@ -370,7 +333,7 @@ h1.tour-title {
   border: 1px solid var(--panel-border);
   background: var(--panel-bg);
   backdrop-filter: blur(20px);
-  box-shadow: 0 12px 40px rgba(0,0,0,0.65);
+  box-shadow: var(--shadow);
   padding: 14px;
   z-index: 25;
   display: flex;
@@ -385,7 +348,7 @@ h1.tour-title {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid rgba(255,255,255,0.08);
+  border-bottom: 1px solid var(--surface-alt);
   padding-bottom: 8px;
 }
 .menu-title {
@@ -415,7 +378,7 @@ h1.tour-title {
 .room-name {
   font-size: 12px;
   font-weight: 600;
-  color: #ddd6c8;
+  color: var(--text);
 }
 .vp-list {
   display: flex;
@@ -430,12 +393,12 @@ h1.tour-title {
   padding: 4px 8px;
   border-radius: 8px;
   border: 1px solid transparent;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--surface-alt);
   text-align: left;
   transition: background 0.16s, border-color 0.16s;
 }
 .vp-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--surface-alt);
 }
 .vp-btn[aria-current="true"] {
   border-color: var(--accent);
@@ -446,7 +409,7 @@ h1.tour-title {
   height: 40px;
   border-radius: 5px;
   object-fit: cover;
-  background: #222;
+  background: var(--surface-alt);
   flex-shrink: 0;
 }
 .vp-text {
@@ -462,7 +425,7 @@ h1.tour-title {
   border: 1px solid var(--panel-border);
   background: var(--panel-bg);
   backdrop-filter: blur(18px);
-  box-shadow: 0 10px 36px rgba(0,0,0,0.6);
+  box-shadow: var(--shadow);
   padding: 10px 12px;
   z-index: 22;
   display: flex;
@@ -497,35 +460,35 @@ h1.tour-title {
   display: block;
 }
 .map-room {
-  fill: rgba(255, 255, 255, 0.06);
-  stroke: rgba(255, 255, 255, 0.28);
+  fill: var(--surface-alt);
+  stroke: var(--button-edge);
   stroke-width: calc(0.09 * var(--k, 1));
   transition: fill 0.2s;
 }
 .map-room:hover {
-  fill: rgba(255, 255, 255, 0.12);
+  fill: var(--surface-alt);
 }
 .map-wall {
-  fill: rgba(255, 255, 255, 0.34);
+  fill: var(--button-edge);
 }
 .map-glass {
-  stroke: rgba(150, 205, 225, 0.85);
+  stroke: var(--plan-glass);
   stroke-width: 0.07;
 }
 .map-fix {
-  fill: rgba(255, 255, 255, 0.05);
-  stroke: rgba(255, 255, 255, 0.3);
+  fill: var(--surface-alt);
+  stroke: var(--button-edge);
   stroke-width: 0.03;
 }
 .map-label {
-  fill: rgba(244, 241, 235, 0.62);
+  fill: var(--text);
   font: 600 0.34px system-ui, sans-serif;
   text-anchor: middle;
   pointer-events: none;
 }
 .map-wedge {
-  fill: rgba(229, 185, 103, 0.38);
-  stroke: rgba(229, 185, 103, 0.9);
+  fill: var(--highlight);
+  stroke: var(--highlight);
   stroke-width: 0.04;
 }
 .map-dot-wrap {
@@ -539,24 +502,24 @@ h1.tour-title {
   pointer-events: all;
 }
 .map-dot {
-  fill: #f4f1eb;
-  stroke: #121312;
+  fill: var(--text);
+  stroke: var(--white);
   stroke-width: 0.08;
   pointer-events: none;
   transition: fill 0.16s, r 0.16s;
 }
 .map-dot-wrap.near .map-dot, .map-dot-wrap:focus-visible .map-dot {
   fill: var(--accent);
-  stroke: #fff;
+  stroke: var(--white);
 }
 .map-dot-wrap:focus-visible .map-dot {
   stroke: var(--accent);
   stroke-width: 0.12;
-  filter: drop-shadow(0 0 2px #121312);
+  filter: drop-shadow(0 0 2px var(--white));
 }
 .map-dot-wrap[aria-current="true"] .map-dot {
   fill: var(--accent);
-  stroke: #121312;
+  stroke: var(--white);
   stroke-width: 0.12;
 }
 .error-view {
@@ -564,7 +527,7 @@ h1.tour-title {
   inset: 0;
   display: none;
   place-items: center;
-  background: #121312;
+  background: var(--bg);
   color: var(--text);
   text-align: center;
   padding: 24px;
@@ -576,15 +539,15 @@ h1.tour-title {
 .map-tooltip {
   position: absolute;
   pointer-events: none;
-  background: rgba(14, 16, 15, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: var(--panel-bg);
+  border: 1px solid var(--button-edge);
   border-radius: 4px;
   padding: 3px 8px;
   font-size: 11px;
   font-weight: 500;
   color: var(--text);
   white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow);
   opacity: 0;
   transition: opacity 0.15s ease;
   z-index: 10;
@@ -654,7 +617,7 @@ h1.tour-title {
   justify-content: center;
   padding: 6px 16px;
   border-radius: 9999px;
-  background: rgba(22, 24, 23, 0.84);
+  background: var(--panel-bg);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   font-size: 14px;
@@ -663,10 +626,10 @@ h1.tour-title {
   letter-spacing: -0.224px;
   text-decoration: none;
   white-space: nowrap;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--button-edge);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow);
   pointer-events: auto;
   touch-action: manipulation;
   transition: background 0.16s ease, border-color 0.16s ease;
@@ -681,8 +644,8 @@ h1.tour-title {
   transform: translateY(-50%);
 }
 .home-pill:hover {
-  background: rgba(36, 40, 37, 0.94);
-  border-color: rgba(255, 255, 255, 0.35);
+  background: var(--accent-soft);
+  border-color: var(--button-edge);
 }
 .home-pill:focus-visible {
   outline: 2px solid var(--accent);
@@ -711,10 +674,10 @@ h1.tour-title {
   .site-pills .home-pill { padding: 6px 8px; }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .action-btn, .menu-panel, .map-panel, .ov .box, .home-pill { background: #1c1d1b !important; }
+  .action-btn, .menu-panel, .map-panel, .ov .box, .home-pill { background: var(--panel-bg) !important; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .action-btn, .menu-panel, .map-panel, .ov .box, .home-pill { background: #1c1d1b !important; }
+  .action-btn, .menu-panel, .map-panel, .ov .box, .home-pill { background: var(--panel-bg) !important; }
   .action-btn, .menu-panel, .map-panel, .ov .box, .home-pill { backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 @media (max-width: 720px) {
@@ -791,16 +754,16 @@ h1.tour-title {
 }
 .ov.modal {
   pointer-events: auto;
-  background: rgba(18, 19, 18, 0.96);
+  background: var(--panel-bg);
   z-index: 70;
 }
 .ov .box {
   pointer-events: auto;
-  background: rgba(22, 24, 23, 0.95);
+  background: var(--panel-bg);
   border: 1px solid var(--panel-border);
   backdrop-filter: blur(18px);
   border-radius: 16px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+  box-shadow: var(--shadow);
   padding: 18px;
   max-width: min(100%, 660px);
   max-height: calc(100vh - 32px);
@@ -821,13 +784,13 @@ h1.tour-title {
   padding: 10px 22px;
   border-radius: 22px;
   background: var(--accent);
-  color: #121312;
+  color: var(--white);
   font-size: 15px;
   font-weight: 600;
   transition: background 0.16s ease;
 }
 .ov .box button.primary:hover {
-  background: #efca80;
+  background: var(--action-hover);
 }
 .ov .big {
   font-size: 24px;
@@ -879,8 +842,8 @@ h1.tour-title {
   gap: 12px;
 }
 .tcard {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--surface-alt);
+  border: 1px solid var(--surface-alt);
   border-radius: 12px;
   padding: 14px 10px 12px;
   display: flex;
@@ -949,9 +912,9 @@ h1.tour-title {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid rgba(255, 255, 255, 0.32);
+  border: 1.5px solid var(--button-edge);
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--surface-alt);
   font-weight: 700;
   font-size: 14px;
   color: var(--text);
@@ -960,15 +923,15 @@ h1.tour-title {
 .kl { grid-column: 1; grid-row: 2; animation: kl 4s infinite; }
 .kd { grid-column: 2; grid-row: 2; animation: kd 4s infinite; }
 .kr { grid-column: 3; grid-row: 2; animation: kr 4s infinite; }
-@keyframes ku { 0%, 22% { background: var(--accent); color: #121312; border-color: var(--accent); } 25%, 100% { background: rgba(255, 255, 255, 0.08); color: var(--text); border-color: rgba(255, 255, 255, 0.32); } }
-@keyframes kl { 0%, 25% { background: rgba(255, 255, 255, 0.08); color: var(--text); border-color: rgba(255, 255, 255, 0.32); } 26%, 47% { background: var(--accent); color: #121312; border-color: var(--accent); } 50%, 100% { background: rgba(255, 255, 255, 0.08); color: var(--text); border-color: rgba(255, 255, 255, 0.32); } }
-@keyframes kd { 0%, 50% { background: rgba(255, 255, 255, 0.08); color: var(--text); border-color: rgba(255, 255, 255, 0.32); } 51%, 72% { background: var(--accent); color: #121312; border-color: var(--accent); } 75%, 100% { background: rgba(255, 255, 255, 0.08); color: var(--text); border-color: rgba(255, 255, 255, 0.32); } }
-@keyframes kr { 0%, 75% { background: rgba(255, 255, 255, 0.08); color: var(--text); border-color: rgba(255, 255, 255, 0.32); } 76%, 97% { background: var(--accent); color: #121312; border-color: var(--accent); } 100% { background: rgba(255, 255, 255, 0.08); color: var(--text); border-color: rgba(255, 255, 255, 0.32); } }
+@keyframes ku { 0%, 22% { background: var(--highlight); color: var(--text); border-color: var(--accent); } 25%, 100% { background: var(--surface-alt); color: var(--text); border-color: var(--button-edge); } }
+@keyframes kl { 0%, 25% { background: var(--surface-alt); color: var(--text); border-color: var(--button-edge); } 26%, 47% { background: var(--highlight); color: var(--text); border-color: var(--accent); } 50%, 100% { background: var(--surface-alt); color: var(--text); border-color: var(--button-edge); } }
+@keyframes kd { 0%, 50% { background: var(--surface-alt); color: var(--text); border-color: var(--button-edge); } 51%, 72% { background: var(--highlight); color: var(--text); border-color: var(--accent); } 75%, 100% { background: var(--surface-alt); color: var(--text); border-color: var(--button-edge); } }
+@keyframes kr { 0%, 75% { background: var(--surface-alt); color: var(--text); border-color: var(--button-edge); } 76%, 97% { background: var(--highlight); color: var(--text); border-color: var(--accent); } 100% { background: var(--surface-alt); color: var(--text); border-color: var(--button-edge); } }
 .arrow {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--surface-alt);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1014,8 +977,8 @@ h1.tour-title {
 @keyframes mw { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
 @keyframes cr { from { transform: rotate(-36deg); } to { transform: rotate(36deg); } }
 .fg {
-  fill: #f2c9a0;
-  stroke: #8a6a4a;
+  fill: var(--action);
+  stroke: var(--white);
   stroke-width: 1.5;
 }
 .tp {
@@ -1039,7 +1002,7 @@ h1.tour-title {
 .r-tap { animation: rtap 3.4s ease-in-out infinite; }
 @keyframes rmenu { 0%, 22% { opacity: 0; transform: translateY(-6px); } 35%, 82% { opacity: 1; transform: translateY(0); } 94%, 100% { opacity: 0; transform: translateY(-6px); } }
 @keyframes rhi { 0%, 48% { opacity: 0.15; } 60%, 80% { opacity: 0.55; } 90%, 100% { opacity: 0.15; } }
-@keyframes rtap { 0%, 12% { transform: translate(10px, 14px); } 24%, 34% { transform: translate(0, 0) scale(0.92); } 52%, 74% { transform: translate(18px, 38px); } 90%, 100% { transform: translate(10px, 14px); } }
+@keyframes rtap { 0%, 12% { transform: translate(10px, 14px); } 24%, 34% { transform: translate(0, 0) scale(0.92); } 52%, 74% { transform: translate(-26px, 35px); } 90%, 100% { transform: translate(10px, 14px); } }
 @media (max-width: 640px) {
   .cards {
     grid-template-columns: 1fr;
@@ -1071,7 +1034,7 @@ h1.tour-title {
   }
   .ku {
     background: var(--accent);
-    color: #121312;
+    color: var(--white);
     border-color: var(--accent);
   }
   .s-pulse, .r-menu {
@@ -1096,7 +1059,7 @@ h1.tour-title {
   background: var(--panel-bg);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow);
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -1104,19 +1067,18 @@ h1.tour-title {
   font-weight: 500;
   white-space: nowrap;
 }
-/* The colours change together with the word, never after it, and yellow means open. */
 .switch b {
   min-width: 58px;
   padding: 6px 8px;
   border-radius: 15px;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--surface-alt);
   font-weight: 600;
   text-align: center;
 }
-@media (hover: hover) { .switch:hover { border-color: rgba(255, 255, 255, 0.35); } }
+@media (hover: hover) { .switch:hover { border-color: var(--button-edge); } }
 .switch:focus-visible { outline-color: var(--text); }
 /* The stairs: up and down, one above the other. */
-#hotspots .action.level { justify-content: flex-start; gap: 7px; padding: 0 12px; font-size: 13px; white-space: nowrap; background: rgba(20, 22, 20, .72); }
+#hotspots .action.level { justify-content: flex-start; gap: 7px; padding: 0 12px; font-size: 13px; white-space: nowrap; background: var(--panel-bg); }
 .mv.level svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 /* The words above an arrow belong to it: a press on them is a press on the arrow. */
 #hotspots .direction:not(.left,.right):is(.named,:hover,:focus-visible,.lit) span { pointer-events: auto; }
@@ -1130,18 +1092,17 @@ h1.tour-title {
   --turn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 14' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16.5 11.5C15.5 5.5 8 3.5 2.5 8.5M2 3.2v5.6h5.6'/%3E%3C/svg%3E");
 }
 .switch[aria-pressed="true"] { border-color: var(--accent); }
-.switch[aria-pressed="true"] b { background: var(--accent); color: #121312; }
+.switch[aria-pressed="true"] b { background: var(--highlight); color: var(--text); }
 @media (max-width: 719.98px) {
   .switches { bottom: calc(32px + env(safe-area-inset-bottom)); }
   body:has(#mapPanel:not([hidden])) .switches { visibility: hidden; }
 }
 @media (max-height: 500px) {
   /* sideways phones: the free part beside the floor plan */
-  .heading-wrap::before { opacity: .74; }
   .switches { left: max(14px, env(safe-area-inset-left)); transform: none; bottom: calc(30px + env(safe-area-inset-bottom)); }
 }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .switch { background: #1c1d1b; } }
-@media (prefers-reduced-transparency: reduce) { .switch { background: #1c1d1b; backdrop-filter: none; -webkit-backdrop-filter: none; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .switch { background: var(--panel-bg); } }
+@media (prefers-reduced-transparency: reduce) { .switch { background: var(--panel-bg); backdrop-filter: none; -webkit-backdrop-filter: none; } }
 .map-levels {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -1150,24 +1111,24 @@ h1.tour-title {
 .map-levels button {
   min-height: 32px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--surface-alt);
   color: var(--text-dim);
   font-size: 12px;
   font-weight: 600;
   transition: background 0.16s, color 0.16s;
 }
-.map-levels button:hover { background: rgba(255, 255, 255, 0.13); color: var(--text); }
+.map-levels button:hover { background: var(--surface-alt); color: var(--text); }
 .map-levels button[aria-pressed="true"] { background: var(--accent-soft); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
 @media (pointer: coarse) { .map-levels button { min-height: 44px; } }
-.map-deck { fill: rgba(255, 255, 255, 0.06); }
-.map-door { stroke: rgba(255, 255, 255, 0.5); stroke-width: 0.05; }
+.map-deck { fill: var(--surface-alt); }
+.map-door { stroke: var(--button-edge); stroke-width: 0.05; }
 .level-name {
   position: sticky;
   top: 36px;
   z-index: 1;
   margin: 0 -14px;
   padding: 7px 14px;
-  background: #1c1d1b;
+  background: var(--panel-bg);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -1180,7 +1141,7 @@ h1.tour-title {
   z-index: 2;
   margin: -14px -14px -14px;
   padding: 4px 14px 2px;
-  background: #1c1d1b;
+  background: var(--panel-bg);
 }
 #roomContainer { display: flex; flex-direction: column; gap: 14px; }
 #tutm .note { margin: 10px 0 0; font-size: 13px; color: var(--text-dim); }
@@ -1191,24 +1152,11 @@ h1.tour-title {
   z-index: 2147483647;
   margin: 0;
   font: 400 11px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color: rgba(255, 255, 255, 0.7);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  color: var(--text);
   white-space: nowrap;
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
-}
-/* Above the open phone map the credit can lie on a bright view. */
-@media (max-width: 719px) {
-  body:has(#mapPanel:not([hidden])) #credit::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: -7px -12px;
-    border-radius: 12px;
-    background: rgba(0, 0, 0, 0.71);
-    filter: blur(5px);
-  }
 }
 @media (max-width: 600px), (max-height: 500px) {
   #credit { font-size: 10px; }
@@ -1234,21 +1182,21 @@ h1.tour-title {
 .mvInsets { position:absolute; inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 #hotspots .mv {
   position:absolute; transform:translate(-50%,-50%); display:flex; align-items:center; justify-content:center;
-  pointer-events:auto; touch-action:manipulation; color:white; font:550 12px/1.2 system-ui,sans-serif;
+  pointer-events:auto; touch-action:manipulation; color:var(--text); font:550 12px/1.2 system-ui,sans-serif;
   padding:0; margin:0; border:0; background:none; cursor:pointer; width:var(--touch); height:var(--touch);
 }
-#hotspots .mv:focus-visible { outline:2px solid #e5b967; outline-offset:1px; }
+#hotspots .mv:focus-visible { outline:2px solid var(--action-hover); outline-offset:1px; }
 #hotspots .floor { border-radius:50%; }
 /* The view itself takes the pointer, so a drag may start on a ring. Keys still reach the button. */
 #hotspots :is(.floor,.figure) { pointer-events:none; }
 .floorCaption {
   position:absolute; z-index:2; transform:translateX(-50%); pointer-events:none;
-  background:rgba(18,20,19,.78); border-radius:9px; padding:3px 8px;
-  color:white; font:550 11px/1.2 system-ui,sans-serif; white-space:nowrap;
+  border-radius:9px; padding:3px 8px;
+  color:var(--text); font:550 11px/1.2 system-ui,sans-serif; white-space:nowrap;
 }
 .mv:is(.floor,.figure) span {
   position:absolute; bottom:calc(50% + var(--diameter,26px)/2 + 6px); left:50%; transform:translate(calc(-50% + var(--shift,0px)),var(--drop,0px));
-  background:rgba(18,20,19,.78); border-radius:9px; font-size:11px; padding:3px 8px; white-space:nowrap; display:none;
+  border-radius:9px; font-size:11px; padding:3px 8px; white-space:nowrap; display:none;
 }
 .mv:is(.far,.named):is(.lit,:focus-visible) span { display:block; }
 #hotspots .mv:is(.floor,.figure).lit { z-index:1; }
@@ -1259,20 +1207,19 @@ h1.tour-title {
   100% { transform:translateX(82%) scaleX(.15); }
 }
 .mv:is(.floor,.figure) svg {
-  width:var(--diameter,26px); height:var(--diameter,26px); padding:3px; border:1.5px solid #fffffff0; border-radius:50%;
-  background:rgba(18,20,19,.72); box-shadow:0 0 0 3px #ffffff22,0 3px 10px #0008;
+  width:var(--diameter,26px); height:var(--diameter,26px); padding:3px; border:1.5px solid var(--white); border-radius:50%;
+ 
   stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; fill:none;
 }
 #hotspots .action, #hotspots .direction:is(.left,.right) {
-  border-radius:22px; background:rgba(20,22,20,.62); box-shadow:inset 0 0 0 1px #ffffff38;
+  border-radius:22px;
   padding:0 8px; width:var(--width,72px); gap:4px;
 }
 #hotspots .action { height:var(--touch); }
 #hotspots .action:nth-child(2) { width:104px; }
-#hotspots .direction { border-radius:10px; text-shadow:0 1px 4px #000; }
+#hotspots .direction { border-radius:10px; }
 .direction i {
   width:27px; height:20px; flex-shrink:0; transform:rotate(var(--angle)); opacity:.95;
-  filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 2px #000e) drop-shadow(0 0 7px #0006);
 }
 .direction i::before {
   content:""; display:block; width:100%; height:100%; background:currentColor;
@@ -1282,25 +1229,227 @@ h1.tour-title {
 .direction:not(.left,.right) small { position:absolute; left:calc(50% + 14px); top:7px; }
 .direction:not(.left,.right) span {
   position:absolute; bottom:36px; left:50%; transform:translateX(-50%);
-  background:rgba(18,20,19,.66); border-radius:9px; font-size:11px; padding:3px 7px;
+  border-radius:9px; font-size:11px; padding:3px 7px;
   width:max-content; max-width:var(--width); opacity:0; pointer-events:none; white-space:nowrap;
 }
 .direction:is(.left,.right) i { width:14px; height:13px; }
 .direction.right { flex-direction:row-reverse; }
 .direction:is(.left,.right) span { font-size:11px; }
 .direction:is(.named,:hover,:focus-visible,.lit) span { opacity:1; }
-#hotspots .mv:is(:hover,:focus-visible,.lit) { color:#ffda91; }
 .mv:is(:hover,:focus-visible,.lit) i { opacity:1; }
 .mv.figure svg { width:32px; height:32px; border-radius:10px; }
-.mv.floor.tread svg { padding:0; stroke-width:4; background:rgba(18,20,19,.86); }
-.mv.floor.far svg { background:rgba(18,20,19,.5); box-shadow:0 0 0 2px #ffffff1c,0 1px 4px #0007; }
+.mv.floor.tread svg { padding:0; stroke-width:4; }
 .mv.floor.plain svg > * { display:none; }
-.mv:is(.floor,.figure).lit svg { border-color:currentColor; background:#252820ef; }
-#loading.travelLoad { top:0; height:4px; min-height:0; padding:0; border:0; background:#e5b967; pointer-events:none; }
+#loading.travelLoad { top:0; height:4px; min-height:0; padding:0; border:0; pointer-events:none; }
 #loading.travelLoad > div { display:none; }
 
 #hotspots .mv, #hotspots .mv * { box-sizing:border-box; }
 .direction:is(.left,.right) span { white-space:nowrap; }
+
+/* Tokens */
+:root {
+  color-scheme: light;
+  --bg: #f5f9fb;
+  --surface: #ffffff;
+  --surface-alt: #e9f1f5;
+  --hairline: #c8d7df;
+  --hairline-strong: #60798a;
+  --text: #193447;
+  --text-dim: #455f70;
+  --highlight: #a7d6f6;
+  --action: #145e8b;
+  --action-hover: #0e496f;
+  --oak-light: #f2ddc6;
+  --oak-middle: #e0c9b1;
+  --oak-edge: #b69c84;
+  --panel-bg: #fcfdfe;
+  --tour-button: #ffffff;
+  --button-edge: #506f84;
+  --shadow: 0 2px 5px #19344724, 0 6px 18px #1934471a;
+  --panel-shadow: 0 3px 8px #19344720, 0 14px 38px #19344729;
+  --accent: var(--action);
+  --accent-hover: var(--action-hover);
+  --accent-soft: #d9eeff;
+  --surface-hover: var(--accent-soft);
+  --panel-border: var(--button-edge);
+  --mat: var(--surface);
+  --mat-ink: var(--text);
+  --white: #ffffff;
+  --frame: 9px;
+  --plan-glass: #2979a3;
+  --boards: repeating-linear-gradient(180deg,transparent 0 61px,color-mix(in srgb,var(--hairline) 56%,transparent) 62px,var(--white) 63px,transparent 64px);
+  --lawn: #edf3e9;
+  --ink: var(--text);
+  --sub: var(--text-dim);
+  --line: var(--button-edge);
+  --card: var(--panel-bg);
+}
+
+/* Focus and frames */
+body :is(a,button,summary,input,[tabindex="0"],#show,#hide):focus-visible,#hotspots .mv:focus-visible {outline:3px solid var(--action-hover);outline-offset:2px;box-shadow:0 0 0 2px var(--white),0 0 0 7px var(--highlight)}
+.hero-shot::after,.map-panel::after {
+ content:"";position:absolute;inset:0;pointer-events:none;
+ border:var(--frame) solid transparent;border-image:url(data:image/png;base64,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) 16 round;
+ clip-path:inset(0 round 6px);z-index:1
+}
+.map-panel::after {border-width:4px}
+.map-panel {border-radius:7px;border-color:var(--oak-edge)}
+@media(max-width:36em){
+ .hero-shot::after {bottom:auto;width:100%;aspect-ratio:16/9;border-width:4px;clip-path:inset(0 round 6px 6px 0 0)}
+ .map-panel::after {border-width:3px}
+}
+
+/* Site */
+.site-nav {background:var(--surface)}
+.contact-btn,.menu,.hero-label,.lb-close,.lb-btn {border-color:var(--button-edge);color:var(--action)}
+.hero-shot {box-shadow:var(--panel-shadow);border-color:var(--oak-edge)}
+.hero-label,.btn.primary {box-shadow:var(--shadow)}
+.btn.primary,.btn.primary:hover {color:var(--white)}
+.work-card {box-shadow:0 3px 12px #19344709}
+.view360-badge {color:var(--text);background:var(--tour-button);box-shadow:0 0 0 1px var(--button-edge)}
+dialog.lightbox::backdrop {background:#e9f1f5ed}
+#packages .work-card,#clients .work-card {border-color:color-mix(in srgb,var(--button-edge) 43%,var(--surface))}
+.hero-shot .hero-label {color:var(--action);right:calc(var(--frame) + 12px);bottom:calc(var(--frame) + 12px)}
+@media (max-width:36em) {
+ .hero-shot {border-color:var(--hairline)}
+ .hero-shot .hero-label {margin:12px}
+}
+@media (min-width:70.01em) {
+ .hero {overflow:clip;isolation:isolate}
+ .hero-shot {overflow:visible}
+ .hero-shot img {border-radius:7px}
+ .hero-shot::before {content:"";position:absolute;inset:0 -100vw;z-index:-1;background:var(--boards);pointer-events:none}
+ .page-head {position:relative}
+ .page-head::before {
+   content:"";position:absolute;inset:0;pointer-events:none;background:var(--boards);
+   mask-image:linear-gradient(90deg,var(--text),transparent calc(50% - var(--content)/2),transparent calc(50% + var(--content)/2),var(--text))
+ }
+}
+
+/* Tours */
+#shade {background:none}
+.top-bar {align-items:flex-start}
+.top-bar .heading-wrap {position:relative;isolation:isolate;box-sizing:border-box;padding:0 10px;min-height:44px;justify-content:center}
+.top-bar .heading-wrap:has(.light-switch:not([hidden])) {display:grid;grid-template-rows:21px 23px auto;gap:0;align-items:center}
+.heading-wrap:has(.light-switch:not([hidden])) .tour-title {align-self:end}
+.heading-wrap:has(.light-switch:not([hidden])) .scene-indicator {align-self:start}
+.heading-wrap:has(.light-switch:not([hidden]))::before {height:44px;bottom:auto}
+.heading-wrap .light-switch {margin-top:6px;margin-left:-10px;justify-self:start}
+.heading-wrap::before {content:"";position:absolute;pointer-events:none;z-index:-1;inset:0;opacity:1;border-radius:10px;background:var(--panel-bg);box-shadow:var(--shadow);filter:none}
+h1.tour-title,#credit {color:var(--text);text-shadow:none}
+.heading-wrap .scene-line {box-sizing:border-box;max-width:100%;padding-right:19px}
+.scene-line .sharpening {left:calc(100% - 12px)}
+.heading-wrap .scene-indicator {color:var(--action-hover);text-shadow:none}
+#credit::before,body:has(#mapPanel:not([hidden])) #credit::before {content:"";position:absolute;z-index:-1;inset:-2px -5px;border-radius:5px;background:var(--panel-bg);box-shadow:var(--shadow);filter:none}
+.action-btn,.home-pill,.switch,.light-switch {background:var(--tour-button);border-color:var(--button-edge);box-shadow:var(--shadow);color:var(--action-hover)}
+.action-btn:hover,.home-pill:hover,.switch:hover,.light-switch button:hover,.map-levels button:hover,.vp-btn:hover,.floor-tab:hover,.close-btn:hover {background:var(--surface-hover);color:var(--action-hover);border-color:var(--action)}
+.menu-panel,.map-panel,.ov .box,.dusk-tip,.map-tooltip,#lap {background:var(--panel-bg);border-color:var(--button-edge);box-shadow:var(--panel-shadow)}
+.dusk-tip::before,.menu-panel-head,.level-name {background:var(--panel-bg)}
+.menu-panel-head {border-bottom-color:var(--hairline)}
+.room-name,.map-title,.menu-title,.close-btn {color:var(--text)}
+.vp-btn,.floor-tab,.map-levels button,.switch b,.tcard,.arrow,.key {background:var(--surface-alt);color:var(--text);border-color:var(--hairline)}
+.switch b,.key {box-shadow:inset 0 0 0 1px var(--button-edge)}
+.map-levels button,.floor-tab {box-shadow:inset 0 0 0 1px var(--hairline-strong)}
+.action-btn[aria-expanded=true],.switch[aria-pressed=true] b,.light-switch button[aria-pressed=true],.map-levels button[aria-pressed=true],.floor-tab[aria-selected=true],.vp-btn[aria-current=true] {background:var(--highlight);color:var(--text);border-color:var(--action);box-shadow:inset 0 0 0 1px var(--action)}
+.action-btn[aria-expanded=true] {box-shadow:inset 0 0 0 1px var(--action),var(--shadow)}
+.switch[aria-pressed=true] {border-color:var(--action)}
+.map-deck,.map-room,.map-room.yard-paving {fill:var(--surface-alt);stroke:var(--hairline-strong)}
+.map-room:hover,.map-room.yard-water {fill:var(--accent-soft);stroke:var(--plan-glass)}
+.map-room.yard-lawn,.map-room.yard-lawn:hover {fill:var(--lawn)}
+.map-room.yard-deck {fill:var(--oak-light)}
+.map-room.yard-house {fill:var(--hairline)}
+.map-room.yard-line,.map-room.yard-line:hover {stroke:var(--button-edge)}
+.map-wall {fill:var(--text-dim)}
+.map-glass {stroke:var(--plan-glass)}
+.map-door {stroke:var(--button-edge)}
+.map-fix {fill:var(--surface-alt);stroke:var(--hairline-strong)}
+.map-label {fill:var(--text);paint-order:stroke;stroke:var(--panel-bg);stroke-width:.08px}
+.map-wedge {fill:var(--highlight);fill-opacity:.82;stroke:var(--action)}
+.map-dot {fill:var(--action);stroke:var(--white)}
+.map-dot-wrap:is(.near,:focus-visible,[aria-current=true]) .map-dot {fill:var(--highlight);stroke:var(--text);filter:drop-shadow(0 0 1px var(--white))}
+.map-dot-wrap[aria-current=true] .map-dot {stroke-width:.14}
+.map-dot-wrap:focus-visible .map-dot {stroke-width:.16;filter:drop-shadow(0 0 1px var(--white)) drop-shadow(0 0 2px var(--action))}
+.error-view,.ov.modal {background:var(--bg)}
+.ov .box button.primary,.dusk-tip button {background:var(--action);color:var(--white)}
+.ov .box button.primary:hover,.dusk-tip button:hover {background:var(--action-hover)}
+.fg {fill:var(--action);stroke:var(--white);stroke-width:1.8}
+.sharpening {border-color:var(--highlight);border-top-color:var(--action-hover);border-right-color:var(--action-hover);box-shadow:0 0 0 1px var(--text),0 0 0 2px var(--white)}
+.loading-bar,#loading.travelLoad {background:linear-gradient(90deg,var(--highlight),var(--action));box-shadow:0 1px var(--text),0 2px var(--white)}
+#hotspots .mv,#hotspots .mv:is(:hover,:focus-visible,.lit) {color:var(--text);text-shadow:none}
+#hotspots .mv:is(.floor,.figure) svg {background:var(--accent-soft);color:var(--action-hover);border-color:var(--action-hover);box-shadow:inset 0 0 0 2px var(--highlight),0 0 0 1.5px var(--white),0 2px 6px #19344766}
+#hotspots .mv:is(.floor,.figure):is(.lit,:focus-visible) svg {background:var(--highlight);border-color:var(--text);box-shadow:0 0 0 2px var(--white),0 0 0 4px var(--action)}
+.floorCaption,#hotspots .action,#hotspots .action.level,#hotspots .direction:is(.left,.right),#hotspots .direction:not(.left,.right) span,#hotspots .mv:is(.floor,.figure) span {background:var(--tour-button);color:var(--text);box-shadow:inset 0 0 0 1px var(--button-edge),var(--shadow)}
+#hotspots .mv:is(.action,.left,.right):is(.lit,:hover,:focus-visible),#hotspots .mv:is(.lit,:focus-visible) span {background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--action),var(--shadow)}
+.direction i {color:var(--action);opacity:1;filter:none}
+.direction:not(.left,.right) i {color:var(--highlight);filter:drop-shadow(1px 0 var(--text)) drop-shadow(-1px 0 var(--text)) drop-shadow(0 1px var(--text)) drop-shadow(0 -1px var(--text)) drop-shadow(0 1px 2px #19344755)}
+.direction:not(.left,.right) small:not(:empty) {background:var(--tour-button);box-shadow:0 0 0 2px var(--tour-button);border-radius:3px}
+body .map-dot-wrap:focus-visible {outline:none;box-shadow:none}
+@media (prefers-reduced-transparency:reduce) {
+ .action-btn[aria-expanded=true] {background:var(--highlight)!important}
+}
+.map-deck {stroke-width:.035}
+.map-head {background-color:var(--panel-bg)}
+@media(prefers-reduced-motion:reduce) {
+ .ov .key.ku {color:var(--text);background:var(--highlight)}
+}
+
+.vp-thumb {background:var(--surface-alt)}
+:is(.vp-thumb,.th img,.choice img)::before {content:"";display:block;width:100%;height:100%;background:var(--surface-alt)}
+body:has(#error.show) #credit,body:has(#error.show) #credit::before {padding-bottom:0}
+body:has(#error.show) #credit {bottom:calc(10px + env(safe-area-inset-bottom))!important;left:calc(10px + env(safe-area-inset-left))!important}
+body:has(#error.show) #credit::before {bottom:-2px}
+.hotspot,.hotspot-label,.hotspot-icon svg {color:var(--text);stroke:var(--action-hover)}
+.hotspot::before,.hotspot-label {background:var(--tour-button);border-color:var(--button-edge);box-shadow:var(--shadow)}
+.hotspot .pin-ring {background:var(--action)}
+.site-pills .home-pill {color:var(--action)}
+.site-pills .home-pill:nth-child(2) {color:var(--white);background:var(--action)!important;border-color:var(--action-hover)}
+.site-pills .home-pill:nth-child(2):hover {background:var(--action-hover)!important}
+body:has(.ov:not([hidden])) #helpBtn {background:var(--highlight)!important;color:var(--text);border-color:var(--action);box-shadow:inset 0 0 0 1px var(--action),var(--shadow)}
+.ov:not(.modal) {background:#f5f9fb25}
+.switch[aria-pressed=false] b {color:var(--action);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--action)}
+.switch:is(:focus-visible,:hover) b {box-shadow:inset 0 0 0 2px var(--action)}
+@media(max-width:719px){
+ body:has(#mapPanel:not([hidden])) #credit {padding-bottom:5px}
+ body:has(#mapPanel:not([hidden])) #credit::before {bottom:3px}
+ .heading-wrap::before {box-shadow:0 1px 4px #19344725}
+}
+
+#strip .th span,.choices .choice span {color:var(--text);background:linear-gradient(transparent,var(--panel-bg) 30%)}
+#strip .th[aria-current=true] span,.choices .choice[aria-current=true] span {background:linear-gradient(transparent,var(--highlight) 30%)}
+.choices .choice {opacity:1}
+.top button,.bottom,.help-card {border-color:var(--button-edge)}
+.top button {background:var(--tour-button);color:var(--action-hover)}
+.top .help-btn {font-size:18px;font-weight:500}
+.top button:hover {background:var(--accent-soft);border-color:var(--action)}
+.top~.site-pills .home-btn:last-child:hover {background:var(--action-hover)!important}
+.site-pills .home-btn::before,#show {box-shadow:var(--shadow)}
+.site-pills .home-btn:first-child:hover::before {background:var(--accent-soft)}
+body:has(.help.show) .help-btn {background:var(--highlight)!important;color:var(--text);border-color:var(--action);box-shadow:inset 0 0 0 1px var(--action),var(--shadow)}
+.top-bar>.light-switch {align-self:center}
+.site-pills .home-btn {color:var(--action)}
+.site-pills .home-btn:last-child {color:var(--white)}
+.site-pills .home-btn:last-child::before, .top~.site-pills .home-btn:last-child {background:var(--action)!important}
+.site-pills .home-btn:last-child:hover::before {background:var(--action-hover)!important}
+
+/* Walkthroughs */
+:root {--walk-choice:var(--highlight);--stick:var(--button-edge)}
+#panel button.on,.half.on {color:var(--ink);background:var(--walk-choice);border-color:var(--action)}
+#panel button.on:hover {background:var(--accent-soft)}
+#panel,#choice .half {box-shadow:var(--panel-shadow)}
+#stick {box-shadow:0 0 0 2px var(--white),var(--shadow)}
+#choice .ring,#tutm .ring {stroke:var(--stick);fill:var(--highlight)}
+#choice.ov.modal {z-index:110}
+#choice.ov {padding-bottom:max(34px,calc(34px + env(safe-area-inset-bottom)))}
+body:has(#choice:not([hidden])) #credit {bottom:calc(10px + env(safe-area-inset-bottom))!important;left:calc(10px + env(safe-area-inset-left))!important}
+@media(max-width:899px) {
+ body.mobile #panel,body #panel {max-height:calc(100% - max(66px,env(safe-area-inset-top) + 54px) - 34px - env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-transparency:reduce) {
+ .menu-panel {filter:opacity(1)}
+ dialog.lightbox::backdrop {background:var(--surface-alt)}
+ .ov:not(.modal) {background:transparent}
+ .top .help-btn:hover,.top .full:hover,.action-btn:hover,.home-pill:first-child:hover {background:var(--accent-soft)!important}
+}
 
 </style>
 <style>
@@ -1358,7 +1507,7 @@ body:has(.ov:not([hidden]), #menuPanel:not([hidden])) #lap { display: none; }
     <button type="button" data-level="0" aria-pressed="false">Ground</button><button type="button" data-level="1" aria-pressed="true">First</button><button type="button" data-level="2" aria-pressed="false">Second</button><button type="button" data-level="3" aria-pressed="false">Top</button>
   </div>
   <div class="map-svg-wrap">
-    <svg class="floor-plan-svg" style="--k:0.568" viewBox="0 0 10.719 15.342" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Floor plan"><g class="map-level" data-level="0" style="display:none"><g class="map-rooms"><rect class="map-deck" x="0.82" y="11.95" width="3.55" height="2.30"/><rect class="map-deck" x="0.00" y="14.78" width="10.72" height="0.56"/><rect class="map-deck" x="4.75" y="14.34" width="0.88" height="0.41"/><rect class="map-deck" x="5.66" y="14.34" width="3.56" height="0.41"/><rect class="map-deck" x="0.00" y="0.00" width="10.72" height="1.16"/><rect class="map-fix" x="2.51" y="0.10" width="3.05" height="1.04"/><line class="map-fix" x1="2.77" y1="1.14" x2="2.77" y2="0.10"/><line class="map-fix" x1="3.02" y1="1.14" x2="3.02" y2="0.10"/><line class="map-fix" x1="3.28" y1="1.14" x2="3.28" y2="0.10"/><line class="map-fix" x1="3.53" y1="1.14" x2="3.53" y2="0.10"/><line class="map-fix" x1="3.78" y1="1.14" x2="3.78" y2="0.10"/><line class="map-fix" x1="4.04" y1="1.14" x2="4.04" y2="0.10"/><line class="map-fix" x1="4.29" y1="1.14" x2="4.29" y2="0.10"/><line class="map-fix" x1="4.55" y1="1.14" x2="4.55" y2="0.10"/><line class="map-fix" x1="4.80" y1="1.14" x2="4.80" y2="0.10"/><line class="map-fix" x1="5.05" y1="1.14" x2="5.05" y2="0.10"/><line class="map-fix" x1="5.31" y1="1.14" x2="5.31" y2="0.10"/><rect class="map-wall" x="9.76" y="1.19" width="0.19" height="9.58"/><rect class="map-wall" x="4.00" y="10.29" width="0.13" height="0.29"/><rect class="map-wall" x="4.00" y="5.91" width="0.13" height="3.54"/><rect class="map-wall" x="4.00" y="4.08" width="0.13" height="0.98"/><rect class="map-wall" x="4.00" y="1.37" width="0.13" height="1.85"/><rect class="map-wall" x="4.11" y="5.91" width="0.06" height="1.31"/><rect class="map-wall" x="4.11" y="4.08" width="0.06" height="0.98"/><rect class="map-wall" x="4.11" y="1.37" width="0.06" height="1.85"/><rect class="map-wall" x="0.87" y="6.97" width="0.11" height="4.78"/><rect class="map-wall" x="0.87" y="5.98" width="0.11" height="0.18"/><rect class="map-wall" x="0.87" y="6.97" width="0.03" height="4.81"/><rect class="map-wall" x="0.87" y="6.14" width="0.03" height="0.02"/><rect class="map-wall" x="4.16" y="4.24" width="5.62" height="0.11"/><rect class="map-wall" x="4.16" y="1.37" width="1.94" height="0.11"/><rect class="map-wall" x="8.52" y="1.37" width="1.26" height="0.11"/><rect class="map-wall" x="4.30" y="10.47" width="0.48" height="0.11"/><rect class="map-wall" x="9.37" y="10.47" width="0.41" height="0.11"/><rect class="map-wall" x="0.69" y="1.19" width="5.40" height="0.19"/><rect class="map-wall" x="0.69" y="6.98" width="0.19" height="4.96"/><rect class="map-wall" x="0.69" y="1.39" width="0.19" height="4.76"/><rect class="map-wall" x="4.77" y="10.56" width="0.01" height="0.21"/><rect class="map-wall" x="9.37" y="10.56" width="0.01" height="0.21"/><rect class="map-wall" x="5.20" y="4.34" width="4.56" height="0.19"/><rect class="map-wall" x="9.66" y="6.01" width="0.11" height="4.48"/><rect class="map-wall" x="5.38" y="4.52" width="4.39" height="0.12"/><rect class="map-wall" x="0.87" y="1.37" width="3.15" height="0.11"/><rect class="map-wall" x="4.30" y="10.29" width="0.12" height="0.19"/><rect class="map-wall" x="4.30" y="7.39" width="0.12" height="2.06"/><rect class="map-wall" x="5.09" y="4.33" width="0.13" height="2.89"/><rect class="map-wall" x="5.20" y="4.54" width="0.19" height="2.86"/><rect class="map-wall" x="9.66" y="1.48" width="0.11" height="2.78"/><rect class="map-wall" x="4.16" y="4.08" width="0.10" height="0.18"/><rect class="map-wall" x="4.16" y="1.48" width="0.10" height="1.75"/><rect class="map-wall" x="0.87" y="1.48" width="0.11" height="2.70"/><rect class="map-wall" x="6.08" y="1.19" width="0.02" height="0.21"/><rect class="map-wall" x="8.52" y="1.19" width="0.02" height="0.21"/><rect class="map-wall" x="4.12" y="7.21" width="0.19" height="2.24"/><rect class="map-wall" x="2.75" y="4.06" width="0.11" height="2.03"/><rect class="map-wall" x="0.88" y="4.16" width="1.89" height="0.21"/><rect class="map-wall" x="1.59" y="11.77" width="0.02" height="0.17"/><rect class="map-wall" x="2.22" y="11.77" width="0.09" height="0.17"/><rect class="map-wall" x="3.26" y="11.77" width="0.21" height="0.17"/><rect class="map-wall" x="0.97" y="5.98" width="0.37" height="0.11"/><rect class="map-wall" x="2.49" y="5.98" width="0.29" height="0.11"/><rect class="map-wall" x="0.97" y="4.06" width="1.81" height="0.11"/><rect class="map-wall" x="2.56" y="4.37" width="0.21" height="1.62"/><rect class="map-wall" x="5.38" y="6.01" width="0.12" height="1.50"/><rect class="map-wall" x="1.82" y="7.33" width="0.11" height="0.72"/><rect class="map-wall" x="0.87" y="4.36" width="0.11" height="1.44"/><rect class="map-wall" x="3.47" y="10.58" width="1.31" height="0.19"/><rect class="map-wall" x="3.30" y="11.73" width="0.17" height="0.05"/><rect class="map-wall" x="3.30" y="10.47" width="0.17" height="0.55"/><rect class="map-wall" x="8.53" y="1.19" width="1.24" height="0.19"/><rect class="map-wall" x="1.32" y="5.78" width="0.01" height="0.22"/><rect class="map-wall" x="2.49" y="5.78" width="0.08" height="0.22"/><rect class="map-wall" x="2.85" y="4.24" width="0.14" height="0.17"/><rect class="map-wall" x="3.85" y="4.24" width="0.17" height="0.17"/><rect class="map-wall" x="5.38" y="4.63" width="0.12" height="1.01"/><rect class="map-wall" x="9.66" y="4.63" width="0.11" height="1.01"/><rect class="map-wall" x="4.40" y="7.39" width="1.01" height="0.12"/><rect class="map-wall" x="4.16" y="7.11" width="0.94" height="0.11"/><rect class="map-wall" x="4.16" y="4.33" width="0.94" height="0.08"/><rect class="map-wall" x="4.31" y="7.21" width="0.89" height="0.19"/><rect class="map-wall" x="4.20" y="10.29" width="0.13" height="0.01"/><rect class="map-wall" x="4.20" y="9.43" width="0.13" height="0.01"/><rect class="map-wall" x="0.97" y="7.84" width="0.86" height="0.11"/><rect class="map-wall" x="4.12" y="10.29" width="0.09" height="0.28"/><rect class="map-wall" x="0.69" y="6.97" width="0.21" height="0.02"/><rect class="map-wall" x="0.69" y="6.14" width="0.21" height="0.02"/><rect class="map-wall" x="0.87" y="5.04" width="0.03" height="0.75"/><rect class="map-wall" x="0.88" y="4.37" width="0.00" height="0.68"/><rect class="map-wall" x="9.94" y="9.74" width="0.10" height="0.61"/><rect class="map-wall" x="3.45" y="10.47" width="0.56" height="0.11"/><rect class="map-wall" x="5.58" y="5.57" width="0.07" height="0.50"/><rect class="map-wall" x="9.51" y="5.57" width="0.06" height="0.50"/><rect class="map-wall" x="0.88" y="5.78" width="0.46" height="0.21"/><rect class="map-wall" x="9.37" y="10.58" width="0.40" height="0.19"/><rect class="map-wall" x="5.39" y="5.62" width="0.20" height="0.40"/><rect class="map-wall" x="9.56" y="5.62" width="0.20" height="0.40"/><rect class="map-wall" x="0.88" y="11.77" width="0.38" height="0.17"/><rect class="map-wall" x="0.97" y="11.64" width="0.39" height="0.11"/><rect class="map-wall" x="0.88" y="11.74" width="0.38" height="0.03"/><rect class="map-wall" x="4.11" y="9.43" width="0.12" height="0.01"/><rect class="map-wall" x="4.21" y="10.29" width="0.10" height="0.28"/><rect class="map-wall" x="1.36" y="11.77" width="0.24" height="0.17"/><rect class="map-wall" x="1.25" y="11.73" width="0.11" height="0.21"/><rect class="map-wall" x="5.48" y="6.01" width="0.13" height="0.06"/><rect class="map-wall" x="9.55" y="6.01" width="0.13" height="0.06"/><rect class="map-wall" x="5.48" y="5.57" width="0.13" height="0.06"/><rect class="map-wall" x="9.55" y="5.57" width="0.13" height="0.06"/><rect class="map-wall" x="0.87" y="5.98" width="0.03" height="0.13"/><rect class="map-wall" x="0.88" y="6.09" width="0.00" height="0.06"/><line class="map-glass" x1="6.10" y1="1.34" x2="8.52" y2="1.34"/><line class="map-door" x1="0.83" y1="6.97" x2="0.83" y2="6.16"/><line class="map-glass" x1="3.38" y1="11.73" x2="3.38" y2="11.03"/><line class="map-glass" x1="1.61" y1="11.86" x2="2.22" y2="11.86"/><line class="map-glass" x1="2.31" y1="11.86" x2="3.26" y2="11.86"/><line class="map-door" x1="4.78" y1="10.62" x2="9.37" y2="10.62"/><line class="map-door" x1="4.09" y1="5.91" x2="4.09" y2="5.06"/><line class="map-door" x1="1.87" y1="8.80" x2="1.87" y2="8.05"/><line class="map-door" x1="1.34" y1="5.94" x2="2.49" y2="5.94"/><rect class="map-fix" x="1.02" y="7.33" width="0.94" height="3.30"/><line class="map-fix" x1="1.02" y1="10.38" x2="1.96" y2="10.38"/><line class="map-fix" x1="1.02" y1="10.12" x2="1.96" y2="10.12"/><line class="map-fix" x1="1.02" y1="9.87" x2="1.96" y2="9.87"/><line class="map-fix" x1="1.02" y1="9.61" x2="1.96" y2="9.61"/><line class="map-fix" x1="1.02" y1="9.36" x2="1.96" y2="9.36"/><line class="map-fix" x1="1.02" y1="9.11" x2="1.96" y2="9.11"/><line class="map-fix" x1="1.02" y1="8.85" x2="1.96" y2="8.85"/><line class="map-fix" x1="1.02" y1="8.60" x2="1.96" y2="8.60"/><line class="map-fix" x1="1.02" y1="8.34" x2="1.96" y2="8.34"/><line class="map-fix" x1="1.02" y1="8.09" x2="1.96" y2="8.09"/><line class="map-fix" x1="1.02" y1="7.84" x2="1.96" y2="7.84"/><line class="map-fix" x1="1.02" y1="7.58" x2="1.96" y2="7.58"/><rect class="map-fix" x="1.03" y="11.24" width="0.36" height="0.36"/><rect class="map-fix" x="5.77" y="4.65" width="3.56" height="0.46"/><rect class="map-fix" x="9.03" y="8.08" width="0.61" height="1.73"/><rect class="map-fix" x="9.03" y="6.25" width="0.61" height="1.73"/><rect class="map-fix" x="4.43" y="7.62" width="0.35" height="1.68"/><rect class="map-fix" x="1.01" y="1.68" width="0.46" height="2.18"/><rect class="map-fix" x="1.91" y="1.52" width="1.63" height="0.61"/><rect class="map-fix" x="9.17" y="1.68" width="0.46" height="2.34"/><rect class="map-fix" x="5.77" y="3.80" width="3.30" height="0.41"/><rect class="map-fix" x="4.55" y="1.52" width="1.37" height="0.46"/><rect class="map-fix" x="3.55" y="7.33" width="0.46" height="1.83"/><rect class="map-fix" x="3.55" y="7.33" width="0.46" height="1.83"/><rect class="map-fix" x="4.78" y="4.41" width="0.30" height="2.70"/><text class="map-label" x="1.83" y="13.21">Portico</text><text class="map-label" x="3.02" y="8.59">Entry</text><text class="map-label" x="7.04" y="8.64">Garage</text><text class="map-label" x="2.59" y="2.16">Storage</text><text class="map-label" x="6.91" y="3.17">Storage</text><text class="map-label" x="8.38" y="15.16">Street</text><text class="map-label" x="9.22" y="0.61">Rear yard</text></g><g class="map-dots"><g class="map-dot-wrap" data-index="0" role="button" tabindex="0" aria-label="Front portico"><g transform="translate(2.769 13.005) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="1" role="button" tabindex="0" aria-label="Entry 1"><g transform="translate(2.667 11.176) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="2" role="button" tabindex="0" aria-label="Entry 2"><g transform="translate(2.743 9.703) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="3" role="button" tabindex="0" aria-label="Entry 3"><g transform="translate(2.743 6.579) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="4" role="button" tabindex="0" aria-label="Entry 4"><g transform="translate(3.429 5.436) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="5" role="button" tabindex="0" aria-label="Entry stair foot"><g transform="translate(1.549 10.795) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="6" role="button" tabindex="0" aria-label="Entry stair"><g transform="translate(1.460 8.979) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="7" role="button" tabindex="0" aria-label="Garage 1"><g transform="translate(5.156 9.754) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="8" role="button" tabindex="0" aria-label="Garage 2"><g transform="translate(7.341 7.620) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="9" role="button" tabindex="0" aria-label="West storage 1"><g transform="translate(3.404 3.302) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="10" role="button" tabindex="0" aria-label="West storage 2"><g transform="translate(2.311 2.743) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="11" role="button" tabindex="0" aria-label="Rear storage 1"><g transform="translate(4.953 3.607) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="12" role="button" tabindex="0" aria-label="Rear storage 2"><g transform="translate(7.899 2.743) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="13" role="button" tabindex="0" aria-label="Rear yard"><g transform="translate(7.442 0.483) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="14" role="button" tabindex="0" aria-label="Street"><g transform="translate(6.071 15.062) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g></g></g><g class="map-level" data-level="1"><g class="map-rooms"><rect class="map-deck" x="0.82" y="11.95" width="9.23" height="2.30"/><rect class="map-deck" x="0.69" y="0.08" width="1.83" height="1.10"/><rect class="map-deck" x="0.69" y="1.18" width="1.37" height="1.02"/><rect class="map-wall" x="9.80" y="11.53" width="0.17" height="0.02"/><rect class="map-wall" x="9.80" y="1.18" width="0.17" height="8.93"/><rect class="map-wall" x="0.67" y="10.43" width="0.17" height="1.52"/><rect class="map-wall" x="0.67" y="2.20" width="0.17" height="7.01"/><rect class="map-wall" x="0.83" y="11.63" width="1.77" height="0.32"/><rect class="map-wall" x="9.75" y="11.63" width="0.06" height="0.32"/><rect class="map-wall" x="2.06" y="1.18" width="0.61" height="0.17"/><rect class="map-wall" x="3.25" y="1.18" width="2.77" height="0.17"/><rect class="map-wall" x="6.82" y="1.18" width="0.09" height="0.17"/><rect class="map-wall" x="7.70" y="1.18" width="0.09" height="0.17"/><rect class="map-wall" x="8.59" y="1.18" width="1.22" height="0.17"/><rect class="map-wall" x="0.83" y="2.25" width="0.13" height="0.11"/><rect class="map-wall" x="1.77" y="2.25" width="1.09" height="0.11"/><rect class="map-wall" x="3.71" y="2.25" width="0.66" height="0.11"/><rect class="map-wall" x="5.22" y="2.25" width="0.22" height="0.11"/><rect class="map-wall" x="2.62" y="4.09" width="2.83" height="0.11"/><rect class="map-wall" x="0.83" y="7.16" width="0.03" height="2.04"/><rect class="map-wall" x="0.84" y="9.21" width="0.02" height="0.02"/><rect class="map-wall" x="0.84" y="7.16" width="0.14" height="2.04"/><rect class="map-wall" x="0.83" y="4.20" width="1.90" height="0.17"/><rect class="map-wall" x="0.83" y="5.78" width="0.51" height="0.17"/><rect class="map-wall" x="2.49" y="5.78" width="0.23" height="0.17"/><rect class="map-wall" x="5.28" y="3.36" width="0.17" height="0.74"/><rect class="map-wall" x="5.28" y="2.35" width="0.17" height="0.16"/><rect class="map-wall" x="2.56" y="4.36" width="0.17" height="1.44"/><rect class="map-wall" x="0.83" y="4.36" width="0.16" height="1.44"/><rect class="map-wall" x="0.83" y="2.20" width="0.13" height="0.06"/><rect class="map-wall" x="1.77" y="2.20" width="0.45" height="0.06"/><rect class="map-wall" x="1.94" y="7.16" width="0.11" height="1.23"/><rect class="map-wall" x="2.04" y="7.16" width="0.06" height="1.11"/><rect class="map-wall" x="0.97" y="7.16" width="0.07" height="0.11"/><rect class="map-wall" x="1.89" y="7.16" width="0.07" height="0.11"/><rect class="map-wall" x="4.15" y="1.33" width="0.17" height="0.93"/><rect class="map-wall" x="5.28" y="1.33" width="0.17" height="0.93"/><rect class="map-wall" x="2.06" y="1.33" width="0.17" height="0.88"/><rect class="map-wall" x="9.80" y="11.54" width="0.17" height="0.41"/><line class="map-glass" x1="2.59" y1="11.79" x2="9.75" y2="11.79"/><line class="map-glass" x1="9.89" y1="11.53" x2="9.89" y2="10.11"/><line class="map-glass" x1="2.66" y1="1.26" x2="3.25" y2="1.26"/><line class="map-glass" x1="0.76" y1="10.43" x2="0.76" y2="9.21"/><line class="map-glass" x1="6.02" y1="1.26" x2="6.82" y2="1.26"/><line class="map-glass" x1="6.91" y1="1.26" x2="7.70" y2="1.26"/><line class="map-glass" x1="7.80" y1="1.26" x2="8.59" y2="1.26"/><line class="map-door" x1="0.96" y1="2.28" x2="1.77" y2="2.28"/><line class="map-door" x1="2.86" y1="2.31" x2="3.71" y2="2.31"/><line class="map-door" x1="4.37" y1="2.31" x2="5.22" y2="2.31"/><rect class="map-fix" x="0.84" y="7.24" width="1.30" height="3.05"/><line class="map-fix" x1="0.84" y1="10.03" x2="2.13" y2="10.03"/><line class="map-fix" x1="0.84" y1="9.78" x2="2.13" y2="9.78"/><line class="map-fix" x1="0.84" y1="9.53" x2="2.13" y2="9.53"/><line class="map-fix" x1="0.84" y1="9.27" x2="2.13" y2="9.27"/><line class="map-fix" x1="0.84" y1="9.02" x2="2.13" y2="9.02"/><line class="map-fix" x1="0.84" y1="8.76" x2="2.13" y2="8.76"/><line class="map-fix" x1="0.84" y1="8.51" x2="2.13" y2="8.51"/><line class="map-fix" x1="0.84" y1="8.25" x2="2.13" y2="8.25"/><line class="map-fix" x1="0.84" y1="8.00" x2="2.13" y2="8.00"/><line class="map-fix" x1="0.84" y1="7.75" x2="2.13" y2="7.75"/><line class="map-fix" x1="0.84" y1="7.49" x2="2.13" y2="7.49"/><rect class="map-fix" x="2.13" y="10.29" width="0.25" height="1.35"/><rect class="map-fix" x="0.84" y="10.29" width="1.30" height="1.35"/><rect class="map-fix" x="5.45" y="1.35" width="3.75" height="0.66"/><rect class="map-fix" x="9.17" y="1.98" width="0.64" height="3.32"/><rect class="map-fix" x="9.15" y="5.30" width="0.65" height="0.99"/><rect class="map-fix" x="6.88" y="3.15" width="1.22" height="2.74"/><rect class="map-fix" x="2.72" y="4.20" width="2.72" height="0.66"/><rect class="map-fix" x="3.80" y="7.98" width="1.07" height="2.44"/><rect class="map-fix" x="6.68" y="7.87" width="0.97" height="2.54"/><rect class="map-fix" x="6.68" y="7.87" width="2.13" height="0.97"/><rect class="map-fix" x="8.05" y="9.25" width="0.91" height="0.91"/><rect class="map-fix" x="9.30" y="8.38" width="0.46" height="1.68"/><rect class="map-fix" x="2.22" y="1.35" width="0.53" height="0.90"/><rect class="map-fix" x="4.60" y="1.44" width="0.58" height="0.72"/><rect class="map-fix" x="9.47" y="3.89" width="0.33" height="1.52"/><rect class="map-fix" x="9.47" y="1.35" width="0.33" height="1.53"/><rect class="map-fix" x="9.32" y="2.87" width="0.48" height="1.01"/><text class="map-label" x="1.50" y="6.50">Hall</text><text class="map-label" x="3.53" y="5.13">Bar</text><text class="map-label" x="7.49" y="4.42">Kitchen</text><text class="map-label" x="4.33" y="9.19">Dining room</text><text class="map-label" x="8.31" y="7.37">Living room</text><text class="map-label" x="3.05" y="3.68">Mudroom</text><text class="map-label" x="6.15" y="13.67">Porch</text></g><g class="map-dots"><g class="map-dot-wrap" data-index="15" role="button" tabindex="0" aria-label="Hall 1"><g transform="translate(2.464 6.756) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="16" role="button" tabindex="0" aria-label="Hall 2"><g transform="translate(3.480 6.604) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="17" role="button" tabindex="0" aria-label="Hall 3"><g transform="translate(4.496 6.553) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="18" role="button" tabindex="0" aria-label="Stair top, first floor"><g transform="translate(1.524 6.929) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="19" role="button" tabindex="0" aria-label="Bar"><g transform="translate(4.547 5.537) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="20" role="button" tabindex="0" aria-label="Kitchen 1"><g transform="translate(5.664 6.706) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="21" role="button" tabindex="0" aria-label="Kitchen 2"><g transform="translate(6.071 5.283) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="22" role="button" tabindex="0" aria-label="Kitchen 3"><g transform="translate(6.071 3.912) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="23" role="button" tabindex="0" aria-label="Kitchen 4"><g transform="translate(6.198 2.591) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="24" role="button" tabindex="0" aria-label="Kitchen 5"><g transform="translate(7.309 2.565) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="25" role="button" tabindex="0" aria-label="Kitchen 6"><g transform="translate(8.484 2.565) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="26" role="button" tabindex="0" aria-label="Kitchen 7"><g transform="translate(8.636 3.912) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="27" role="button" tabindex="0" aria-label="Kitchen 8"><g transform="translate(8.636 5.283) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="28" role="button" tabindex="0" aria-label="Kitchen 9"><g transform="translate(8.458 6.655) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="29" role="button" tabindex="0" aria-label="Kitchen 10"><g transform="translate(7.137 6.655) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="30" role="button" tabindex="0" aria-label="Dining 1"><g transform="translate(5.918 8.128) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="31" role="button" tabindex="0" aria-label="Dining 2"><g transform="translate(5.918 9.601) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="32" role="button" tabindex="0" aria-label="Dining 3"><g transform="translate(5.918 11.074) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="33" role="button" tabindex="0" aria-label="Dining 4"><g transform="translate(4.851 11.278) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="34" role="button" tabindex="0" aria-label="Dining 5"><g transform="translate(3.480 11.074) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="35" role="button" tabindex="0" aria-label="Dining 6"><g transform="translate(2.769 9.754) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="36" role="button" tabindex="0" aria-label="Dining 7"><g transform="translate(2.718 8.230) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="37" role="button" tabindex="0" aria-label="Living 1"><g transform="translate(6.807 11.024) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="38" role="button" tabindex="0" aria-label="Living 2"><g transform="translate(7.645 10.922) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="39" role="button" tabindex="0" aria-label="Living room seat"><g transform="translate(8.306 8.458) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="40" role="button" tabindex="0" aria-label="Living room seat 2"><g transform="translate(7.257 9.398) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="41" role="button" tabindex="0" aria-label="Mudroom 1"><g transform="translate(4.547 2.972) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="42" role="button" tabindex="0" aria-label="Mudroom 2"><g transform="translate(3.302 2.997) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="43" role="button" tabindex="0" aria-label="Mudroom 3"><g transform="translate(1.499 2.997) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="44" role="button" tabindex="0" aria-label="Powder room"><g transform="translate(3.078 1.854) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="45" role="button" tabindex="0" aria-label="Rear landing"><g transform="translate(1.549 0.965) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="46" role="button" tabindex="0" aria-label="First floor porch 1"><g transform="translate(3.480 13.081) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="47" role="button" tabindex="0" aria-label="First floor porch 2"><g transform="translate(6.147 13.081) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="48" role="button" tabindex="0" aria-label="First floor porch 3"><g transform="translate(8.941 13.081) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="49" role="button" tabindex="0" aria-label="Stair landing, first floor"><g transform="translate(1.473 10.998) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="50" role="button" tabindex="0" aria-label="Stair to the second floor"><g transform="translate(1.448 8.890) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g></g></g><g class="map-level" data-level="2" style="display:none"><g class="map-rooms"><rect class="map-deck" x="0.82" y="11.95" width="0.35" height="0.66"/><rect class="map-deck" x="0.82" y="12.61" width="9.23" height="1.64"/><rect class="map-deck" x="4.36" y="11.95" width="5.70" height="0.66"/><rect class="map-wall" x="0.67" y="6.99" width="0.17" height="4.97"/><rect class="map-wall" x="0.67" y="4.01" width="0.17" height="2.13"/><rect class="map-wall" x="9.80" y="11.53" width="0.17" height="0.42"/><rect class="map-wall" x="9.80" y="6.17" width="0.17" height="3.94"/><rect class="map-wall" x="9.80" y="4.42" width="0.17" height="1.16"/><rect class="map-wall" x="3.91" y="1.18" width="1.35" height="0.17"/><rect class="map-wall" x="5.85" y="1.18" width="1.13" height="0.17"/><rect class="map-wall" x="7.68" y="1.18" width="0.09" height="0.17"/><rect class="map-wall" x="8.46" y="1.18" width="0.09" height="0.17"/><rect class="map-wall" x="9.25" y="1.18" width="0.72" height="0.17"/><rect class="map-wall" x="0.83" y="4.20" width="2.88" height="0.11"/><rect class="map-wall" x="4.55" y="4.20" width="0.33" height="0.11"/><rect class="map-wall" x="5.73" y="4.20" width="0.75" height="0.11"/><rect class="map-wall" x="4.19" y="11.61" width="0.29" height="0.34"/><rect class="map-wall" x="9.68" y="11.61" width="0.13" height="0.34"/><rect class="map-wall" x="3.25" y="8.17" width="0.49" height="0.11"/><rect class="map-wall" x="4.59" y="8.17" width="3.62" height="0.11"/><rect class="map-wall" x="4.07" y="6.50" width="4.14" height="0.05"/><rect class="map-wall" x="4.07" y="5.40" width="0.18" height="0.11"/><rect class="map-wall" x="5.20" y="5.40" width="0.17" height="0.11"/><rect class="map-wall" x="6.22" y="5.40" width="0.35" height="0.11"/><rect class="map-wall" x="7.52" y="5.40" width="0.23" height="0.11"/><rect class="map-wall" x="9.75" y="6.17" width="0.06" height="2.67"/><rect class="map-wall" x="9.75" y="5.25" width="0.06" height="0.34"/><rect class="map-wall" x="0.88" y="0.57" width="0.47" height="0.17"/><rect class="map-wall" x="2.04" y="0.57" width="0.09" height="0.17"/><rect class="map-wall" x="2.82" y="0.57" width="0.09" height="0.17"/><rect class="map-wall" x="3.61" y="0.57" width="0.47" height="0.17"/><rect class="map-wall" x="1.17" y="12.45" width="0.26" height="0.17"/><rect class="map-wall" x="2.22" y="12.45" width="0.08" height="0.17"/><rect class="map-wall" x="4.10" y="12.45" width="0.26" height="0.17"/><rect class="map-wall" x="5.28" y="6.43" width="2.93" height="0.08"/><rect class="map-wall" x="4.64" y="1.33" width="0.17" height="2.88"/><rect class="map-wall" x="6.31" y="1.33" width="0.17" height="2.88"/><rect class="map-wall" x="0.06" y="3.67" width="0.17" height="0.51"/><rect class="map-wall" x="0.06" y="2.74" width="0.17" height="0.09"/><rect class="map-wall" x="0.06" y="1.38" width="0.17" height="0.51"/><rect class="map-wall" x="10.41" y="4.08" width="0.17" height="0.51"/><rect class="map-wall" x="10.41" y="3.14" width="0.17" height="0.09"/><rect class="map-wall" x="10.41" y="1.79" width="0.17" height="0.51"/><rect class="map-wall" x="3.25" y="9.27" width="0.11" height="1.27"/><rect class="map-wall" x="3.25" y="8.27" width="0.11" height="0.14"/><rect class="map-wall" x="7.64" y="5.25" width="2.13" height="0.12"/><rect class="map-wall" x="4.24" y="9.70" width="0.11" height="1.92"/><rect class="map-wall" x="0.83" y="5.78" width="0.51" height="0.17"/><rect class="map-wall" x="2.49" y="5.78" width="0.23" height="0.17"/><rect class="map-wall" x="0.83" y="4.31" width="1.90" height="0.07"/><rect class="map-wall" x="3.91" y="2.64" width="0.11" height="0.46"/><rect class="map-wall" x="3.91" y="1.33" width="0.11" height="0.36"/><rect class="map-wall" x="8.05" y="8.68" width="0.26" height="0.17"/><rect class="map-wall" x="9.10" y="8.68" width="0.66" height="0.17"/><rect class="map-wall" x="8.05" y="7.46" width="0.17" height="0.73"/><rect class="map-wall" x="8.05" y="6.53" width="0.17" height="0.12"/><rect class="map-wall" x="7.02" y="6.53" width="0.11" height="1.65"/><rect class="map-wall" x="2.56" y="4.36" width="0.17" height="1.44"/><rect class="map-wall" x="0.83" y="4.36" width="0.16" height="1.44"/><rect class="map-wall" x="4.07" y="6.53" width="1.33" height="0.13"/><rect class="map-wall" x="4.19" y="10.43" width="0.06" height="1.19"/><rect class="map-wall" x="6.31" y="5.28" width="0.17" height="0.13"/><rect class="map-wall" x="6.31" y="4.31" width="0.17" height="0.13"/><rect class="map-wall" x="3.25" y="7.11" width="0.11" height="1.07"/><rect class="map-wall" x="4.07" y="5.50" width="0.11" height="1.01"/><rect class="map-wall" x="6.31" y="5.50" width="0.11" height="0.94"/><rect class="map-wall" x="5.28" y="5.51" width="0.11" height="0.93"/><rect class="map-wall" x="5.28" y="5.50" width="0.09" height="0.01"/><rect class="map-wall" x="7.64" y="5.50" width="0.11" height="0.94"/><rect class="map-wall" x="7.12" y="8.12" width="0.94" height="0.06"/><rect class="map-wall" x="3.35" y="9.70" width="0.24" height="0.11"/><rect class="map-wall" x="4.13" y="9.70" width="0.12" height="0.11"/><rect class="map-wall" x="3.35" y="10.43" width="0.85" height="0.11"/><rect class="map-wall" x="3.35" y="7.11" width="0.83" height="0.11"/><rect class="map-wall" x="1.17" y="11.79" width="0.11" height="0.67"/><rect class="map-wall" x="0.22" y="1.38" width="0.62" height="0.17"/><rect class="map-wall" x="0.88" y="0.72" width="0.17" height="0.62"/><rect class="map-wall" x="9.80" y="1.79" width="0.62" height="0.17"/><rect class="map-wall" x="4.01" y="2.98" width="0.64" height="0.11"/><rect class="map-wall" x="4.19" y="11.94" width="0.17" height="0.05"/><rect class="map-wall" x="4.07" y="6.65" width="0.11" height="0.48"/><rect class="map-wall" x="9.80" y="1.33" width="0.17" height="0.47"/><rect class="map-wall" x="0.22" y="4.01" width="0.47" height="0.17"/><rect class="map-wall" x="9.96" y="4.42" width="0.47" height="0.17"/><rect class="map-wall" x="3.91" y="0.72" width="0.17" height="0.47"/><rect class="map-wall" x="8.05" y="8.27" width="0.17" height="0.42"/><rect class="map-wall" x="0.83" y="11.79" width="0.36" height="0.17"/><rect class="map-wall" x="4.17" y="6.18" width="0.01" height="0.33"/><rect class="map-wall" x="0.67" y="1.18" width="0.17" height="0.22"/><rect class="map-wall" x="0.83" y="1.18" width="0.06" height="0.17"/><rect class="map-wall" x="7.64" y="5.35" width="0.11" height="0.06"/><line class="map-glass" x1="4.48" y1="11.78" x2="9.68" y2="11.78"/><line class="map-glass" x1="2.31" y1="12.53" x2="4.10" y2="12.53"/><line class="map-glass" x1="4.27" y1="12.45" x2="4.27" y2="11.99"/><line class="map-glass" x1="9.89" y1="11.53" x2="9.89" y2="10.11"/><line class="map-glass" x1="7.77" y1="1.26" x2="8.46" y2="1.26"/><line class="map-glass" x1="6.98" y1="1.26" x2="7.68" y2="1.26"/><line class="map-glass" x1="8.56" y1="1.26" x2="9.25" y2="1.26"/><line class="map-glass" x1="2.13" y1="0.65" x2="2.82" y2="0.65"/><line class="map-glass" x1="1.34" y1="0.65" x2="2.04" y2="0.65"/><line class="map-glass" x1="2.92" y1="0.65" x2="3.61" y2="0.65"/><line class="map-glass" x1="5.26" y1="1.26" x2="5.85" y2="1.26"/><line class="map-glass" x1="0.76" y1="6.99" x2="0.76" y2="6.14"/><line class="map-glass" x1="10.50" y1="3.14" x2="10.50" y2="2.30"/><line class="map-glass" x1="10.50" y1="4.08" x2="10.50" y2="3.23"/><line class="map-glass" x1="9.86" y1="6.17" x2="9.86" y2="5.58"/><line class="map-glass" x1="1.43" y1="12.53" x2="2.22" y2="12.53"/><line class="map-glass" x1="0.15" y1="2.74" x2="0.15" y2="1.89"/><line class="map-glass" x1="0.15" y1="3.67" x2="0.15" y2="2.83"/><line class="map-door" x1="5.37" y1="5.45" x2="6.22" y2="5.45"/><line class="map-door" x1="3.31" y1="9.27" x2="3.31" y2="8.42"/><line class="map-door" x1="1.34" y1="5.87" x2="2.49" y2="5.87"/><rect class="map-fix" x="1.02" y="7.34" width="1.07" height="3.30"/><line class="map-fix" x1="1.02" y1="10.39" x2="2.08" y2="10.39"/><line class="map-fix" x1="1.02" y1="10.13" x2="2.08" y2="10.13"/><line class="map-fix" x1="1.02" y1="9.88" x2="2.08" y2="9.88"/><line class="map-fix" x1="1.02" y1="9.63" x2="2.08" y2="9.63"/><line class="map-fix" x1="1.02" y1="9.37" x2="2.08" y2="9.37"/><line class="map-fix" x1="1.02" y1="9.12" x2="2.08" y2="9.12"/><line class="map-fix" x1="1.02" y1="8.86" x2="2.08" y2="8.86"/><line class="map-fix" x1="1.02" y1="8.61" x2="2.08" y2="8.61"/><line class="map-fix" x1="1.02" y1="8.36" x2="2.08" y2="8.36"/><line class="map-fix" x1="1.02" y1="8.10" x2="2.08" y2="8.10"/><line class="map-fix" x1="1.02" y1="7.85" x2="2.08" y2="7.85"/><line class="map-fix" x1="1.02" y1="7.59" x2="2.08" y2="7.59"/><rect class="map-fix" x="1.02" y="10.64" width="1.07" height="1.14"/><rect class="map-fix" x="0.84" y="7.24" width="1.30" height="3.05"/><line class="map-fix" x1="0.84" y1="10.03" x2="2.13" y2="10.03"/><line class="map-fix" x1="0.84" y1="9.78" x2="2.13" y2="9.78"/><line class="map-fix" x1="0.84" y1="9.53" x2="2.13" y2="9.53"/><line class="map-fix" x1="0.84" y1="9.27" x2="2.13" y2="9.27"/><line class="map-fix" x1="0.84" y1="9.02" x2="2.13" y2="9.02"/><line class="map-fix" x1="0.84" y1="8.76" x2="2.13" y2="8.76"/><line class="map-fix" x1="0.84" y1="8.51" x2="2.13" y2="8.51"/><line class="map-fix" x1="0.84" y1="8.25" x2="2.13" y2="8.25"/><line class="map-fix" x1="0.84" y1="8.00" x2="2.13" y2="8.00"/><line class="map-fix" x1="0.84" y1="7.75" x2="2.13" y2="7.75"/><line class="map-fix" x1="0.84" y1="7.49" x2="2.13" y2="7.49"/><rect class="map-fix" x="2.34" y="11.52" width="0.46" height="0.51"/><rect class="map-fix" x="1.35" y="2.01" width="1.63" height="2.16"/><rect class="map-fix" x="0.88" y="3.77" width="0.42" height="0.41"/><rect class="map-fix" x="3.02" y="3.77" width="0.46" height="0.41"/><rect class="map-fix" x="1.55" y="0.78" width="1.37" height="0.39"/><rect class="map-fix" x="0.28" y="2.90" width="0.81" height="0.76"/><rect class="map-fix" x="7.30" y="1.37" width="1.63" height="2.16"/><rect class="map-fix" x="6.64" y="1.37" width="0.61" height="0.46"/><rect class="map-fix" x="8.98" y="1.37" width="0.61" height="0.46"/><rect class="map-fix" x="9.56" y="3.58" width="0.81" height="0.76"/><rect class="map-fix" x="4.39" y="5.64" width="0.69" height="0.81"/><rect class="map-fix" x="4.75" y="6.69" width="1.96" height="0.53"/><rect class="map-fix" x="6.66" y="7.25" width="0.33" height="0.89"/><rect class="map-fix" x="6.27" y="7.79" width="0.36" height="0.36"/><rect class="map-fix" x="5.31" y="8.32" width="2.03" height="2.16"/><rect class="map-fix" x="4.70" y="8.32" width="0.56" height="0.46"/><rect class="map-fix" x="7.39" y="8.32" width="0.56" height="0.46"/><rect class="map-fix" x="9.34" y="8.92" width="0.43" height="1.12"/><rect class="map-fix" x="8.93" y="10.64" width="0.81" height="0.76"/><rect class="map-fix" x="9.27" y="10.11" width="0.46" height="0.46"/><rect class="map-fix" x="8.99" y="12.24" width="0.86" height="1.83"/><rect class="map-fix" x="8.10" y="12.80" width="0.46" height="0.71"/><rect class="map-fix" x="5.78" y="3.17" width="0.53" height="1.03"/><rect class="map-fix" x="9.22" y="6.55" width="0.53" height="2.13"/><rect class="map-fix" x="5.61" y="5.63" width="0.58" height="0.72"/><rect class="map-fix" x="7.64" y="4.64" width="2.17" height="0.61"/><rect class="map-fix" x="1.04" y="0.75" width="0.46" height="0.60"/><rect class="map-fix" x="3.45" y="0.75" width="0.46" height="0.60"/><rect class="map-fix" x="1.28" y="11.84" width="1.99" height="0.61"/><rect class="map-fix" x="4.33" y="1.35" width="0.30" height="1.64"/><rect class="map-fix" x="6.43" y="6.12" width="1.21" height="0.30"/><rect class="map-fix" x="6.71" y="6.55" width="0.30" height="1.63"/><text class="map-label" x="3.40" y="6.05">Hall</text><text class="map-label" x="2.51" y="11.28">Study</text><text class="map-label" x="2.16" y="3.05">Bedroom 1</text><text class="map-label" x="5.56" y="1.91">Bath 1</text><text class="map-label" x="8.13" y="2.49">Bedroom 2</text><text class="map-label" x="5.13" y="7.06">Closet</text><text class="map-label" x="6.32" y="9.40">Primary bedroom</text><text class="map-label" x="8.97" y="6.20">Bath</text><text class="map-label" x="5.77" y="13.84">Porch</text></g><g class="map-dots"><g class="map-dot-wrap" data-index="51" role="button" tabindex="0" aria-label="Second floor stair top"><g transform="translate(2.413 6.502) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="52" role="button" tabindex="0" aria-label="Second floor hall 2"><g transform="translate(2.743 8.941) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="53" role="button" tabindex="0" aria-label="Second floor hall 3"><g transform="translate(4.699 4.724) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="54" role="button" tabindex="0" aria-label="Front study"><g transform="translate(3.378 11.278) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="55" role="button" tabindex="0" aria-label="Bedroom 1, doorway"><g transform="translate(3.988 3.505) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="56" role="button" tabindex="0" aria-label="Bedroom 1, foot of the bed"><g transform="translate(3.284 1.676) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="57" role="button" tabindex="0" aria-label="Bedroom 1, west bay"><g transform="translate(0.838 2.159) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="58" role="button" tabindex="0" aria-label="Bedroom 1, in bed"><g transform="translate(2.616 3.645) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="59" role="button" tabindex="0" aria-label="Bath 1, by the vanity"><g transform="translate(5.359 3.531) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="60" role="button" tabindex="0" aria-label="Bath 1, by the shower"><g transform="translate(5.225 2.896) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="61" role="button" tabindex="0" aria-label="Bedroom 2, doorway"><g transform="translate(7.188 4.470) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="62" role="button" tabindex="0" aria-label="Bedroom 2, foot of the bed"><g transform="translate(8.661 3.989) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="63" role="button" tabindex="0" aria-label="Bedroom 2, east bay"><g transform="translate(9.525 2.642) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="64" role="button" tabindex="0" aria-label="Bedroom 2, in bed"><g transform="translate(8.572 1.890) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="65" role="button" tabindex="0" aria-label="Primary bedroom 1"><g transform="translate(3.886 9.042) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="66" role="button" tabindex="0" aria-label="Primary bedroom 2"><g transform="translate(4.775 9.804) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="67" role="button" tabindex="0" aria-label="Primary bedroom 3"><g transform="translate(5.613 10.998) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="68" role="button" tabindex="0" aria-label="Primary bedroom 4"><g transform="translate(8.306 10.363) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="69" role="button" tabindex="0" aria-label="Primary bedroom, in bed"><g transform="translate(6.934 8.846) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="70" role="button" tabindex="0" aria-label="Primary bath 1"><g transform="translate(8.712 8.077) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="71" role="button" tabindex="0" aria-label="Primary bath 2"><g transform="translate(8.712 7.010) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="72" role="button" tabindex="0" aria-label="Primary WC"><g transform="translate(7.588 6.909) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="73" role="button" tabindex="0" aria-label="Walk in closet 1"><g transform="translate(4.343 7.686) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="74" role="button" tabindex="0" aria-label="Walk in closet 2"><g transform="translate(5.766 7.696) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="75" role="button" tabindex="0" aria-label="Second floor porch 1"><g transform="translate(5.512 13.081) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="76" role="button" tabindex="0" aria-label="Second floor porch 2"><g transform="translate(7.239 13.411) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="77" role="button" tabindex="0" aria-label="Second floor porch 3"><g transform="translate(2.591 13.411) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="78" role="button" tabindex="0" aria-label="Second floor porch sofa"><g transform="translate(9.388 12.954) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="79" role="button" tabindex="0" aria-label="Stair landing, second floor"><g transform="translate(1.549 11.227) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="80" role="button" tabindex="0" aria-label="Stair to the top floor"><g transform="translate(1.549 8.992) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g></g></g><g class="map-level" data-level="3" style="display:none"><g class="map-rooms"><rect class="map-deck" x="0.82" y="11.95" width="9.23" height="2.30"/><rect class="map-deck" x="7.29" y="7.95" width="2.76" height="3.99"/><rect class="map-deck" x="7.29" y="1.10" width="2.76" height="4.08"/><rect class="map-wall" x="7.18" y="11.63" width="0.11" height="0.32"/><rect class="map-wall" x="7.18" y="7.19" width="0.11" height="2.01"/><rect class="map-wall" x="7.18" y="3.92" width="0.11" height="2.42"/><rect class="map-wall" x="7.18" y="1.18" width="0.11" height="0.32"/><rect class="map-wall" x="7.12" y="3.92" width="0.06" height="2.30"/><rect class="map-wall" x="7.12" y="1.18" width="0.06" height="0.32"/><rect class="map-wall" x="3.58" y="11.59" width="0.17" height="0.36"/><rect class="map-wall" x="3.58" y="10.91" width="0.17" height="0.09"/><rect class="map-wall" x="3.58" y="7.30" width="0.17" height="3.02"/><rect class="map-wall" x="7.12" y="11.63" width="0.06" height="0.32"/><rect class="map-wall" x="7.12" y="7.30" width="0.06" height="1.91"/><rect class="map-wall" x="0.67" y="6.96" width="0.17" height="1.33"/><rect class="map-wall" x="0.67" y="5.54" width="0.17" height="0.63"/><rect class="map-wall" x="0.67" y="5.54" width="0.17" height="0.00"/><rect class="map-wall" x="0.67" y="4.20" width="0.17" height="1.34"/><rect class="map-wall" x="3.58" y="1.18" width="0.17" height="4.04"/><rect class="map-wall" x="3.73" y="11.79" width="0.49" height="0.17"/><rect class="map-wall" x="6.65" y="11.79" width="0.49" height="0.17"/><rect class="map-wall" x="3.73" y="7.30" width="0.92" height="0.17"/><rect class="map-wall" x="6.22" y="7.30" width="0.92" height="0.17"/><rect class="map-wall" x="3.73" y="1.18" width="0.96" height="0.17"/><rect class="map-wall" x="5.39" y="1.18" width="0.09" height="0.17"/><rect class="map-wall" x="6.17" y="1.18" width="0.96" height="0.17"/><rect class="map-wall" x="3.90" y="6.11" width="0.15" height="0.11"/><rect class="map-wall" x="4.84" y="6.11" width="0.19" height="0.11"/><rect class="map-wall" x="5.84" y="6.11" width="0.26" height="0.11"/><rect class="map-wall" x="6.94" y="6.11" width="0.19" height="0.11"/><rect class="map-wall" x="0.83" y="5.84" width="0.51" height="0.11"/><rect class="map-wall" x="2.49" y="5.84" width="0.32" height="0.11"/><rect class="map-wall" x="3.77" y="5.84" width="0.25" height="0.11"/><rect class="map-wall" x="9.80" y="7.30" width="0.17" height="0.65"/><rect class="map-wall" x="9.80" y="6.52" width="0.17" height="0.09"/><rect class="map-wall" x="9.80" y="5.18" width="0.17" height="0.65"/><rect class="map-wall" x="7.28" y="5.18" width="1.86" height="0.17"/><rect class="map-wall" x="9.73" y="5.18" width="0.09" height="0.17"/><rect class="map-wall" x="7.28" y="7.79" width="0.97" height="0.17"/><rect class="map-wall" x="8.84" y="7.79" width="0.98" height="0.17"/><rect class="map-wall" x="3.73" y="4.31" width="0.96" height="0.17"/><rect class="map-wall" x="5.80" y="4.31" width="0.19" height="0.17"/><rect class="map-wall" x="3.73" y="5.08" width="2.26" height="0.11"/><rect class="map-wall" x="0.83" y="4.20" width="1.90" height="0.17"/><rect class="map-wall" x="2.56" y="5.54" width="0.17" height="0.31"/><rect class="map-wall" x="2.56" y="5.54" width="0.17" height="0.00"/><rect class="map-wall" x="2.56" y="4.36" width="0.17" height="1.18"/><rect class="map-wall" x="0.83" y="5.54" width="0.16" height="0.31"/><rect class="map-wall" x="0.83" y="5.54" width="0.16" height="0.00"/><rect class="map-wall" x="0.83" y="4.36" width="0.16" height="1.18"/><rect class="map-wall" x="3.25" y="7.30" width="0.34" height="1.00"/><rect class="map-wall" x="4.88" y="5.18" width="0.11" height="0.94"/><rect class="map-wall" x="5.88" y="5.18" width="0.12" height="0.94"/><rect class="map-wall" x="2.71" y="5.11" width="0.88" height="0.11"/><rect class="map-wall" x="3.90" y="5.18" width="0.11" height="0.67"/><rect class="map-wall" x="3.73" y="4.46" width="0.61" height="0.64"/><rect class="map-wall" x="5.88" y="4.46" width="0.12" height="0.64"/><rect class="map-wall" x="0.97" y="5.78" width="0.37" height="0.07"/><rect class="map-wall" x="3.90" y="5.94" width="0.11" height="0.18"/><rect class="map-wall" x="3.73" y="5.18" width="0.18" height="0.04"/><rect class="map-wall" x="2.49" y="5.78" width="0.08" height="0.07"/><rect class="map-wall" x="0.67" y="8.29" width="0.17" height="3.66"/><rect class="map-wall" x="0.67" y="6.96" width="0.17" height="1.33"/><rect class="map-wall" x="0.67" y="4.20" width="0.17" height="1.97"/><rect class="map-wall" x="0.67" y="4.01" width="0.17" height="0.19"/><rect class="map-wall" x="0.06" y="1.38" width="0.17" height="2.79"/><rect class="map-wall" x="3.25" y="8.29" width="0.11" height="2.25"/><rect class="map-wall" x="3.25" y="8.27" width="0.11" height="0.02"/><rect class="map-wall" x="3.25" y="7.30" width="0.11" height="0.89"/><rect class="map-wall" x="0.22" y="1.38" width="0.62" height="0.17"/><rect class="map-wall" x="0.88" y="0.72" width="0.17" height="0.62"/><rect class="map-wall" x="0.22" y="4.01" width="0.47" height="0.17"/><rect class="map-wall" x="3.91" y="1.18" width="0.17" height="0.01"/><rect class="map-wall" x="3.91" y="0.72" width="0.17" height="0.46"/><rect class="map-wall" x="0.67" y="1.18" width="0.17" height="0.22"/><rect class="map-wall" x="0.83" y="1.18" width="0.06" height="0.17"/><line class="map-glass" x1="4.23" y1="11.87" x2="6.65" y2="11.87"/><line class="map-glass" x1="7.21" y1="11.63" x2="7.21" y2="9.21"/><line class="map-glass" x1="7.21" y1="3.92" x2="7.21" y2="1.51"/><line class="map-glass" x1="9.89" y1="6.52" x2="9.89" y2="5.83"/><line class="map-glass" x1="9.89" y1="7.30" x2="9.89" y2="6.61"/><line class="map-glass" x1="8.25" y1="7.87" x2="8.84" y2="7.87"/><line class="map-glass" x1="9.14" y1="5.26" x2="9.73" y2="5.26"/><line class="map-glass" x1="5.48" y1="1.26" x2="6.17" y2="1.26"/><line class="map-glass" x1="4.70" y1="1.26" x2="5.39" y2="1.26"/><line class="map-glass" x1="0.76" y1="6.96" x2="0.76" y2="6.17"/><line class="map-glass" x1="3.66" y1="11.59" x2="3.66" y2="11.00"/><line class="map-glass" x1="3.66" y1="10.91" x2="3.66" y2="10.32"/><line class="map-door" x1="2.81" y1="5.89" x2="3.77" y2="5.89"/><line class="map-door" x1="4.05" y1="6.17" x2="4.84" y2="6.17"/><line class="map-door" x1="5.03" y1="6.17" x2="5.84" y2="6.17"/><line class="map-door" x1="4.70" y1="4.39" x2="5.80" y2="4.39"/><line class="map-door" x1="1.34" y1="5.89" x2="2.49" y2="5.89"/><rect class="map-fix" x="1.02" y="7.34" width="1.07" height="3.30"/><line class="map-fix" x1="1.02" y1="10.39" x2="2.08" y2="10.39"/><line class="map-fix" x1="1.02" y1="10.13" x2="2.08" y2="10.13"/><line class="map-fix" x1="1.02" y1="9.88" x2="2.08" y2="9.88"/><line class="map-fix" x1="1.02" y1="9.63" x2="2.08" y2="9.63"/><line class="map-fix" x1="1.02" y1="9.37" x2="2.08" y2="9.37"/><line class="map-fix" x1="1.02" y1="9.12" x2="2.08" y2="9.12"/><line class="map-fix" x1="1.02" y1="8.86" x2="2.08" y2="8.86"/><line class="map-fix" x1="1.02" y1="8.61" x2="2.08" y2="8.61"/><line class="map-fix" x1="1.02" y1="8.36" x2="2.08" y2="8.36"/><line class="map-fix" x1="1.02" y1="8.10" x2="2.08" y2="8.10"/><line class="map-fix" x1="1.02" y1="7.85" x2="2.08" y2="7.85"/><line class="map-fix" x1="1.02" y1="7.59" x2="2.08" y2="7.59"/><rect class="map-fix" x="3.77" y="1.98" width="2.03" height="1.47"/><rect class="map-fix" x="5.92" y="1.40" width="0.76" height="0.81"/><rect class="map-fix" x="3.78" y="8.33" width="0.38" height="1.63"/><rect class="map-fix" x="4.83" y="8.99" width="0.61" height="0.91"/><rect class="map-fix" x="3.78" y="10.52" width="0.51" height="1.12"/><rect class="map-fix" x="4.04" y="10.97" width="0.46" height="0.51"/><rect class="map-fix" x="1.70" y="12.45" width="1.83" height="0.76"/><rect class="map-fix" x="1.78" y="12.04" width="1.68" height="0.36"/><rect class="map-fix" x="1.91" y="13.00" width="0.51" height="0.56"/><rect class="map-fix" x="2.82" y="13.00" width="0.51" height="0.56"/><rect class="map-fix" x="8.97" y="10.21" width="0.81" height="0.71"/><rect class="map-fix" x="8.97" y="8.18" width="0.81" height="0.71"/><rect class="map-fix" x="7.34" y="4.36" width="1.98" height="0.76"/><rect class="map-fix" x="8.31" y="3.51" width="1.02" height="0.46"/><rect class="map-fix" x="7.29" y="7.25" width="2.51" height="0.53"/><rect class="map-fix" x="5.19" y="5.25" width="0.58" height="0.72"/><rect class="map-fix" x="4.34" y="4.78" width="1.54" height="0.30"/><text class="map-label" x="2.59" y="6.30">Hall</text><text class="map-label" x="5.33" y="3.43">Bedroom 4</text><text class="map-label" x="5.89" y="8.33">Family room</text><text class="map-label" x="8.86" y="6.20">Bath 3</text><text class="map-label" x="6.40" y="13.87">Front deck</text><text class="map-label" x="9.19" y="10.92">Deck</text><text class="map-label" x="9.19" y="2.41">Rear deck</text></g><g class="map-dots"><g class="map-dot-wrap" data-index="81" role="button" tabindex="0" aria-label="Top floor stair top"><g transform="translate(1.524 6.706) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="82" role="button" tabindex="0" aria-label="Top floor hall 1"><g transform="translate(3.531 6.731) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="83" role="button" tabindex="0" aria-label="Top floor hall 2"><g transform="translate(5.258 6.756) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="84" role="button" tabindex="0" aria-label="Top floor hall 3"><g transform="translate(6.579 6.756) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="85" role="button" tabindex="0" aria-label="Bedroom 4, doorway"><g transform="translate(6.553 4.775) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="86" role="button" tabindex="0" aria-label="Bedroom 4, foot of the bed"><g transform="translate(6.426 3.175) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="87" role="button" tabindex="0" aria-label="Bedroom 4, in bed"><g transform="translate(4.303 3.137) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="88" role="button" tabindex="0" aria-label="Bath 3, by the vanity"><g transform="translate(8.545 6.782) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="89" role="button" tabindex="0" aria-label="Bath 3, by the windows"><g transform="translate(9.398 6.858) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="90" role="button" tabindex="0" aria-label="Family room 1"><g transform="translate(4.699 8.077) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="91" role="button" tabindex="0" aria-label="Family room 2"><g transform="translate(4.801 10.554) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="92" role="button" tabindex="0" aria-label="Family room 3"><g transform="translate(5.893 11.379) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="93" role="button" tabindex="0" aria-label="Family room sofa"><g transform="translate(5.799 9.195) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="94" role="button" tabindex="0" aria-label="Front deck 1"><g transform="translate(6.375 13.081) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="95" role="button" tabindex="0" aria-label="Front deck 2"><g transform="translate(8.763 12.446) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="96" role="button" tabindex="0" aria-label="Front deck 3"><g transform="translate(4.496 13.462) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="97" role="button" tabindex="0" aria-label="East deck"><g transform="translate(8.611 9.500) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="98" role="button" tabindex="0" aria-label="Rear deck 1"><g transform="translate(8.357 1.829) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="99" role="button" tabindex="0" aria-label="Rear deck 2"><g transform="translate(8.357 2.997) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="100" role="button" tabindex="0" aria-label="Rear deck sofa"><g transform="translate(8.153 4.689) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g></g></g><g id="wedgeGroup"><path class="map-wedge" d="M 0 0 L -0.65 -1.55 A 1.68 1.68 0 0 1 0.65 -1.55 Z" transform="scale(0.568)"/></g></svg>
+    <svg class="floor-plan-svg" style="--k:0.568" viewBox="0 0 10.719 15.342" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Floor plan"><g class="map-level" data-level="0" style="display:none"><g class="map-rooms"><rect class="map-deck" x="0.82" y="11.95" width="3.55" height="2.30"/><rect class="map-deck" x="0.00" y="14.78" width="10.72" height="0.56"/><rect class="map-deck" x="4.75" y="14.34" width="0.88" height="0.41"/><rect class="map-deck" x="5.66" y="14.34" width="3.56" height="0.41"/><rect class="map-deck" x="0.00" y="0.00" width="10.72" height="1.16"/><rect class="map-fix" x="2.51" y="0.10" width="3.05" height="1.04"/><line class="map-fix" x1="2.77" y1="1.14" x2="2.77" y2="0.10"/><line class="map-fix" x1="3.02" y1="1.14" x2="3.02" y2="0.10"/><line class="map-fix" x1="3.28" y1="1.14" x2="3.28" y2="0.10"/><line class="map-fix" x1="3.53" y1="1.14" x2="3.53" y2="0.10"/><line class="map-fix" x1="3.78" y1="1.14" x2="3.78" y2="0.10"/><line class="map-fix" x1="4.04" y1="1.14" x2="4.04" y2="0.10"/><line class="map-fix" x1="4.29" y1="1.14" x2="4.29" y2="0.10"/><line class="map-fix" x1="4.55" y1="1.14" x2="4.55" y2="0.10"/><line class="map-fix" x1="4.80" y1="1.14" x2="4.80" y2="0.10"/><line class="map-fix" x1="5.05" y1="1.14" x2="5.05" y2="0.10"/><line class="map-fix" x1="5.31" y1="1.14" x2="5.31" y2="0.10"/><rect class="map-wall" x="9.76" y="1.19" width="0.19" height="9.58"/><rect class="map-wall" x="4.00" y="10.29" width="0.13" height="0.29"/><rect class="map-wall" x="4.00" y="5.91" width="0.13" height="3.54"/><rect class="map-wall" x="4.00" y="4.08" width="0.13" height="0.98"/><rect class="map-wall" x="4.00" y="1.37" width="0.13" height="1.85"/><rect class="map-wall" x="4.11" y="5.91" width="0.06" height="1.31"/><rect class="map-wall" x="4.11" y="4.08" width="0.06" height="0.98"/><rect class="map-wall" x="4.11" y="1.37" width="0.06" height="1.85"/><rect class="map-wall" x="0.87" y="6.97" width="0.11" height="4.78"/><rect class="map-wall" x="0.87" y="5.98" width="0.11" height="0.18"/><rect class="map-wall" x="0.87" y="6.97" width="0.03" height="4.81"/><rect class="map-wall" x="0.87" y="6.14" width="0.03" height="0.02"/><rect class="map-wall" x="4.16" y="4.24" width="5.62" height="0.11"/><rect class="map-wall" x="4.16" y="1.37" width="1.94" height="0.11"/><rect class="map-wall" x="8.52" y="1.37" width="1.26" height="0.11"/><rect class="map-wall" x="4.30" y="10.47" width="0.48" height="0.11"/><rect class="map-wall" x="9.37" y="10.47" width="0.41" height="0.11"/><rect class="map-wall" x="0.69" y="1.19" width="5.40" height="0.19"/><rect class="map-wall" x="0.69" y="6.98" width="0.19" height="4.96"/><rect class="map-wall" x="0.69" y="1.39" width="0.19" height="4.76"/><rect class="map-wall" x="4.77" y="10.56" width="0.01" height="0.21"/><rect class="map-wall" x="9.37" y="10.56" width="0.01" height="0.21"/><rect class="map-wall" x="5.20" y="4.34" width="4.56" height="0.19"/><rect class="map-wall" x="9.66" y="6.01" width="0.11" height="4.48"/><rect class="map-wall" x="5.38" y="4.52" width="4.39" height="0.12"/><rect class="map-wall" x="0.87" y="1.37" width="3.15" height="0.11"/><rect class="map-wall" x="4.30" y="10.29" width="0.12" height="0.19"/><rect class="map-wall" x="4.30" y="7.39" width="0.12" height="2.06"/><rect class="map-wall" x="5.09" y="4.33" width="0.13" height="2.89"/><rect class="map-wall" x="5.20" y="4.54" width="0.19" height="2.86"/><rect class="map-wall" x="9.66" y="1.48" width="0.11" height="2.78"/><rect class="map-wall" x="4.16" y="4.08" width="0.10" height="0.18"/><rect class="map-wall" x="4.16" y="1.48" width="0.10" height="1.75"/><rect class="map-wall" x="0.87" y="1.48" width="0.11" height="2.70"/><rect class="map-wall" x="6.08" y="1.19" width="0.02" height="0.21"/><rect class="map-wall" x="8.52" y="1.19" width="0.02" height="0.21"/><rect class="map-wall" x="4.12" y="7.21" width="0.19" height="2.24"/><rect class="map-wall" x="2.75" y="4.06" width="0.11" height="2.03"/><rect class="map-wall" x="0.88" y="4.16" width="1.89" height="0.21"/><rect class="map-wall" x="1.59" y="11.77" width="0.02" height="0.17"/><rect class="map-wall" x="2.22" y="11.77" width="0.09" height="0.17"/><rect class="map-wall" x="3.26" y="11.77" width="0.21" height="0.17"/><rect class="map-wall" x="0.97" y="5.98" width="0.37" height="0.11"/><rect class="map-wall" x="2.49" y="5.98" width="0.29" height="0.11"/><rect class="map-wall" x="0.97" y="4.06" width="1.81" height="0.11"/><rect class="map-wall" x="2.56" y="4.37" width="0.21" height="1.62"/><rect class="map-wall" x="5.38" y="6.01" width="0.12" height="1.50"/><rect class="map-wall" x="1.82" y="7.33" width="0.11" height="0.72"/><rect class="map-wall" x="0.87" y="4.36" width="0.11" height="1.44"/><rect class="map-wall" x="3.47" y="10.58" width="1.31" height="0.19"/><rect class="map-wall" x="3.30" y="11.73" width="0.17" height="0.05"/><rect class="map-wall" x="3.30" y="10.47" width="0.17" height="0.55"/><rect class="map-wall" x="8.53" y="1.19" width="1.24" height="0.19"/><rect class="map-wall" x="1.32" y="5.78" width="0.01" height="0.22"/><rect class="map-wall" x="2.49" y="5.78" width="0.08" height="0.22"/><rect class="map-wall" x="2.85" y="4.24" width="0.14" height="0.17"/><rect class="map-wall" x="3.85" y="4.24" width="0.17" height="0.17"/><rect class="map-wall" x="5.38" y="4.63" width="0.12" height="1.01"/><rect class="map-wall" x="9.66" y="4.63" width="0.11" height="1.01"/><rect class="map-wall" x="4.40" y="7.39" width="1.01" height="0.12"/><rect class="map-wall" x="4.16" y="7.11" width="0.94" height="0.11"/><rect class="map-wall" x="4.16" y="4.33" width="0.94" height="0.08"/><rect class="map-wall" x="4.31" y="7.21" width="0.89" height="0.19"/><rect class="map-wall" x="4.20" y="10.29" width="0.13" height="0.01"/><rect class="map-wall" x="4.20" y="9.43" width="0.13" height="0.01"/><rect class="map-wall" x="0.97" y="7.84" width="0.86" height="0.11"/><rect class="map-wall" x="4.12" y="10.29" width="0.09" height="0.28"/><rect class="map-wall" x="0.69" y="6.97" width="0.21" height="0.02"/><rect class="map-wall" x="0.69" y="6.14" width="0.21" height="0.02"/><rect class="map-wall" x="0.87" y="5.04" width="0.03" height="0.75"/><rect class="map-wall" x="0.88" y="4.37" width="0.00" height="0.68"/><rect class="map-wall" x="9.94" y="9.74" width="0.10" height="0.61"/><rect class="map-wall" x="3.45" y="10.47" width="0.56" height="0.11"/><rect class="map-wall" x="5.58" y="5.57" width="0.07" height="0.50"/><rect class="map-wall" x="9.51" y="5.57" width="0.06" height="0.50"/><rect class="map-wall" x="0.88" y="5.78" width="0.46" height="0.21"/><rect class="map-wall" x="9.37" y="10.58" width="0.40" height="0.19"/><rect class="map-wall" x="5.39" y="5.62" width="0.20" height="0.40"/><rect class="map-wall" x="9.56" y="5.62" width="0.20" height="0.40"/><rect class="map-wall" x="0.88" y="11.77" width="0.38" height="0.17"/><rect class="map-wall" x="0.97" y="11.64" width="0.39" height="0.11"/><rect class="map-wall" x="0.88" y="11.74" width="0.38" height="0.03"/><rect class="map-wall" x="4.11" y="9.43" width="0.12" height="0.01"/><rect class="map-wall" x="4.21" y="10.29" width="0.10" height="0.28"/><rect class="map-wall" x="1.36" y="11.77" width="0.24" height="0.17"/><rect class="map-wall" x="1.25" y="11.73" width="0.11" height="0.21"/><rect class="map-wall" x="5.48" y="6.01" width="0.13" height="0.06"/><rect class="map-wall" x="9.55" y="6.01" width="0.13" height="0.06"/><rect class="map-wall" x="5.48" y="5.57" width="0.13" height="0.06"/><rect class="map-wall" x="9.55" y="5.57" width="0.13" height="0.06"/><rect class="map-wall" x="0.87" y="5.98" width="0.03" height="0.13"/><rect class="map-wall" x="0.88" y="6.09" width="0.00" height="0.06"/><line class="map-glass" x1="6.10" y1="1.34" x2="8.52" y2="1.34"/><line class="map-door" x1="0.83" y1="6.97" x2="0.83" y2="6.16"/><line class="map-glass" x1="3.38" y1="11.73" x2="3.38" y2="11.03"/><line class="map-glass" x1="1.61" y1="11.86" x2="2.22" y2="11.86"/><line class="map-glass" x1="2.31" y1="11.86" x2="3.26" y2="11.86"/><line class="map-door" x1="4.78" y1="10.62" x2="9.37" y2="10.62"/><line class="map-door" x1="4.09" y1="5.91" x2="4.09" y2="5.06"/><line class="map-door" x1="1.87" y1="8.80" x2="1.87" y2="8.05"/><line class="map-door" x1="1.34" y1="5.94" x2="2.49" y2="5.94"/><rect class="map-fix" x="1.02" y="7.33" width="0.94" height="3.30"/><line class="map-fix" x1="1.02" y1="10.38" x2="1.96" y2="10.38"/><line class="map-fix" x1="1.02" y1="10.12" x2="1.96" y2="10.12"/><line class="map-fix" x1="1.02" y1="9.87" x2="1.96" y2="9.87"/><line class="map-fix" x1="1.02" y1="9.61" x2="1.96" y2="9.61"/><line class="map-fix" x1="1.02" y1="9.36" x2="1.96" y2="9.36"/><line class="map-fix" x1="1.02" y1="9.11" x2="1.96" y2="9.11"/><line class="map-fix" x1="1.02" y1="8.85" x2="1.96" y2="8.85"/><line class="map-fix" x1="1.02" y1="8.60" x2="1.96" y2="8.60"/><line class="map-fix" x1="1.02" y1="8.34" x2="1.96" y2="8.34"/><line class="map-fix" x1="1.02" y1="8.09" x2="1.96" y2="8.09"/><line class="map-fix" x1="1.02" y1="7.84" x2="1.96" y2="7.84"/><line class="map-fix" x1="1.02" y1="7.58" x2="1.96" y2="7.58"/><rect class="map-fix" x="1.03" y="11.24" width="0.36" height="0.36"/><rect class="map-fix" x="5.77" y="4.65" width="3.56" height="0.46"/><rect class="map-fix" x="9.03" y="8.08" width="0.61" height="1.73"/><rect class="map-fix" x="9.03" y="6.25" width="0.61" height="1.73"/><rect class="map-fix" x="4.43" y="7.62" width="0.35" height="1.68"/><rect class="map-fix" x="1.01" y="1.68" width="0.46" height="2.18"/><rect class="map-fix" x="1.91" y="1.52" width="1.63" height="0.61"/><rect class="map-fix" x="9.17" y="1.68" width="0.46" height="2.34"/><rect class="map-fix" x="5.77" y="3.80" width="3.30" height="0.41"/><rect class="map-fix" x="4.55" y="1.52" width="1.37" height="0.46"/><rect class="map-fix" x="3.55" y="7.33" width="0.46" height="1.83"/><rect class="map-fix" x="3.55" y="7.33" width="0.46" height="1.83"/><rect class="map-fix" x="4.78" y="4.41" width="0.30" height="2.70"/><text class="map-label" x="1.83" y="13.21">Portico</text><text class="map-label" x="3.02" y="8.59">Entry</text><text class="map-label" x="7.04" y="8.64">Garage</text><text class="map-label" x="2.59" y="2.16">Storage</text><text class="map-label" x="6.91" y="3.17">Storage</text><text class="map-label" x="8.38" y="15.16">Street</text><text class="map-label" x="9.22" y="0.61">Rear yard</text></g><g class="map-dots"><g class="map-dot-wrap" data-index="0" role="button" tabindex="0" aria-label="Front portico"><g transform="translate(2.769 13.005) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="1" role="button" tabindex="0" aria-label="Entry 1"><g transform="translate(2.667 11.176) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="2" role="button" tabindex="0" aria-label="Entry 2"><g transform="translate(2.743 9.703) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="3" role="button" tabindex="0" aria-label="Entry 3"><g transform="translate(2.743 6.579) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="4" role="button" tabindex="0" aria-label="Entry 4"><g transform="translate(3.429 5.436) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="5" role="button" tabindex="0" aria-label="Entry stair foot"><g transform="translate(1.549 10.795) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="6" role="button" tabindex="0" aria-label="Entry stair"><g transform="translate(1.460 8.979) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="7" role="button" tabindex="0" aria-label="Garage 1"><g transform="translate(5.156 9.754) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="8" role="button" tabindex="0" aria-label="Garage 2"><g transform="translate(7.341 7.620) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="9" role="button" tabindex="0" aria-label="West storage 1"><g transform="translate(3.404 3.302) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="10" role="button" tabindex="0" aria-label="West storage 2"><g transform="translate(2.311 2.743) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="11" role="button" tabindex="0" aria-label="Rear storage 1"><g transform="translate(4.953 3.607) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="12" role="button" tabindex="0" aria-label="Rear storage 2"><g transform="translate(7.899 2.743) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="13" role="button" tabindex="0" aria-label="Rear yard"><g transform="translate(7.442 0.483) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="14" role="button" tabindex="0" aria-label="Street"><g transform="translate(6.071 15.062) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g></g></g><g class="map-level" data-level="1"><g class="map-rooms"><rect class="map-deck" x="0.82" y="11.95" width="9.23" height="2.30"/><rect class="map-deck" x="0.69" y="0.08" width="1.83" height="1.10"/><rect class="map-deck" x="0.69" y="1.18" width="1.37" height="1.02"/><rect class="map-wall" x="9.80" y="11.53" width="0.17" height="0.02"/><rect class="map-wall" x="9.80" y="1.18" width="0.17" height="8.93"/><rect class="map-wall" x="0.67" y="10.43" width="0.17" height="1.52"/><rect class="map-wall" x="0.67" y="2.20" width="0.17" height="7.01"/><rect class="map-wall" x="0.83" y="11.63" width="1.77" height="0.32"/><rect class="map-wall" x="9.75" y="11.63" width="0.06" height="0.32"/><rect class="map-wall" x="2.06" y="1.18" width="0.61" height="0.17"/><rect class="map-wall" x="3.25" y="1.18" width="2.77" height="0.17"/><rect class="map-wall" x="6.82" y="1.18" width="0.09" height="0.17"/><rect class="map-wall" x="7.70" y="1.18" width="0.09" height="0.17"/><rect class="map-wall" x="8.59" y="1.18" width="1.22" height="0.17"/><rect class="map-wall" x="0.83" y="2.25" width="0.13" height="0.11"/><rect class="map-wall" x="1.77" y="2.25" width="1.09" height="0.11"/><rect class="map-wall" x="3.71" y="2.25" width="0.66" height="0.11"/><rect class="map-wall" x="5.22" y="2.25" width="0.22" height="0.11"/><rect class="map-wall" x="2.62" y="4.09" width="2.83" height="0.11"/><rect class="map-wall" x="0.83" y="7.16" width="0.03" height="2.04"/><rect class="map-wall" x="0.84" y="9.21" width="0.02" height="0.02"/><rect class="map-wall" x="0.84" y="7.16" width="0.14" height="2.04"/><rect class="map-wall" x="0.83" y="4.20" width="1.90" height="0.17"/><rect class="map-wall" x="0.83" y="5.78" width="0.51" height="0.17"/><rect class="map-wall" x="2.49" y="5.78" width="0.23" height="0.17"/><rect class="map-wall" x="5.28" y="3.36" width="0.17" height="0.74"/><rect class="map-wall" x="5.28" y="2.35" width="0.17" height="0.16"/><rect class="map-wall" x="2.56" y="4.36" width="0.17" height="1.44"/><rect class="map-wall" x="0.83" y="4.36" width="0.16" height="1.44"/><rect class="map-wall" x="0.83" y="2.20" width="0.13" height="0.06"/><rect class="map-wall" x="1.77" y="2.20" width="0.45" height="0.06"/><rect class="map-wall" x="1.94" y="7.16" width="0.11" height="1.23"/><rect class="map-wall" x="2.04" y="7.16" width="0.06" height="1.11"/><rect class="map-wall" x="0.97" y="7.16" width="0.07" height="0.11"/><rect class="map-wall" x="1.89" y="7.16" width="0.07" height="0.11"/><rect class="map-wall" x="4.15" y="1.33" width="0.17" height="0.93"/><rect class="map-wall" x="5.28" y="1.33" width="0.17" height="0.93"/><rect class="map-wall" x="2.06" y="1.33" width="0.17" height="0.88"/><rect class="map-wall" x="9.80" y="11.54" width="0.17" height="0.41"/><line class="map-glass" x1="2.59" y1="11.79" x2="9.75" y2="11.79"/><line class="map-glass" x1="9.89" y1="11.53" x2="9.89" y2="10.11"/><line class="map-glass" x1="2.66" y1="1.26" x2="3.25" y2="1.26"/><line class="map-glass" x1="0.76" y1="10.43" x2="0.76" y2="9.21"/><line class="map-glass" x1="6.02" y1="1.26" x2="6.82" y2="1.26"/><line class="map-glass" x1="6.91" y1="1.26" x2="7.70" y2="1.26"/><line class="map-glass" x1="7.80" y1="1.26" x2="8.59" y2="1.26"/><line class="map-door" x1="0.96" y1="2.28" x2="1.77" y2="2.28"/><line class="map-door" x1="2.86" y1="2.31" x2="3.71" y2="2.31"/><line class="map-door" x1="4.37" y1="2.31" x2="5.22" y2="2.31"/><rect class="map-fix" x="0.84" y="7.24" width="1.30" height="3.05"/><line class="map-fix" x1="0.84" y1="10.03" x2="2.13" y2="10.03"/><line class="map-fix" x1="0.84" y1="9.78" x2="2.13" y2="9.78"/><line class="map-fix" x1="0.84" y1="9.53" x2="2.13" y2="9.53"/><line class="map-fix" x1="0.84" y1="9.27" x2="2.13" y2="9.27"/><line class="map-fix" x1="0.84" y1="9.02" x2="2.13" y2="9.02"/><line class="map-fix" x1="0.84" y1="8.76" x2="2.13" y2="8.76"/><line class="map-fix" x1="0.84" y1="8.51" x2="2.13" y2="8.51"/><line class="map-fix" x1="0.84" y1="8.25" x2="2.13" y2="8.25"/><line class="map-fix" x1="0.84" y1="8.00" x2="2.13" y2="8.00"/><line class="map-fix" x1="0.84" y1="7.75" x2="2.13" y2="7.75"/><line class="map-fix" x1="0.84" y1="7.49" x2="2.13" y2="7.49"/><rect class="map-fix" x="2.13" y="10.29" width="0.25" height="1.35"/><rect class="map-fix" x="0.84" y="10.29" width="1.30" height="1.35"/><rect class="map-fix" x="5.45" y="1.35" width="3.75" height="0.66"/><rect class="map-fix" x="9.17" y="1.98" width="0.64" height="3.32"/><rect class="map-fix" x="9.15" y="5.30" width="0.65" height="0.99"/><rect class="map-fix" x="6.88" y="3.15" width="1.22" height="2.74"/><rect class="map-fix" x="2.72" y="4.20" width="2.72" height="0.66"/><rect class="map-fix" x="3.80" y="7.98" width="1.07" height="2.44"/><rect class="map-fix" x="6.68" y="7.87" width="0.97" height="2.54"/><rect class="map-fix" x="6.68" y="7.87" width="2.13" height="0.97"/><rect class="map-fix" x="8.05" y="9.25" width="0.91" height="0.91"/><rect class="map-fix" x="9.30" y="8.38" width="0.46" height="1.68"/><rect class="map-fix" x="2.22" y="1.35" width="0.53" height="0.90"/><rect class="map-fix" x="4.60" y="1.44" width="0.58" height="0.72"/><rect class="map-fix" x="9.47" y="3.89" width="0.33" height="1.52"/><rect class="map-fix" x="9.47" y="1.35" width="0.33" height="1.53"/><rect class="map-fix" x="9.32" y="2.87" width="0.48" height="1.01"/><text class="map-label" x="1.50" y="6.50">Hall</text><text class="map-label" x="3.53" y="5.13">Bar</text><text class="map-label" x="7.49" y="4.42">Kitchen</text><text class="map-label" x="4.33" y="9.19">Dining room</text><text class="map-label" x="8.31" y="7.37">Living room</text><text class="map-label" x="3.05" y="3.68">Mudroom</text><text class="map-label" x="6.15" y="13.67">Porch</text></g><g class="map-dots"><g class="map-dot-wrap" data-index="15" role="button" tabindex="0" aria-label="Hall 1"><g transform="translate(2.464 6.756) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="16" role="button" tabindex="0" aria-label="Hall 2"><g transform="translate(3.480 6.604) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="17" role="button" tabindex="0" aria-label="Hall 3"><g transform="translate(4.496 6.553) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="18" role="button" tabindex="0" aria-label="Stair top, first floor"><g transform="translate(1.524 6.929) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="19" role="button" tabindex="0" aria-label="Bar"><g transform="translate(4.547 5.537) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="20" role="button" tabindex="0" aria-label="Kitchen 1"><g transform="translate(5.664 6.706) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="21" role="button" tabindex="0" aria-label="Kitchen 2"><g transform="translate(6.071 5.283) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="22" role="button" tabindex="0" aria-label="Kitchen 3"><g transform="translate(6.071 3.912) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="23" role="button" tabindex="0" aria-label="Kitchen 4"><g transform="translate(6.198 2.591) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="24" role="button" tabindex="0" aria-label="Kitchen 5"><g transform="translate(7.309 2.565) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="25" role="button" tabindex="0" aria-label="Kitchen 6"><g transform="translate(8.484 2.565) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="26" role="button" tabindex="0" aria-label="Kitchen 7"><g transform="translate(8.636 3.912) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="27" role="button" tabindex="0" aria-label="Kitchen 8"><g transform="translate(8.636 5.283) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="28" role="button" tabindex="0" aria-label="Kitchen 9"><g transform="translate(8.458 6.655) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="29" role="button" tabindex="0" aria-label="Kitchen 10"><g transform="translate(7.137 6.655) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="30" role="button" tabindex="0" aria-label="Dining 1"><g transform="translate(5.918 8.128) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="31" role="button" tabindex="0" aria-label="Dining 2"><g transform="translate(5.918 9.601) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="32" role="button" tabindex="0" aria-label="Dining 3"><g transform="translate(5.918 11.074) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="33" role="button" tabindex="0" aria-label="Dining 4"><g transform="translate(4.851 11.278) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="34" role="button" tabindex="0" aria-label="Dining 5"><g transform="translate(3.480 11.074) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="35" role="button" tabindex="0" aria-label="Dining 6"><g transform="translate(2.769 9.754) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="36" role="button" tabindex="0" aria-label="Dining 7"><g transform="translate(2.718 8.230) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="37" role="button" tabindex="0" aria-label="Living 1"><g transform="translate(6.807 11.024) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="38" role="button" tabindex="0" aria-label="Living 2"><g transform="translate(7.645 10.922) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="39" role="button" tabindex="0" aria-label="Living room seat"><g transform="translate(8.306 8.458) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="40" role="button" tabindex="0" aria-label="Living room seat 2"><g transform="translate(7.257 9.398) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="41" role="button" tabindex="0" aria-label="Mudroom 1"><g transform="translate(4.547 2.972) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="42" role="button" tabindex="0" aria-label="Mudroom 2"><g transform="translate(3.302 2.997) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="43" role="button" tabindex="0" aria-label="Mudroom 3"><g transform="translate(1.499 2.997) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="44" role="button" tabindex="0" aria-label="Powder room"><g transform="translate(3.078 1.854) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="45" role="button" tabindex="0" aria-label="Rear landing"><g transform="translate(1.549 0.965) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="46" role="button" tabindex="0" aria-label="First floor porch 1"><g transform="translate(3.480 13.081) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="47" role="button" tabindex="0" aria-label="First floor porch 2"><g transform="translate(6.147 13.081) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="48" role="button" tabindex="0" aria-label="First floor porch 3"><g transform="translate(8.941 13.081) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="49" role="button" tabindex="0" aria-label="Stair landing, first floor"><g transform="translate(1.473 10.998) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="50" role="button" tabindex="0" aria-label="Stair to the second floor"><g transform="translate(1.448 8.890) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g></g></g><g class="map-level" data-level="2" style="display:none"><g class="map-rooms"><rect class="map-deck" x="0.82" y="11.95" width="0.35" height="0.66"/><rect class="map-deck" x="0.82" y="12.61" width="9.23" height="1.64"/><rect class="map-deck" x="4.36" y="11.95" width="5.70" height="0.66"/><rect class="map-wall" x="0.67" y="6.99" width="0.17" height="4.97"/><rect class="map-wall" x="0.67" y="4.01" width="0.17" height="2.13"/><rect class="map-wall" x="9.80" y="11.53" width="0.17" height="0.42"/><rect class="map-wall" x="9.80" y="6.17" width="0.17" height="3.94"/><rect class="map-wall" x="9.80" y="4.42" width="0.17" height="1.16"/><rect class="map-wall" x="3.91" y="1.18" width="1.35" height="0.17"/><rect class="map-wall" x="5.85" y="1.18" width="1.13" height="0.17"/><rect class="map-wall" x="7.68" y="1.18" width="0.09" height="0.17"/><rect class="map-wall" x="8.46" y="1.18" width="0.09" height="0.17"/><rect class="map-wall" x="9.25" y="1.18" width="0.72" height="0.17"/><rect class="map-wall" x="0.83" y="4.20" width="2.88" height="0.11"/><rect class="map-wall" x="4.55" y="4.20" width="0.33" height="0.11"/><rect class="map-wall" x="5.73" y="4.20" width="0.75" height="0.11"/><rect class="map-wall" x="4.19" y="11.61" width="0.29" height="0.34"/><rect class="map-wall" x="9.68" y="11.61" width="0.13" height="0.34"/><rect class="map-wall" x="3.25" y="8.17" width="0.49" height="0.11"/><rect class="map-wall" x="4.59" y="8.17" width="3.62" height="0.11"/><rect class="map-wall" x="4.07" y="6.50" width="4.14" height="0.05"/><rect class="map-wall" x="4.07" y="5.40" width="0.18" height="0.11"/><rect class="map-wall" x="5.20" y="5.40" width="0.17" height="0.11"/><rect class="map-wall" x="6.22" y="5.40" width="0.35" height="0.11"/><rect class="map-wall" x="7.52" y="5.40" width="0.23" height="0.11"/><rect class="map-wall" x="9.75" y="6.17" width="0.06" height="2.67"/><rect class="map-wall" x="9.75" y="5.25" width="0.06" height="0.34"/><rect class="map-wall" x="0.88" y="0.57" width="0.47" height="0.17"/><rect class="map-wall" x="2.04" y="0.57" width="0.09" height="0.17"/><rect class="map-wall" x="2.82" y="0.57" width="0.09" height="0.17"/><rect class="map-wall" x="3.61" y="0.57" width="0.47" height="0.17"/><rect class="map-wall" x="1.17" y="12.45" width="0.26" height="0.17"/><rect class="map-wall" x="2.22" y="12.45" width="0.08" height="0.17"/><rect class="map-wall" x="4.10" y="12.45" width="0.26" height="0.17"/><rect class="map-wall" x="5.28" y="6.43" width="2.93" height="0.08"/><rect class="map-wall" x="4.64" y="1.33" width="0.17" height="2.88"/><rect class="map-wall" x="6.31" y="1.33" width="0.17" height="2.88"/><rect class="map-wall" x="0.06" y="3.67" width="0.17" height="0.51"/><rect class="map-wall" x="0.06" y="2.74" width="0.17" height="0.09"/><rect class="map-wall" x="0.06" y="1.38" width="0.17" height="0.51"/><rect class="map-wall" x="10.41" y="4.08" width="0.17" height="0.51"/><rect class="map-wall" x="10.41" y="3.14" width="0.17" height="0.09"/><rect class="map-wall" x="10.41" y="1.79" width="0.17" height="0.51"/><rect class="map-wall" x="3.25" y="9.27" width="0.11" height="1.27"/><rect class="map-wall" x="3.25" y="8.27" width="0.11" height="0.14"/><rect class="map-wall" x="7.64" y="5.25" width="2.13" height="0.12"/><rect class="map-wall" x="4.24" y="9.70" width="0.11" height="1.92"/><rect class="map-wall" x="0.83" y="5.78" width="0.51" height="0.17"/><rect class="map-wall" x="2.49" y="5.78" width="0.23" height="0.17"/><rect class="map-wall" x="0.83" y="4.31" width="1.90" height="0.07"/><rect class="map-wall" x="3.91" y="2.64" width="0.11" height="0.46"/><rect class="map-wall" x="3.91" y="1.33" width="0.11" height="0.36"/><rect class="map-wall" x="8.05" y="8.68" width="0.26" height="0.17"/><rect class="map-wall" x="9.10" y="8.68" width="0.66" height="0.17"/><rect class="map-wall" x="8.05" y="7.46" width="0.17" height="0.73"/><rect class="map-wall" x="8.05" y="6.53" width="0.17" height="0.12"/><rect class="map-wall" x="7.02" y="6.53" width="0.11" height="1.65"/><rect class="map-wall" x="2.56" y="4.36" width="0.17" height="1.44"/><rect class="map-wall" x="0.83" y="4.36" width="0.16" height="1.44"/><rect class="map-wall" x="4.07" y="6.53" width="1.33" height="0.13"/><rect class="map-wall" x="4.19" y="10.43" width="0.06" height="1.19"/><rect class="map-wall" x="6.31" y="5.28" width="0.17" height="0.13"/><rect class="map-wall" x="6.31" y="4.31" width="0.17" height="0.13"/><rect class="map-wall" x="3.25" y="7.11" width="0.11" height="1.07"/><rect class="map-wall" x="4.07" y="5.50" width="0.11" height="1.01"/><rect class="map-wall" x="6.31" y="5.50" width="0.11" height="0.94"/><rect class="map-wall" x="5.28" y="5.51" width="0.11" height="0.93"/><rect class="map-wall" x="5.28" y="5.50" width="0.09" height="0.01"/><rect class="map-wall" x="7.64" y="5.50" width="0.11" height="0.94"/><rect class="map-wall" x="7.12" y="8.12" width="0.94" height="0.06"/><rect class="map-wall" x="3.35" y="9.70" width="0.24" height="0.11"/><rect class="map-wall" x="4.13" y="9.70" width="0.12" height="0.11"/><rect class="map-wall" x="3.35" y="10.43" width="0.85" height="0.11"/><rect class="map-wall" x="3.35" y="7.11" width="0.83" height="0.11"/><rect class="map-wall" x="1.17" y="11.79" width="0.11" height="0.67"/><rect class="map-wall" x="0.22" y="1.38" width="0.62" height="0.17"/><rect class="map-wall" x="0.88" y="0.72" width="0.17" height="0.62"/><rect class="map-wall" x="9.80" y="1.79" width="0.62" height="0.17"/><rect class="map-wall" x="4.01" y="2.98" width="0.64" height="0.11"/><rect class="map-wall" x="4.19" y="11.94" width="0.17" height="0.05"/><rect class="map-wall" x="4.07" y="6.65" width="0.11" height="0.48"/><rect class="map-wall" x="9.80" y="1.33" width="0.17" height="0.47"/><rect class="map-wall" x="0.22" y="4.01" width="0.47" height="0.17"/><rect class="map-wall" x="9.96" y="4.42" width="0.47" height="0.17"/><rect class="map-wall" x="3.91" y="0.72" width="0.17" height="0.47"/><rect class="map-wall" x="8.05" y="8.27" width="0.17" height="0.42"/><rect class="map-wall" x="0.83" y="11.79" width="0.36" height="0.17"/><rect class="map-wall" x="4.17" y="6.18" width="0.01" height="0.33"/><rect class="map-wall" x="0.67" y="1.18" width="0.17" height="0.22"/><rect class="map-wall" x="0.83" y="1.18" width="0.06" height="0.17"/><rect class="map-wall" x="7.64" y="5.35" width="0.11" height="0.06"/><line class="map-glass" x1="4.48" y1="11.78" x2="9.68" y2="11.78"/><line class="map-glass" x1="2.31" y1="12.53" x2="4.10" y2="12.53"/><line class="map-glass" x1="4.27" y1="12.45" x2="4.27" y2="11.99"/><line class="map-glass" x1="9.89" y1="11.53" x2="9.89" y2="10.11"/><line class="map-glass" x1="7.77" y1="1.26" x2="8.46" y2="1.26"/><line class="map-glass" x1="6.98" y1="1.26" x2="7.68" y2="1.26"/><line class="map-glass" x1="8.56" y1="1.26" x2="9.25" y2="1.26"/><line class="map-glass" x1="2.13" y1="0.65" x2="2.82" y2="0.65"/><line class="map-glass" x1="1.34" y1="0.65" x2="2.04" y2="0.65"/><line class="map-glass" x1="2.92" y1="0.65" x2="3.61" y2="0.65"/><line class="map-glass" x1="5.26" y1="1.26" x2="5.85" y2="1.26"/><line class="map-glass" x1="0.76" y1="6.99" x2="0.76" y2="6.14"/><line class="map-glass" x1="10.50" y1="3.14" x2="10.50" y2="2.30"/><line class="map-glass" x1="10.50" y1="4.08" x2="10.50" y2="3.23"/><line class="map-glass" x1="9.86" y1="6.17" x2="9.86" y2="5.58"/><line class="map-glass" x1="1.43" y1="12.53" x2="2.22" y2="12.53"/><line class="map-glass" x1="0.15" y1="2.74" x2="0.15" y2="1.89"/><line class="map-glass" x1="0.15" y1="3.67" x2="0.15" y2="2.83"/><line class="map-door" x1="5.37" y1="5.45" x2="6.22" y2="5.45"/><line class="map-door" x1="3.31" y1="9.27" x2="3.31" y2="8.42"/><line class="map-door" x1="1.34" y1="5.87" x2="2.49" y2="5.87"/><rect class="map-fix" x="1.02" y="7.34" width="1.07" height="3.30"/><line class="map-fix" x1="1.02" y1="10.39" x2="2.08" y2="10.39"/><line class="map-fix" x1="1.02" y1="10.13" x2="2.08" y2="10.13"/><line class="map-fix" x1="1.02" y1="9.88" x2="2.08" y2="9.88"/><line class="map-fix" x1="1.02" y1="9.63" x2="2.08" y2="9.63"/><line class="map-fix" x1="1.02" y1="9.37" x2="2.08" y2="9.37"/><line class="map-fix" x1="1.02" y1="9.12" x2="2.08" y2="9.12"/><line class="map-fix" x1="1.02" y1="8.86" x2="2.08" y2="8.86"/><line class="map-fix" x1="1.02" y1="8.61" x2="2.08" y2="8.61"/><line class="map-fix" x1="1.02" y1="8.36" x2="2.08" y2="8.36"/><line class="map-fix" x1="1.02" y1="8.10" x2="2.08" y2="8.10"/><line class="map-fix" x1="1.02" y1="7.85" x2="2.08" y2="7.85"/><line class="map-fix" x1="1.02" y1="7.59" x2="2.08" y2="7.59"/><rect class="map-fix" x="1.02" y="10.64" width="1.07" height="1.14"/><rect class="map-fix" x="0.84" y="7.24" width="1.30" height="3.05"/><line class="map-fix" x1="0.84" y1="10.03" x2="2.13" y2="10.03"/><line class="map-fix" x1="0.84" y1="9.78" x2="2.13" y2="9.78"/><line class="map-fix" x1="0.84" y1="9.53" x2="2.13" y2="9.53"/><line class="map-fix" x1="0.84" y1="9.27" x2="2.13" y2="9.27"/><line class="map-fix" x1="0.84" y1="9.02" x2="2.13" y2="9.02"/><line class="map-fix" x1="0.84" y1="8.76" x2="2.13" y2="8.76"/><line class="map-fix" x1="0.84" y1="8.51" x2="2.13" y2="8.51"/><line class="map-fix" x1="0.84" y1="8.25" x2="2.13" y2="8.25"/><line class="map-fix" x1="0.84" y1="8.00" x2="2.13" y2="8.00"/><line class="map-fix" x1="0.84" y1="7.75" x2="2.13" y2="7.75"/><line class="map-fix" x1="0.84" y1="7.49" x2="2.13" y2="7.49"/><rect class="map-fix" x="2.34" y="11.52" width="0.46" height="0.51"/><rect class="map-fix" x="1.35" y="2.01" width="1.63" height="2.16"/><rect class="map-fix" x="0.88" y="3.77" width="0.42" height="0.41"/><rect class="map-fix" x="3.02" y="3.77" width="0.46" height="0.41"/><rect class="map-fix" x="1.55" y="0.78" width="1.37" height="0.39"/><rect class="map-fix" x="0.28" y="2.90" width="0.81" height="0.76"/><rect class="map-fix" x="7.30" y="1.37" width="1.63" height="2.16"/><rect class="map-fix" x="6.64" y="1.37" width="0.61" height="0.46"/><rect class="map-fix" x="8.98" y="1.37" width="0.61" height="0.46"/><rect class="map-fix" x="9.56" y="3.58" width="0.81" height="0.76"/><rect class="map-fix" x="4.39" y="5.64" width="0.69" height="0.81"/><rect class="map-fix" x="4.75" y="6.69" width="1.96" height="0.53"/><rect class="map-fix" x="6.66" y="7.25" width="0.33" height="0.89"/><rect class="map-fix" x="6.27" y="7.79" width="0.36" height="0.36"/><rect class="map-fix" x="5.31" y="8.32" width="2.03" height="2.16"/><rect class="map-fix" x="4.70" y="8.32" width="0.56" height="0.46"/><rect class="map-fix" x="7.39" y="8.32" width="0.56" height="0.46"/><rect class="map-fix" x="9.34" y="8.92" width="0.43" height="1.12"/><rect class="map-fix" x="8.93" y="10.64" width="0.81" height="0.76"/><rect class="map-fix" x="9.27" y="10.11" width="0.46" height="0.46"/><rect class="map-fix" x="8.99" y="12.24" width="0.86" height="1.83"/><rect class="map-fix" x="8.10" y="12.80" width="0.46" height="0.71"/><rect class="map-fix" x="5.78" y="3.17" width="0.53" height="1.03"/><rect class="map-fix" x="9.22" y="6.55" width="0.53" height="2.13"/><rect class="map-fix" x="5.61" y="5.63" width="0.58" height="0.72"/><rect class="map-fix" x="7.64" y="4.64" width="2.17" height="0.61"/><rect class="map-fix" x="1.04" y="0.75" width="0.46" height="0.60"/><rect class="map-fix" x="3.45" y="0.75" width="0.46" height="0.60"/><rect class="map-fix" x="1.28" y="11.84" width="1.99" height="0.61"/><rect class="map-fix" x="4.33" y="1.35" width="0.30" height="1.64"/><rect class="map-fix" x="6.43" y="6.12" width="1.21" height="0.30"/><rect class="map-fix" x="6.71" y="6.55" width="0.30" height="1.63"/><text class="map-label" x="3.40" y="6.05">Hall</text><text class="map-label" x="2.51" y="11.28">Study</text><text class="map-label" x="2.16" y="3.05">Bedroom 1</text><text class="map-label" x="5.56" y="1.91">Bath 1</text><text class="map-label" x="8.13" y="2.49">Bedroom 2</text><text class="map-label" x="5.13" y="7.06">Closet</text><text class="map-label" x="6.32" y="9.40">Primary bedroom</text><text class="map-label" x="8.97" y="6.20">Bath</text><text class="map-label" x="5.77" y="13.84">Porch</text></g><g class="map-dots"><g class="map-dot-wrap" data-index="51" role="button" tabindex="0" aria-label="Second floor stair top"><g transform="translate(2.413 6.502) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="52" role="button" tabindex="0" aria-label="Second floor hall 2"><g transform="translate(2.743 8.941) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="53" role="button" tabindex="0" aria-label="Second floor hall 3"><g transform="translate(4.699 4.724) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="54" role="button" tabindex="0" aria-label="Front study"><g transform="translate(3.378 11.278) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="55" role="button" tabindex="0" aria-label="Bedroom 1, doorway"><g transform="translate(3.988 3.505) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="56" role="button" tabindex="0" aria-label="Bedroom 1, foot of the bed"><g transform="translate(3.284 1.676) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="57" role="button" tabindex="0" aria-label="Bedroom 1, west bay"><g transform="translate(0.838 2.159) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="58" role="button" tabindex="0" aria-label="Bedroom 1, in bed"><g transform="translate(2.616 3.645) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="59" role="button" tabindex="0" aria-label="Bath 1, by the vanity"><g transform="translate(5.359 3.531) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="60" role="button" tabindex="0" aria-label="Bath 1, by the shower"><g transform="translate(5.225 2.896) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="61" role="button" tabindex="0" aria-label="Bedroom 2, doorway"><g transform="translate(7.188 4.470) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="62" role="button" tabindex="0" aria-label="Bedroom 2, foot of the bed"><g transform="translate(8.661 3.989) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="63" role="button" tabindex="0" aria-label="Bedroom 2, east bay"><g transform="translate(9.525 2.642) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="64" role="button" tabindex="0" aria-label="Bedroom 2, in bed"><g transform="translate(8.572 1.890) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="65" role="button" tabindex="0" aria-label="Primary bedroom 1"><g transform="translate(3.886 9.042) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="66" role="button" tabindex="0" aria-label="Primary bedroom 2"><g transform="translate(4.775 9.804) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="67" role="button" tabindex="0" aria-label="Primary bedroom 3"><g transform="translate(5.613 10.998) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="68" role="button" tabindex="0" aria-label="Primary bedroom 4"><g transform="translate(8.306 10.363) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="69" role="button" tabindex="0" aria-label="Primary bedroom, in bed"><g transform="translate(6.934 8.846) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="70" role="button" tabindex="0" aria-label="Primary bath 1"><g transform="translate(8.712 8.077) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="71" role="button" tabindex="0" aria-label="Primary bath 2"><g transform="translate(8.712 7.010) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="72" role="button" tabindex="0" aria-label="Primary WC"><g transform="translate(7.588 6.909) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="73" role="button" tabindex="0" aria-label="Walk in closet 1"><g transform="translate(4.343 7.686) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="74" role="button" tabindex="0" aria-label="Walk in closet 2"><g transform="translate(5.766 7.696) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="75" role="button" tabindex="0" aria-label="Second floor porch 1"><g transform="translate(5.512 13.081) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="76" role="button" tabindex="0" aria-label="Second floor porch 2"><g transform="translate(7.239 13.411) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="77" role="button" tabindex="0" aria-label="Second floor porch 3"><g transform="translate(2.591 13.411) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="78" role="button" tabindex="0" aria-label="Second floor porch sofa"><g transform="translate(9.388 12.954) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="79" role="button" tabindex="0" aria-label="Stair landing, second floor"><g transform="translate(1.549 11.227) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="80" role="button" tabindex="0" aria-label="Stair to the top floor"><g transform="translate(1.549 8.992) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g></g></g><g class="map-level" data-level="3" style="display:none"><g class="map-rooms"><rect class="map-deck" x="0.82" y="11.95" width="9.23" height="2.30"/><rect class="map-deck" x="7.29" y="7.95" width="2.76" height="3.99"/><rect class="map-deck" x="7.29" y="1.10" width="2.76" height="4.08"/><rect class="map-wall" x="7.18" y="11.63" width="0.11" height="0.32"/><rect class="map-wall" x="7.18" y="7.19" width="0.11" height="2.01"/><rect class="map-wall" x="7.18" y="3.92" width="0.11" height="2.42"/><rect class="map-wall" x="7.18" y="1.18" width="0.11" height="0.32"/><rect class="map-wall" x="7.12" y="3.92" width="0.06" height="2.30"/><rect class="map-wall" x="7.12" y="1.18" width="0.06" height="0.32"/><rect class="map-wall" x="3.58" y="11.59" width="0.17" height="0.36"/><rect class="map-wall" x="3.58" y="10.91" width="0.17" height="0.09"/><rect class="map-wall" x="3.58" y="7.30" width="0.17" height="3.02"/><rect class="map-wall" x="7.12" y="11.63" width="0.06" height="0.32"/><rect class="map-wall" x="7.12" y="7.30" width="0.06" height="1.91"/><rect class="map-wall" x="0.67" y="6.96" width="0.17" height="1.33"/><rect class="map-wall" x="0.67" y="5.54" width="0.17" height="0.63"/><rect class="map-wall" x="0.67" y="5.54" width="0.17" height="0.00"/><rect class="map-wall" x="0.67" y="4.20" width="0.17" height="1.34"/><rect class="map-wall" x="3.58" y="1.18" width="0.17" height="4.04"/><rect class="map-wall" x="3.73" y="11.79" width="0.49" height="0.17"/><rect class="map-wall" x="6.65" y="11.79" width="0.49" height="0.17"/><rect class="map-wall" x="3.73" y="7.30" width="0.92" height="0.17"/><rect class="map-wall" x="6.22" y="7.30" width="0.92" height="0.17"/><rect class="map-wall" x="3.73" y="1.18" width="0.96" height="0.17"/><rect class="map-wall" x="5.39" y="1.18" width="0.09" height="0.17"/><rect class="map-wall" x="6.17" y="1.18" width="0.96" height="0.17"/><rect class="map-wall" x="3.90" y="6.11" width="0.15" height="0.11"/><rect class="map-wall" x="4.84" y="6.11" width="0.19" height="0.11"/><rect class="map-wall" x="5.84" y="6.11" width="0.26" height="0.11"/><rect class="map-wall" x="6.94" y="6.11" width="0.19" height="0.11"/><rect class="map-wall" x="0.83" y="5.84" width="0.51" height="0.11"/><rect class="map-wall" x="2.49" y="5.84" width="0.32" height="0.11"/><rect class="map-wall" x="3.77" y="5.84" width="0.25" height="0.11"/><rect class="map-wall" x="9.80" y="7.30" width="0.17" height="0.65"/><rect class="map-wall" x="9.80" y="6.52" width="0.17" height="0.09"/><rect class="map-wall" x="9.80" y="5.18" width="0.17" height="0.65"/><rect class="map-wall" x="7.28" y="5.18" width="1.86" height="0.17"/><rect class="map-wall" x="9.73" y="5.18" width="0.09" height="0.17"/><rect class="map-wall" x="7.28" y="7.79" width="0.97" height="0.17"/><rect class="map-wall" x="8.84" y="7.79" width="0.98" height="0.17"/><rect class="map-wall" x="3.73" y="4.31" width="0.96" height="0.17"/><rect class="map-wall" x="5.80" y="4.31" width="0.19" height="0.17"/><rect class="map-wall" x="3.73" y="5.08" width="2.26" height="0.11"/><rect class="map-wall" x="0.83" y="4.20" width="1.90" height="0.17"/><rect class="map-wall" x="2.56" y="5.54" width="0.17" height="0.31"/><rect class="map-wall" x="2.56" y="5.54" width="0.17" height="0.00"/><rect class="map-wall" x="2.56" y="4.36" width="0.17" height="1.18"/><rect class="map-wall" x="0.83" y="5.54" width="0.16" height="0.31"/><rect class="map-wall" x="0.83" y="5.54" width="0.16" height="0.00"/><rect class="map-wall" x="0.83" y="4.36" width="0.16" height="1.18"/><rect class="map-wall" x="3.25" y="7.30" width="0.34" height="1.00"/><rect class="map-wall" x="4.88" y="5.18" width="0.11" height="0.94"/><rect class="map-wall" x="5.88" y="5.18" width="0.12" height="0.94"/><rect class="map-wall" x="2.71" y="5.11" width="0.88" height="0.11"/><rect class="map-wall" x="3.90" y="5.18" width="0.11" height="0.67"/><rect class="map-wall" x="3.73" y="4.46" width="0.61" height="0.64"/><rect class="map-wall" x="5.88" y="4.46" width="0.12" height="0.64"/><rect class="map-wall" x="0.97" y="5.78" width="0.37" height="0.07"/><rect class="map-wall" x="3.90" y="5.94" width="0.11" height="0.18"/><rect class="map-wall" x="3.73" y="5.18" width="0.18" height="0.04"/><rect class="map-wall" x="2.49" y="5.78" width="0.08" height="0.07"/><rect class="map-wall" x="0.67" y="8.29" width="0.17" height="3.66"/><rect class="map-wall" x="0.67" y="6.96" width="0.17" height="1.33"/><rect class="map-wall" x="0.67" y="4.20" width="0.17" height="1.97"/><rect class="map-wall" x="0.67" y="4.01" width="0.17" height="0.19"/><rect class="map-wall" x="0.06" y="1.38" width="0.17" height="2.79"/><rect class="map-wall" x="3.25" y="8.29" width="0.11" height="2.25"/><rect class="map-wall" x="3.25" y="8.27" width="0.11" height="0.02"/><rect class="map-wall" x="3.25" y="7.30" width="0.11" height="0.89"/><rect class="map-wall" x="0.22" y="1.38" width="0.62" height="0.17"/><rect class="map-wall" x="0.88" y="0.72" width="0.17" height="0.62"/><rect class="map-wall" x="0.22" y="4.01" width="0.47" height="0.17"/><rect class="map-wall" x="3.91" y="1.18" width="0.17" height="0.01"/><rect class="map-wall" x="3.91" y="0.72" width="0.17" height="0.46"/><rect class="map-wall" x="0.67" y="1.18" width="0.17" height="0.22"/><rect class="map-wall" x="0.83" y="1.18" width="0.06" height="0.17"/><line class="map-glass" x1="4.23" y1="11.87" x2="6.65" y2="11.87"/><line class="map-glass" x1="7.21" y1="11.63" x2="7.21" y2="9.21"/><line class="map-glass" x1="7.21" y1="3.92" x2="7.21" y2="1.51"/><line class="map-glass" x1="9.89" y1="6.52" x2="9.89" y2="5.83"/><line class="map-glass" x1="9.89" y1="7.30" x2="9.89" y2="6.61"/><line class="map-glass" x1="8.25" y1="7.87" x2="8.84" y2="7.87"/><line class="map-glass" x1="9.14" y1="5.26" x2="9.73" y2="5.26"/><line class="map-glass" x1="5.48" y1="1.26" x2="6.17" y2="1.26"/><line class="map-glass" x1="4.70" y1="1.26" x2="5.39" y2="1.26"/><line class="map-glass" x1="0.76" y1="6.96" x2="0.76" y2="6.17"/><line class="map-glass" x1="3.66" y1="11.59" x2="3.66" y2="11.00"/><line class="map-glass" x1="3.66" y1="10.91" x2="3.66" y2="10.32"/><line class="map-door" x1="2.81" y1="5.89" x2="3.77" y2="5.89"/><line class="map-door" x1="4.05" y1="6.17" x2="4.84" y2="6.17"/><line class="map-door" x1="5.03" y1="6.17" x2="5.84" y2="6.17"/><line class="map-door" x1="4.70" y1="4.39" x2="5.80" y2="4.39"/><line class="map-door" x1="1.34" y1="5.89" x2="2.49" y2="5.89"/><rect class="map-fix" x="1.02" y="7.34" width="1.07" height="3.30"/><line class="map-fix" x1="1.02" y1="10.39" x2="2.08" y2="10.39"/><line class="map-fix" x1="1.02" y1="10.13" x2="2.08" y2="10.13"/><line class="map-fix" x1="1.02" y1="9.88" x2="2.08" y2="9.88"/><line class="map-fix" x1="1.02" y1="9.63" x2="2.08" y2="9.63"/><line class="map-fix" x1="1.02" y1="9.37" x2="2.08" y2="9.37"/><line class="map-fix" x1="1.02" y1="9.12" x2="2.08" y2="9.12"/><line class="map-fix" x1="1.02" y1="8.86" x2="2.08" y2="8.86"/><line class="map-fix" x1="1.02" y1="8.61" x2="2.08" y2="8.61"/><line class="map-fix" x1="1.02" y1="8.36" x2="2.08" y2="8.36"/><line class="map-fix" x1="1.02" y1="8.10" x2="2.08" y2="8.10"/><line class="map-fix" x1="1.02" y1="7.85" x2="2.08" y2="7.85"/><line class="map-fix" x1="1.02" y1="7.59" x2="2.08" y2="7.59"/><rect class="map-fix" x="3.77" y="1.98" width="2.03" height="1.47"/><rect class="map-fix" x="5.92" y="1.40" width="0.76" height="0.81"/><rect class="map-fix" x="3.78" y="8.33" width="0.38" height="1.63"/><rect class="map-fix" x="4.83" y="8.99" width="0.61" height="0.91"/><rect class="map-fix" x="3.78" y="10.52" width="0.51" height="1.12"/><rect class="map-fix" x="4.04" y="10.97" width="0.46" height="0.51"/><rect class="map-fix" x="1.70" y="12.45" width="1.83" height="0.76"/><rect class="map-fix" x="1.78" y="12.04" width="1.68" height="0.36"/><rect class="map-fix" x="1.91" y="13.00" width="0.51" height="0.56"/><rect class="map-fix" x="2.82" y="13.00" width="0.51" height="0.56"/><rect class="map-fix" x="8.97" y="10.21" width="0.81" height="0.71"/><rect class="map-fix" x="8.97" y="8.18" width="0.81" height="0.71"/><rect class="map-fix" x="7.34" y="4.36" width="1.98" height="0.76"/><rect class="map-fix" x="8.31" y="3.51" width="1.02" height="0.46"/><rect class="map-fix" x="7.29" y="7.25" width="2.51" height="0.53"/><rect class="map-fix" x="5.19" y="5.25" width="0.58" height="0.72"/><rect class="map-fix" x="4.34" y="4.78" width="1.54" height="0.30"/><text class="map-label" x="2.59" y="6.30">Hall</text><text class="map-label" x="5.33" y="2.95">Bedroom 4</text><text class="map-label" x="5.89" y="8.61">Family room</text><text class="map-label" x="8.86" y="6.20">Bath 3</text><text class="map-label" x="6.40" y="13.87">Front deck</text><text class="map-label" x="9.19" y="10.92">Deck</text><text class="map-label" x="8.91" y="2.51">Rear deck</text></g><g class="map-dots"><g class="map-dot-wrap" data-index="81" role="button" tabindex="0" aria-label="Top floor stair top"><g transform="translate(1.524 6.706) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="82" role="button" tabindex="0" aria-label="Top floor hall 1"><g transform="translate(3.531 6.731) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="83" role="button" tabindex="0" aria-label="Top floor hall 2"><g transform="translate(5.258 6.756) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="84" role="button" tabindex="0" aria-label="Top floor hall 3"><g transform="translate(6.579 6.756) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="85" role="button" tabindex="0" aria-label="Bedroom 4, doorway"><g transform="translate(6.553 4.775) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="86" role="button" tabindex="0" aria-label="Bedroom 4, foot of the bed"><g transform="translate(6.426 3.175) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="87" role="button" tabindex="0" aria-label="Bedroom 4, in bed"><g transform="translate(4.303 3.137) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="88" role="button" tabindex="0" aria-label="Bath 3, by the vanity"><g transform="translate(8.545 6.782) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="89" role="button" tabindex="0" aria-label="Bath 3, by the windows"><g transform="translate(9.398 6.858) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="90" role="button" tabindex="0" aria-label="Family room 1"><g transform="translate(4.699 8.077) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="91" role="button" tabindex="0" aria-label="Family room 2"><g transform="translate(4.801 10.554) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="92" role="button" tabindex="0" aria-label="Family room 3"><g transform="translate(5.893 11.379) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="93" role="button" tabindex="0" aria-label="Family room sofa"><g transform="translate(5.799 9.195) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="94" role="button" tabindex="0" aria-label="Front deck 1"><g transform="translate(6.375 13.081) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="95" role="button" tabindex="0" aria-label="Front deck 2"><g transform="translate(8.763 12.446) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="96" role="button" tabindex="0" aria-label="Front deck 3"><g transform="translate(4.496 13.462) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="97" role="button" tabindex="0" aria-label="East deck"><g transform="translate(8.611 9.500) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="98" role="button" tabindex="0" aria-label="Rear deck 1"><g transform="translate(8.357 1.829) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="99" role="button" tabindex="0" aria-label="Rear deck 2"><g transform="translate(8.357 2.997) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g><g class="map-dot-wrap" data-index="100" role="button" tabindex="0" aria-label="Rear deck sofa"><g transform="translate(8.153 4.689) scale(0.568)"><circle class="map-dot-hit" r="0.95"/><circle class="map-dot" r="0.400"/></g></g></g></g><g id="wedgeGroup"><path class="map-wedge" d="M 0 0 L -0.65 -1.55 A 1.68 1.68 0 0 1 0.65 -1.55 Z" transform="scale(0.568)"/></g></svg>
   </div>
   <div id="mapTooltip" class="map-tooltip" role="tooltip" aria-hidden="true"></div>
 </section>
@@ -1946,7 +2095,7 @@ function textureSlot(unit,location) {
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   for (const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])
     gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([18,19,18,255]));
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([245,249,251,255]));
   gl.uniform1i(location,unit-gl.TEXTURE0);
   return tex;
 }
@@ -3296,7 +3445,7 @@ rooms.forEach(rg => {
   roomContainer.appendChild(sec);
 });
 
-// The small pictures load while Rooms is open and nobody waits for a view (the gold bar). Until then unfinished ones are
+// The small pictures load while Rooms is open and nobody waits for a view (the loading bar). Until then unfinished ones are
 // stopped, so the chosen view has the line for itself.
 const thumbs = roomContainer.querySelectorAll('.vp-thumb');
 // Only pictures scrolled into view are asked for.
@@ -3530,12 +3679,12 @@ resize();
   const isTouch = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && Math.min(innerWidth, innerHeight) < 600);
 
   const DEMO = {
-    drag: '<svg viewBox="0 0 160 92" aria-hidden="true"><rect width="160" height="92" rx="8" fill="#1e2220"/><path d="M36 42H124L160 92H0z" fill="#322d26"/><path d="M44 34h72M44 34l8-6M44 34l8 6M116 34l-8-6M116 34l-8 6" stroke="#e5b967" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g class="d-look"><circle class="fg" cx="80" cy="60" r="9"/></g></svg>',
-    pinch: '<svg viewBox="0 0 160 92" aria-hidden="true"><rect width="160" height="92" rx="8" fill="#1e2220"/><rect class="tp p-box" x="48" y="20" width="64" height="52" rx="6" fill="rgba(229,185,103,0.12)" stroke="#e5b967" stroke-width="2" stroke-dasharray="5 3"/><g class="p-f1"><circle class="fg" cx="68" cy="54" r="8"/></g><g class="p-f2"><circle class="fg" cx="92" cy="38" r="8"/></g></svg>',
-    spot: '<svg viewBox="0 0 160 92" aria-hidden="true"><rect width="160" height="92" rx="8" fill="#1e2220"/><path d="M36 38H124L160 92H0z" fill="#322d26"/><circle class="tp s-pulse" cx="80" cy="64" r="15" fill="none" stroke="#e5b967" stroke-width="2"/><circle cx="80" cy="64" r="11" fill="rgba(18,20,19,0.78)" stroke="#f4f1eb" stroke-width="2"/><circle cx="80" cy="64" r="3.5" fill="#f4f1eb"/><g class="s-tap"><circle class="fg" cx="84" cy="68" r="8"/></g></svg>',
-    rooms: '<svg viewBox="0 0 160 92" aria-hidden="true"><rect width="160" height="92" rx="8" fill="#1e2220"/><rect x="42" y="10" width="76" height="24" rx="12" fill="rgba(22,24,23,0.92)" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/><rect x="52" y="17" width="4" height="4" fill="#f4f1eb"/><rect x="58" y="17" width="4" height="4" fill="#f4f1eb"/><rect x="52" y="23" width="4" height="4" fill="#f4f1eb"/><rect x="58" y="23" width="4" height="4" fill="#f4f1eb"/><text x="69" y="26" fill="#f4f1eb" font-size="11" font-weight="600" font-family="system-ui,sans-serif">Rooms</text><g class="r-menu"><rect x="34" y="40" width="92" height="44" rx="8" fill="rgba(22,24,23,0.95)" stroke="rgba(255,255,255,0.2)" stroke-width="1.2"/><rect x="42" y="47" width="76" height="12" rx="4" fill="rgba(255,255,255,0.1)"/><rect class="r-hi" x="42" y="64" width="76" height="12" rx="4" fill="#e5b967"/></g><g class="r-tap"><circle class="fg" cx="74" cy="24" r="7.5"/></g></svg>',
-    mouse: '<div class="mscene"><div class="mouse"><svg viewBox="0 0 40 60" aria-hidden="true"><rect x="3" y="3" width="34" height="54" rx="17" fill="#1e211f" stroke="#e5b967" stroke-width="3"/><path d="M20 4v20M3 24h34" stroke="#e5b967" stroke-width="2.5" fill="none"/><rect class="mwheel" x="17" y="9" width="6" height="10" rx="3" fill="#e5b967"/></svg></div><div class="cone"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 34L10 6a38 38 0 0 1 40 0z" fill="rgba(229,185,103,0.28)" stroke="#e5b967" stroke-width="2"/><circle cx="30" cy="40" r="8" fill="#e5b967"/><circle cx="30" cy="40" r="3" fill="#121312"/></svg></div></div>',
-    clickspot: '<svg viewBox="0 0 160 92" aria-hidden="true"><rect width="160" height="92" rx="8" fill="#1e2220"/><path d="M36 38H124L160 92H0z" fill="#322d26"/><circle class="tp s-pulse" cx="76" cy="60" r="16" fill="none" stroke="#e5b967" stroke-width="2"/><circle cx="76" cy="60" r="12" fill="rgba(18,20,19,0.78)" stroke="#f4f1eb" stroke-width="2"/><circle cx="76" cy="60" r="4" fill="#f4f1eb"/><g class="s-tap"><path d="M80 62l13 5-5.5 2.5L85 75z" fill="#f4f1eb" stroke="#121312" stroke-width="1.2" stroke-linejoin="round"/></g></svg>',
+    drag: '<svg viewBox="0 0 160 92" aria-hidden="true"><rect width="160" height="92" rx="8" fill="var(--surface-alt)"/><path d="M36 42H124L160 92H0z" fill="var(--oak-light)"/><path d="M44 34h72M44 34l8-6M44 34l8 6M116 34l-8-6M116 34l-8 6" stroke="var(--action)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g class="d-look"><circle class="fg" cx="80" cy="60" r="9"/></g></svg>',
+    pinch: '<svg viewBox="0 0 160 92" aria-hidden="true"><rect width="160" height="92" rx="8" fill="var(--surface-alt)"/><rect class="tp p-box" x="48" y="20" width="64" height="52" rx="6" fill="var(--accent-soft)" stroke="var(--action)" stroke-width="2" stroke-dasharray="5 3"/><g class="p-f1"><circle class="fg" cx="68" cy="54" r="8"/></g><g class="p-f2"><circle class="fg" cx="92" cy="38" r="8"/></g></svg>',
+    spot: '<svg viewBox="0 0 160 92" aria-hidden="true"><rect width="160" height="92" rx="8" fill="var(--surface-alt)"/><path d="M36 38H124L160 92H0z" fill="var(--oak-light)"/><circle class="tp s-pulse" cx="80" cy="64" r="15" fill="none" stroke="var(--action)" stroke-width="2"/><circle cx="80" cy="64" r="11" fill="var(--highlight)" stroke="var(--text)" stroke-width="2"/><circle cx="80" cy="64" r="3.5" fill="var(--text)"/><g class="s-tap"><circle class="fg" cx="84" cy="68" r="8"/></g></svg>',
+    rooms: '<svg viewBox="0 0 160 92" aria-hidden="true"><rect width="160" height="92" rx="8" fill="var(--surface-alt)"/><rect x="42" y="10" width="76" height="24" rx="12" fill="var(--white)" stroke="var(--button-edge)" stroke-width="1.5"/><rect x="52" y="17" width="4" height="4" fill="var(--text)"/><rect x="58" y="17" width="4" height="4" fill="var(--text)"/><rect x="52" y="23" width="4" height="4" fill="var(--text)"/><rect x="58" y="23" width="4" height="4" fill="var(--text)"/><text x="69" y="26" fill="var(--text)" font-size="11" font-weight="600" font-family="system-ui,sans-serif">Rooms</text><g class="r-menu"><rect x="34" y="40" width="92" height="44" rx="8" fill="var(--white)" stroke="var(--button-edge)" stroke-width="1.2"/><rect x="42" y="47" width="76" height="12" rx="4" fill="var(--surface-alt)"/><rect class="r-hi" x="42" y="64" width="76" height="12" rx="4" fill="var(--action)"/></g><g class="r-tap"><circle class="fg" cx="113" cy="33" r="5.5"/></g></svg>',
+    mouse: '<div class="mscene"><div class="mouse"><svg viewBox="0 0 40 60" aria-hidden="true"><rect x="3" y="3" width="34" height="54" rx="17" fill="var(--white)" stroke="var(--action)" stroke-width="3"/><path d="M20 4v20M3 24h34" stroke="var(--action)" stroke-width="2.5" fill="none"/><rect class="mwheel" x="17" y="9" width="6" height="10" rx="3" fill="var(--action)"/></svg></div><div class="cone"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 34L10 6a38 38 0 0 1 40 0z" fill="var(--highlight)" stroke="var(--action)" stroke-width="2"/><circle cx="30" cy="40" r="8" fill="var(--action)"/><circle cx="30" cy="40" r="3" fill="var(--white)"/></svg></div></div>',
+    clickspot: '<svg viewBox="0 0 160 92" aria-hidden="true"><rect width="160" height="92" rx="8" fill="var(--surface-alt)"/><path d="M36 38H124L160 92H0z" fill="var(--oak-light)"/><circle class="tp s-pulse" cx="76" cy="60" r="16" fill="none" stroke="var(--action)" stroke-width="2"/><circle cx="76" cy="60" r="12" fill="var(--highlight)" stroke="var(--text)" stroke-width="2"/><circle cx="76" cy="60" r="4" fill="var(--text)"/><g class="s-tap"><path d="M80 62l13 5-5.5 2.5L85 75z" fill="var(--text)" stroke="var(--white)" stroke-width="1.2" stroke-linejoin="round"/></g></svg>',
     arrows: '<div class="kbd"><div class="keys"><span class="key ku" aria-hidden="true">&#8593;</span><span class="key kl" aria-hidden="true">&#8592;</span><span class="key kd" aria-hidden="true">&#8595;</span><span class="key kr" aria-hidden="true">&#8594;</span></div><div class="arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 9h-4.5v9h-5v-9H5z"/></svg></div></div>'
   };
 

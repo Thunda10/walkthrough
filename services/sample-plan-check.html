@@ -12,16 +12,23 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <title>Moved | Already Made Studio</title>
-<meta name="theme-color" content="#121312">
+<meta name="theme-color" content="#f5f9fb">
+<link rel="stylesheet" href="/assets/theme.css">
 <style>
-:root { color-scheme: dark; }
-body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; background: #121312; color: #f4f1eb; font: 1.0625rem/1.53 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-a { display: inline-flex; align-items: center; min-height: 44px; color: #e5b967; text-underline-offset: 0.2em; }
-a:hover { color: #ecc67e; }
-a:focus-visible { outline: 2px solid #e5b967; outline-offset: 0; box-shadow: 0 0 0 4px #121312; border-radius: 8px; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; background: var(--bg); color: var(--text); font: 1.0625rem/1.53 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { display: inline-flex; align-items: center; min-height: 44px; color: var(--action); text-underline-offset: 0.2em; }
+a:hover { color: var(--action-hover); }
+a:focus-visible { outline: 2px solid var(--action); outline-offset: 0; box-shadow: 0 0 0 4px var(--bg); border-radius: 8px; }
+@media (max-width: 40em) {
+  p span { display: block; position: relative; margin-top: 0.75rem; padding: 0.625rem 0; }
+  p span a { display: inline; }
+  p span a::after { content: ""; position: absolute; inset: 0; border-radius: 8px; }
+  body p span a:focus-visible { outline: none !important; box-shadow: none !important; }
+  p span a:focus-visible::after { outline: 3px solid var(--action-hover); outline-offset: 2px; box-shadow: 0 0 0 2px var(--white), 0 0 0 7px var(--highlight); }
+}
 </style>
 </head>
 <body>
-<p>This page has moved. <a href="../work/plan-check.html">Continue to the shore house drawing check</a>.</p>
+<p>This page has moved. <span><a href="../work/plan-check.html">Continue to the shore house drawing check</a>.</span></p>
 </body>
 </html>

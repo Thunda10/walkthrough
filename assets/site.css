@@ -1,20 +1,6 @@
 /* Shared site styles */
 
 :root {
-  color-scheme: dark;
-  --bg: #121312;
-  --surface: #1c1d1b;
-  --surface-alt: #171816;
-  --surface-hover: #242623;
-  --hairline: rgba(255, 255, 255, 0.10);
-  --hairline-strong: rgba(255, 255, 255, 0.20);
-  --text: #f4f1eb;
-  --text-dim: #b8b3a7;
-  --accent: #e5b967;
-  --accent-hover: #ecc67e;
-  --accent-soft: rgba(229, 185, 103, 0.22);
-  --mat: #f4f1eb;
-  --mat-ink: #121312;
   --radius: 8px;
 
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -39,13 +25,11 @@ body {
 img { display: block; max-width: 100%; height: auto; }
 figure { margin: 0; }
 a { color: var(--accent); text-decoration: none; }
-/* deslop-ignore-next-line 09: real link underline on hover */
 a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 .plan-also a,
 .doc-section .note a,
 .lb-orig,
 .site-footer a {
-  /* deslop-ignore-next-line 09: real link underline */
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
@@ -58,6 +42,13 @@ a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.sr-only:focus {
+  position: fixed; top: 8px; left: 8px; z-index: 51;
+  width: auto; height: auto; clip: auto; overflow: visible;
+  margin: 0; padding: 8px 16px; border-radius: var(--radius);
+  color: var(--action); background: var(--surface);
 }
 
 .wrap { max-width: calc(var(--content) + 3rem); margin: 0 auto; padding: 0 1.5rem; }
@@ -593,7 +584,7 @@ figcaption {
   margin-top: 2rem;
 }
 
-/* Shared lightbox (solid dark, no blur) */
+/* Shared lightbox */
 dialog.lightbox {
   width: min(94vw, 73.75rem);
   max-width: 94vw;
@@ -606,7 +597,7 @@ dialog.lightbox {
   overflow: auto;
   overscroll-behavior: contain;
 }
-dialog.lightbox::backdrop { background: rgba(12, 13, 12, 0.92); }
+dialog.lightbox::backdrop { background: var(--surface-alt); }
 dialog.lightbox[open] { display: flex; flex-direction: column; gap: 0.875rem; }
 .lb-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
 .lb-count { font-size: 0.875rem; color: var(--text-dim); font-variant-numeric: tabular-nums; }
