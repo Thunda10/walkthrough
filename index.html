@@ -10,18 +10,18 @@
 <link rel="canonical" href="https://alreadymadestudio.com/">
 <meta property="og:title" content="Already Made Studio | 3D walkthroughs, 360 tours and renders">
 <meta property="og:description" content="Portfolio of 3D walkthroughs, 360 tours, renders and drawing checks built from architectural plans. See it already made, before it's built.">
-<meta property="og:image" content="https://alreadymadestudio.com/images/shore-kitchen-1600.jpg">
+<meta property="og:image" content="https://alreadymadestudio.com/images/shore-living-room-1600.jpg">
 <meta property="og:image:width" content="1600">
 <meta property="og:image:height" content="900">
-<meta property="og:image:alt" content="Shore house kitchen with light oak cabinets, a stone island and five cream stools">
+<meta property="og:image:alt" content="Shore house living room with a white board ceiling, a blue pillow and an oak kitchen">
 <meta property="og:url" content="https://alreadymadestudio.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Already Made Studio">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Already Made Studio | 3D walkthroughs, 360 tours and renders">
 <meta name="twitter:description" content="Portfolio of 3D walkthroughs, 360 tours, renders and drawing checks built from architectural plans. See it already made, before it's built.">
-<meta name="twitter:image" content="https://alreadymadestudio.com/images/shore-kitchen-1600.jpg">
-<meta name="twitter:image:alt" content="Shore house kitchen with light oak cabinets, a stone island and five cream stools">
+<meta name="twitter:image" content="https://alreadymadestudio.com/images/shore-living-room-1600.jpg">
+<meta name="twitter:image:alt" content="Shore house living room with a white board ceiling, a blue pillow and an oak kitchen">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
@@ -36,7 +36,7 @@ try {
     const ink = document.head.ink = new Image();
     ink.crossOrigin = "anonymous";
     ink.fetchPriority = "high";
-    ink.src = matchMedia("(max-width:36em)").matches ? "/images/blueprint-phone.webp" : "/images/blueprint.webp?v=2";
+    ink.src = matchMedia("(max-width:36em)").matches ? "/images/blueprint-living-phone.webp" : "/images/blueprint-living.webp";
   }
 } catch {}
 </script>
@@ -206,7 +206,7 @@ try {
           const photo = document.querySelector(".hero-shot img").decode();
           photo.catch(boot.stop);
           const images = [ink.decode()];
-          const cards = "/images/blueprint-phone.webp";
+          const cards = "/images/blueprint-living-phone.webp";
           if (!ink.src.endsWith(cards) && sheet.querySelector(".work-media").getBoundingClientRect().top < h) {
             const extra = new Image();
             extra.crossOrigin = "anonymous";
@@ -253,8 +253,8 @@ try {
     <div class="wrap">
       <h1>Photoreal renders and 360 tours from your plans</h1>
       <p class="section-intro">See it <span class="am">already made</span>, before it's built.</p>
-      <a class="hero-shot" href="/tours/shore-house/?spot=kitchen-1&amp;yaw=38&amp;pitch=-7">
-        <img src="images/shore-kitchen-2400.jpg" srcset="images/shore-kitchen-1600.jpg 1600w, images/shore-kitchen-2400.jpg 2400w" sizes="(min-width: 1028px) 980px, (min-width: 441px) calc(100vw - 48px), calc(100vw - 32px)" width="2400" height="1350" alt="Shore house kitchen with light oak cabinets, a stone island and five cream stools" decoding="async" fetchpriority="high">
+      <a class="hero-shot" href="/tours/shore-house/?spot=living-2&amp;yaw=-9&amp;pitch=-8">
+        <img src="images/shore-living-room-2400.jpg" srcset="images/shore-living-room-1600.jpg 1600w, images/shore-living-room-2400.jpg 2400w" sizes="(min-width: 1028px) 980px, (min-width: 441px) calc(100vw - 48px), calc(100vw - 32px)" width="2400" height="1350" alt="Shore house living room with a white board ceiling, a blue pillow and an oak kitchen" decoding="async" fetchpriority="high">
         <span class="hero-label">Open the 360 tour</span>
       </a>
       <div class="buttons hero-cta">
