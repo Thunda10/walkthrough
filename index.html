@@ -10,23 +10,36 @@
 <link rel="canonical" href="https://alreadymadestudio.com/">
 <meta property="og:title" content="Already Made Studio | 3D walkthroughs, 360 tours and renders">
 <meta property="og:description" content="Portfolio of 3D walkthroughs, 360 tours, renders and drawing checks built from architectural plans. See it already made, before it's built.">
-<meta property="og:image" content="https://alreadymadestudio.com/images/shore-living-1600.jpg">
+<meta property="og:image" content="https://alreadymadestudio.com/images/shore-kitchen-1600.jpg">
 <meta property="og:image:width" content="1600">
 <meta property="og:image:height" content="900">
-<meta property="og:image:alt" content="Shore house living room with a white board ceiling, blue cushions and an oak kitchen">
+<meta property="og:image:alt" content="Shore house kitchen with light oak cabinets, a stone island and five cream stools">
 <meta property="og:url" content="https://alreadymadestudio.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Already Made Studio">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Already Made Studio | 3D walkthroughs, 360 tours and renders">
 <meta name="twitter:description" content="Portfolio of 3D walkthroughs, 360 tours, renders and drawing checks built from architectural plans. See it already made, before it's built.">
-<meta name="twitter:image" content="https://alreadymadestudio.com/images/shore-living-1600.jpg">
-<meta name="twitter:image:alt" content="Shore house living room with a white board ceiling, blue cushions and an oak kitchen">
+<meta name="twitter:image" content="https://alreadymadestudio.com/images/shore-kitchen-1600.jpg">
+<meta name="twitter:image:alt" content="Shore house kitchen with light oak cabinets, a stone island and five cream stools">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
+<script>
+try {
+  if (!location.hash && !scrollY && !matchMedia("print, (prefers-reduced-motion: reduce)").matches &&
+      performance.getEntriesByType("navigation")[0].type != "back_forward" && !localStorage.getItem("studioIntro")) {
+    localStorage.setItem("studioIntroCheck","1");
+    localStorage.removeItem("studioIntroCheck");
+    const ink = document.head.ink = new Image();
+    ink.crossOrigin = "anonymous";
+    ink.fetchPriority = "high";
+    ink.src = matchMedia("(max-width:36em)").matches ? "/images/blueprint-phone.webp" : "/images/blueprint.webp";
+  }
+} catch {}
+</script>
 <link rel="stylesheet" href="assets/site.css">
 <script type="application/ld+json">
 {
@@ -56,6 +69,62 @@
 }
 </script>
 <link rel="stylesheet" href="/assets/theme.css">
+<script>
+{
+  const ink = document.head.ink;
+  delete document.head.ink;
+  if (ink) {
+    const boot = document.createElement("script"), paper = document.createElement("style");
+    const events = new AbortController(), signal = events.signal;
+    boot.ink = ink;
+    boot.paper = paper;
+    boot.signal = signal;
+    const w = innerWidth, h = innerHeight;
+    boot.stop = e => {
+      if (signal.aborted || (e?.type == "resize" && w == innerWidth && h == innerHeight)) return;
+      events.abort();
+      clearTimeout(boot.timer);
+      clearTimeout(boot.blank);
+      const remove = () => {
+        boot.layer?.remove();
+        boot.remove();
+        if (!boot.layer && document.readyState != "complete" && !document.querySelector(".site-nav.js")) {
+          paper.sheet.deleteRule(0);
+          addEventListener("DOMContentLoaded", () => paper.remove(), {once:true});
+        } else paper.remove();
+      };
+      if (boot.layer && e && !/resize|pagehide|beforeprint/.test(e.type)) {
+        setTimeout(remove, Math.min(150,boot.end - performance.now()));
+        boot.layer.style.opacity = 0;
+      } else remove();
+    };
+    for (const type of "scroll wheel touchstart click keydown resize pagehide beforeprint hashchange".split(" "))
+      addEventListener(type, boot.stop, {capture:true, passive:true, signal});
+    boot.visible = new Promise(resolve => {
+      const begin = () => {
+        if (document.hidden || boot.end) return;
+        boot.end = performance.now() + 2190;
+        const check = () => {
+          if (signal.aborted || boot.layer) return;
+          const paint = performance.getEntriesByType("paint")[0];
+          if (paint) boot.blank = setTimeout(boot.stop, 445 + paint.startTime - performance.now());
+          else requestAnimationFrame(check);
+        };
+        check();
+        boot.timer = setTimeout(() => boot.stop(true), 830);
+        setTimeout(resolve, 400);
+      };
+      document.addEventListener("visibilitychange", begin, {signal});
+      begin();
+    });
+    boot.onerror = boot.stop;
+    boot.src = "/assets/intro.js";
+    boot.fetchPriority = "high";
+    paper.textContent = "@media screen{html::before{content:'';position:fixed;inset:0;background:var(--bg);z-index:99;pointer-events:none}}@media(max-width:44.9375em){.site-nav .links{display:none}.site-nav .menu{display:inline-flex}}";
+    document.head.append(paper, boot);
+  }
+}
+</script>
 </head>
 <body>
 <a class="sr-only" href="#content">Skip to content</a>
@@ -77,8 +146,8 @@
     <div class="wrap">
       <h1>Photoreal renders and 360 tours from your plans</h1>
       <p class="section-intro">See it <span class="am">already made</span>, before it's built.</p>
-      <a class="hero-shot" href="/tours/shore-house/?spot=living-2&amp;yaw=-9&amp;pitch=-8">
-        <img src="images/shore-living-2400.jpg" srcset="images/shore-living-1600.jpg 1600w, images/shore-living-2400.jpg 2400w" sizes="(min-width: 1028px) 980px, (min-width: 441px) calc(100vw - 48px), calc(100vw - 32px)" width="2400" height="1350" alt="Shore house living room with a white board ceiling, blue cushions and an oak kitchen" decoding="async" fetchpriority="high">
+      <a class="hero-shot" href="/tours/shore-house/?spot=kitchen-1&amp;yaw=38&amp;pitch=-7">
+        <img src="images/shore-kitchen-2400.jpg" srcset="images/shore-kitchen-1600.jpg 1600w, images/shore-kitchen-2400.jpg 2400w" sizes="(min-width: 1028px) 980px, (min-width: 441px) calc(100vw - 48px), calc(100vw - 32px)" width="2400" height="1350" alt="Shore house kitchen with light oak cabinets, a stone island and five cream stools" decoding="async" fetchpriority="high">
         <span class="hero-label">Open the 360 tour</span>
       </a>
       <div class="buttons hero-cta">
