@@ -36,7 +36,7 @@ try {
     const ink = document.head.ink = new Image();
     ink.crossOrigin = "anonymous";
     ink.fetchPriority = "high";
-    ink.src = matchMedia("(max-width:36em)").matches ? "/images/blueprint-phone.webp" : "/images/blueprint.webp";
+    ink.src = matchMedia("(max-width:36em)").matches ? "/images/blueprint-phone.webp" : "/images/blueprint.webp?v=2";
   }
 } catch {}
 </script>
@@ -76,20 +76,20 @@ try {
   if (ink) {
     const boot = document.createElement("script"), paper = document.createElement("style");
     const events = new AbortController(), signal = events.signal;
-    boot.ink = ink;
-    boot.paper = paper;
+    const menu = "@media(max-width:44.9375em){.site-nav:not(.js) .links{display:none}.site-nav:not(.js) .menu{display:inline-flex}}";
     boot.signal = signal;
     const w = innerWidth, h = innerHeight;
     boot.stop = e => {
       if (signal.aborted || (e?.type == "resize" && w == innerWidth && h == innerHeight)) return;
       events.abort();
       clearTimeout(boot.timer);
-      clearTimeout(boot.blank);
+      if (e?.type=="click" && e.target.closest(".site-nav:not(.js) .menu"))
+        addEventListener("DOMContentLoaded", () => e.target.click(), {once:true});
       const remove = () => {
         boot.layer?.remove();
         boot.remove();
-        if (!boot.layer && document.readyState != "complete" && !document.querySelector(".site-nav.js")) {
-          paper.sheet.deleteRule(0);
+        if (document.readyState != "complete" && !document.querySelector(".site-nav.js")) {
+          paper.textContent = menu;
           addEventListener("DOMContentLoaded", () => paper.remove(), {once:true});
         } else paper.remove();
       };
@@ -103,24 +103,131 @@ try {
     boot.visible = new Promise(resolve => {
       const begin = () => {
         if (document.hidden || boot.end) return;
-        boot.end = performance.now() + 2190;
-        const check = () => {
-          if (signal.aborted || boot.layer) return;
-          const paint = performance.getEntriesByType("paint")[0];
-          if (paint) boot.blank = setTimeout(boot.stop, 445 + paint.startTime - performance.now());
-          else requestAnimationFrame(check);
-        };
-        check();
-        boot.timer = setTimeout(() => boot.stop(true), 830);
-        setTimeout(resolve, 400);
+        boot.end = performance.now() + 2200;
+        boot.timer = setTimeout(() => boot.stop(true), 950);
+        resolve();
       };
       document.addEventListener("visibilitychange", begin, {signal});
       begin();
     });
     boot.onerror = boot.stop;
-    boot.src = "/assets/intro.js";
+    boot.src = "/assets/intro.js?v=2";
     boot.fetchPriority = "high";
-    paper.textContent = "@media screen{html::before{content:'';position:fixed;inset:0;background:var(--bg);z-index:99;pointer-events:none}}@media(max-width:44.9375em){.site-nav .links{display:none}.site-nav .menu{display:inline-flex}}";
+    paper.textContent = menu + "@media screen{html::before{content:'';position:fixed;inset:0;background:var(--bg);z-index:99;pointer-events:none}}";
+    boot.ready = new Promise(resolve => {
+      const observer = new MutationObserver(() => {
+        if (!document.getElementById("renders")) return;
+        observer.disconnect();
+        if (scrollY || location.hash) return boot.stop();
+        try {
+          const layer = boot.layer = document.createElement("div");
+          layer.id = "draft";
+          layer.inert = true;
+          layer.setAttribute("aria-hidden","true");
+          const roll = layer.appendChild(document.createElement("div"));
+          const sheet = roll.appendChild(document.createElement("div"));
+          roll.className = "roll";
+          sheet.className = "sheet";
+          const copy = document.createElement("template");
+          copy.innerHTML = [".site-nav",".hero","#tours"].map(q => document.querySelector(q).outerHTML).join("");
+          for (const node of copy.content.querySelectorAll("[id]")) node.removeAttribute("id");
+          for (const img of copy.content.querySelectorAll("img")) img.replaceWith(document.createElement("i"));
+          sheet.append(copy.content);
+          sheet.querySelector("header").classList.add("js");
+          paper.textContent = menu + `
+#draft {
+  --blue:color-mix(in srgb,var(--action) 76%,var(--highlight));
+  --rule:color-mix(in srgb,var(--highlight) 22%,transparent);
+  --arc:clamp(7px,1.2vw,22px);
+  --lead:calc(var(--arc) + 5px);
+  position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:99;
+  transition:opacity .15s;
+}
+#draft * {
+  color:var(--blue);border-color:var(--blue);background:none;
+  box-shadow:none;transition:none;pointer-events:none;
+}
+#draft .roll {
+  position:absolute;inset:calc(-1 * var(--lead)) 0 0;overflow:hidden;
+  border-radius:50% 50% 0 0 / var(--arc) var(--arc) 0 0;
+  --travel:calc(100% + 70px);
+}
+#draft .sheet {
+  position:absolute;inset:0;padding-top:var(--lead);overflow:hidden;
+  background:linear-gradient(90deg,var(--rule) 1px,transparent 1px) center top/24px 24px,
+    linear-gradient(var(--rule) 1px,transparent 1px) center top/24px 24px var(--bg);
+  --travel:calc(-100% - 70px);
+}
+#draft h1,#draft h2 {
+  color:transparent;-webkit-text-stroke:1px var(--action);
+}
+#draft h2 {-webkit-text-stroke-width:.75px}
+#draft :is(.menu,.contact-btn,.hero-label,.btn) {background:var(--bg)}
+@media(min-width:70.01em){
+  #draft .hero-shot::before {
+    inset:-6px auto -6px -40px;width:32px;opacity:.56;
+    background:linear-gradient(currentColor,currentColor) 8px center/1px 100% no-repeat,
+      linear-gradient(currentColor,currentColor) left 5px/100% 1px no-repeat,
+      linear-gradient(currentColor,currentColor) left bottom 5px/100% 1px no-repeat,
+      linear-gradient(135deg,transparent 45%,currentColor 46% 54%,transparent 55%) 3px top/11px 11px no-repeat,
+      linear-gradient(135deg,transparent 45%,currentColor 46% 54%,transparent 55%) 3px bottom/11px 11px no-repeat
+  }
+}
+#draft .hero-shot::after {
+  border:1px solid var(--blue);border-image:none;border-radius:5px;
+  inset:calc(var(--frame) - 1px);clip-path:none
+}
+#draft i {
+  display:block;width:100%;aspect-ratio:16/9;background:var(--action);
+  opacity:0;transition:opacity .1s;
+  mask:var(--picture) top left/100% auto no-repeat;
+}
+#draft.ink i {opacity:1}
+#draft .hero-shot i {clip-path:inset(8px round 4px)}
+#draft .work-media i {aspect-ratio:3/2;mask-image:var(--cards);mask-size:300% auto;mask-position:0 0}
+#draft .work-card:nth-child(2) i {mask-position:50% 0}
+#draft .work-card:nth-child(3) i {mask-position:100% 0}
+#draft .work-card:nth-child(4) i {mask-position:0 100%}
+#draft .work-card:nth-child(5) i {mask-position:50% 100%}
+@media(max-width:36em){
+  #draft .hero-shot i {clip-path:inset(3px round 3px);mask-size:300% auto;mask-position:100% 86.486%}
+  #draft .hero-shot::after {inset:3px 3px auto;width:auto;border-radius:3px}
+}
+@media print,(prefers-reduced-motion:reduce){#draft{display:none}}
+#draft.run .roll {
+  box-shadow:0 -1px 0 var(--surface),0 -4px 6px var(--highlight),
+    0 -12px 22px var(--highlight),0 -28px 45px var(--accent-soft);
+}
+#draft.run :is(.roll,.sheet) {animation:unroll var(--time) cubic-bezier(.32,.245,.67,.62) both}
+@keyframes unroll {to {transform:translateY(var(--travel))}}
+`;
+          layer.style.setProperty("--picture", 'url("' + ink.src + '")');
+          document.body.append(layer);
+          const photo = document.querySelector(".hero-shot img").decode();
+          photo.catch(boot.stop);
+          const images = [ink.decode()];
+          const cards = "/images/blueprint-phone.webp";
+          if (!ink.src.endsWith(cards) && sheet.querySelector(".work-media").getBoundingClientRect().top < h) {
+            const extra = new Image();
+            extra.crossOrigin = "anonymous";
+            extra.src = cards;
+            images.push(extra.decode());
+          }
+          if (images.length > 1 || ink.src.endsWith(cards))
+            layer.style.setProperty("--cards",'url("' + cards + '")');
+          Promise.all([...images,boot.visible]).then(() => {
+            requestAnimationFrame(() => {
+              if (signal.aborted) return;
+              layer.className = "ink";
+              const hold = Math.min(400,Math.max(220,boot.end - performance.now() - 1705));
+              setTimeout(() => resolve(photo),hold);
+            });
+          }).catch(boot.stop);
+        } catch { boot.stop() }
+      });
+      observer.observe(document,{childList:true,subtree:true});
+      signal.addEventListener("abort",() => observer.disconnect());
+    });
     document.head.append(paper, boot);
   }
 }
@@ -162,7 +269,7 @@ try {
       <div class="work-grid">
         <a class="work-card" href="tours/farmhouse/">
           <div class="work-media">
-            <img src="images/farmhouse-tour-card.jpg" width="1200" height="800" alt="Farmhouse dining room, breakfast nook and kitchen from the first floor 360 tour" loading="lazy" decoding="async">
+            <img src="images/farmhouse-tour-card.jpg" width="1200" height="800" alt="Farmhouse dining room, breakfast nook and kitchen from the first floor 360 tour" loading="lazy" decoding="async" fetchpriority="low">
           </div>
           <div class="work-body">
             <h3>Farmhouse</h3>
@@ -171,7 +278,7 @@ try {
         </a>
         <a class="work-card" href="tours/main-floor-living/">
           <div class="work-media">
-            <img src="images/main-floor-living-card.jpg" width="1200" height="800" alt="Long dining table and white sofa with the beach through the glass doors" loading="lazy" decoding="async">
+            <img src="images/main-floor-living-card.jpg" width="1200" height="800" alt="Long dining table and white sofa with the beach through the glass doors" loading="lazy" decoding="async" fetchpriority="low">
           </div>
           <div class="work-body">
             <h3>Main floor living</h3>
@@ -180,7 +287,7 @@ try {
         </a>
         <a class="work-card" href="tours/shore-house/">
           <div class="work-media">
-            <img src="images/shore-house-card.jpg" width="1200" height="800" alt="Light oak kitchen with a long stone island and cream stools" loading="lazy" decoding="async">
+            <img src="images/shore-house-card.jpg" width="1200" height="800" alt="Light oak kitchen with a long stone island and cream stools" loading="lazy" decoding="async" fetchpriority="low">
           </div>
           <div class="work-body">
             <h3>Shore house</h3>
@@ -189,7 +296,7 @@ try {
         </a>
         <a class="work-card" href="tour/">
           <div class="work-media">
-            <img src="images/bathroom.jpg" width="1800" height="1200" alt="Finished bathroom with light wood vanity, wavy mirror and glass shower" loading="lazy" decoding="async">
+            <img src="images/bathroom.jpg" width="1800" height="1200" alt="Finished bathroom with light wood vanity, wavy mirror and glass shower" loading="lazy" decoding="async" fetchpriority="low">
           </div>
           <div class="work-body">
             <h3>Modern bathroom</h3>
@@ -198,7 +305,7 @@ try {
         </a>
         <a class="work-card" href="tours/evopod-living/">
           <div class="work-media">
-            <img src="images/evopod-living-card.jpg" width="1200" height="800" alt="Knotty pine room with a kitchen counter, open shelves and a round window at the far end" loading="lazy" decoding="async">
+            <img src="images/evopod-living-card.jpg" width="1200" height="800" alt="Knotty pine room with a kitchen counter, open shelves and a round window at the far end" loading="lazy" decoding="async" fetchpriority="low">
           </div>
           <div class="work-body">
             <h3>Small living space</h3>
@@ -215,42 +322,42 @@ try {
       <div class="gallery-grid">
         <a class="gallery-tile" href="samples/#farmhouse-exterior">
           <div class="gallery-media">
-            <img src="images/samples/farmhouse-front-card.jpg" width="1200" height="800" alt="White farmhouse with a metal roof, front porch and attached garage" loading="lazy" decoding="async">
+            <img src="images/samples/farmhouse-front-card.jpg" width="1200" height="800" alt="White farmhouse with a metal roof, front porch and attached garage" loading="lazy" decoding="async" fetchpriority="low">
           </div>
           <h3>Farmhouse exterior</h3>
           <p>Front and rear views, day and dusk.</p>
         </a>
         <a class="gallery-tile" href="samples/#farmhouse-exterior">
           <div class="gallery-media">
-            <img src="images/samples/farmhouse-pool-1200.jpg" width="1200" height="800" alt="Pool with a rock waterfall, raised spa, lounge chairs and umbrella" loading="lazy" decoding="async">
+            <img src="images/samples/farmhouse-pool-1200.jpg" width="1200" height="800" alt="Pool with a rock waterfall, raised spa, lounge chairs and umbrella" loading="lazy" decoding="async" fetchpriority="low">
             <span class="view360-badge" aria-hidden="true">360</span>
           </div>
           <h3>Pool and spa</h3>
         </a>
         <a class="gallery-tile" href="samples/#kitchen-finishes">
           <div class="gallery-media">
-            <img src="images/samples/farmhouse-kitchen-finish-b-card.jpg" width="1200" height="800" alt="Kitchen with green lower cabinets, oak upper cabinets and a brass hood" loading="lazy" decoding="async">
+            <img src="images/samples/farmhouse-kitchen-finish-b-card.jpg" width="1200" height="800" alt="Kitchen with green lower cabinets, oak upper cabinets and a brass hood" loading="lazy" decoding="async" fetchpriority="low">
           </div>
           <h3>Kitchen finish options</h3>
           <p>Two finishes.</p>
         </a>
         <a class="gallery-tile" href="samples/#farmhouse-interiors">
           <div class="gallery-media">
-            <img src="images/samples/farmhouse-living-card.jpg" width="1200" height="800" alt="Farmhouse living room with a dark leather sofa, coffee table and armchair" loading="lazy" decoding="async">
+            <img src="images/samples/farmhouse-living-card.jpg" width="1200" height="800" alt="Farmhouse living room with a dark leather sofa, coffee table and armchair" loading="lazy" decoding="async" fetchpriority="low">
           </div>
           <h3>Farmhouse interiors</h3>
           <p>Living room, kitchen, dining room, bedroom and bath.</p>
         </a>
         <a class="gallery-tile" href="samples/#dental-office">
           <div class="gallery-media">
-            <img src="images/samples/dental-front-entry-card.jpg" width="1200" height="800" alt="Dental office exterior with a covered front entry" loading="lazy" decoding="async">
+            <img src="images/samples/dental-front-entry-card.jpg" width="1200" height="800" alt="Dental office exterior with a covered front entry" loading="lazy" decoding="async" fetchpriority="low">
           </div>
           <h3>Dental office</h3>
           <p>Entry, aerial, waiting room, operatory and 3D floor plan.</p>
         </a>
         <a class="gallery-tile" href="samples/#apartment">
           <div class="gallery-media">
-            <img src="images/samples/apartment-living-card.jpg" width="1200" height="800" alt="Apartment living room with a light sofa, leather armchair and balcony doors" loading="lazy" decoding="async">
+            <img src="images/samples/apartment-living-card.jpg" width="1200" height="800" alt="Apartment living room with a light sofa, leather armchair and balcony doors" loading="lazy" decoding="async" fetchpriority="low">
           </div>
           <h3>Two-bedroom apartment</h3>
           <p>Six furnished rooms plus top and angled 3D floor plans.</p>
@@ -269,7 +376,7 @@ try {
       <div class="work-grid">
         <a class="work-card" href="house1/">
           <div class="work-media">
-            <img src="images/shore-house-model.jpg" width="1200" height="800" alt="Exterior 3D model of the three-story shore house" loading="lazy" decoding="async">
+            <img src="images/shore-house-model.jpg" width="1200" height="800" alt="Exterior 3D model of the three-story shore house" loading="lazy" decoding="async" fetchpriority="low">
           </div>
           <div class="work-body">
             <h3>Three-story shore house</h3>
@@ -278,7 +385,7 @@ try {
         </a>
         <a class="work-card" href="house2/">
           <div class="work-media">
-            <img src="images/farmhouse-model.jpg" width="1200" height="800" alt="Exterior 3D model of the farmhouse" loading="lazy" decoding="async">
+            <img src="images/farmhouse-model.jpg" width="1200" height="800" alt="Exterior 3D model of the farmhouse" loading="lazy" decoding="async" fetchpriority="low">
           </div>
           <div class="work-body">
             <h3>Farmhouse</h3>
@@ -295,7 +402,7 @@ try {
       <p class="section-intro">Sheet discrepancies logged while modeling.</p>
       <a class="work-card featured" href="work/plan-check.html">
         <div class="work-media mat">
-          <img src="images/elevation.jpg" width="1280" height="769" alt="Front elevation and building section of the three-story shore house" loading="lazy" decoding="async">
+          <img src="images/elevation.jpg" width="1280" height="769" alt="Front elevation and building section of the three-story shore house" loading="lazy" decoding="async" fetchpriority="low">
         </div>
         <div class="work-body">
           <h3>Shore house drawing check</h3>
@@ -375,6 +482,6 @@ try {
 
 <link rel="stylesheet" href="assets/view%20in%20360.css">
 <script src="assets/nav.js" defer></script>
-<script src="assets/view%20in%20360.js" defer></script>
+<script src="assets/view%20in%20360.js" defer fetchpriority="low"></script>
 </body>
 </html>
