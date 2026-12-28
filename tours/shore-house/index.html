@@ -3122,7 +3122,13 @@ function cover() {
 }
 function covered(panel) {
   const front=cover();
-  return !!front && front!==panel;
+  return !!front && front!==panel && !(front==='menuPanel' && panel==='mapPanel' && mapBeside());
+}
+// The docked map stays usable while the Rooms list does not lie over it.
+function mapBeside() {
+  if (!(settings.dockedMap && innerWidth>=720)) return false;
+  const [r,p]=['menuPanel','mapPanel'].map(id=>document.getElementById(id).getBoundingClientRect());
+  return p.left>=r.right || p.right<=r.left || p.top>=r.bottom || p.bottom<=r.top;
 }
 const sceneControls=document.querySelectorAll('#strip,nav.bottom,#menuPanel,#mapPanel,#toggleMenu,#toggleMap,#lightSwitch');
 function syncNavigation() {
@@ -3137,10 +3143,10 @@ function syncNavigation() {
           const p=panel.getBoundingClientRect();
           return p.left<r.right && p.right>r.left && p.top<r.bottom && p.bottom>r.top;
         });
-    } else el.inert=!!front && (toggle ? front==='dialog' : el.id!==front);
+    } else el.inert=!!front && (toggle ? front==='dialog' : covered(el.id));
   }
   // Opening a panel completes the selected stop so Back can return to it.
-  if (front && sceneLoaded && transitioning && !pendingMove?.force && pendingMove?.panel!==front) {
+  if (front && sceneLoaded && transitioning && !pendingMove?.force && covered(pendingMove?.panel)) {
     finishMove();
   }
   if (sceneLoaded) layout();
