@@ -972,6 +972,27 @@ body:has(#choice:not([hidden])) #credit {bottom:calc(10px + env(safe-area-inset-
   </div>
 </header>
 
+<style>
+#viewOptions {position:fixed;top:64px;left:14px;z-index:9;pointer-events:none}
+#viewOptions.full {visibility:hidden}
+.clear-view #viewOptions {display:none}
+#viewOptions label {
+  position:absolute;box-sizing:border-box;min-height:32px;padding:0 11px 0 9px;display:flex;align-items:center;gap:6px;
+  border:1px solid var(--button-edge);border-radius:16px;background:var(--tour-button);color:var(--action-hover);
+  box-shadow:var(--shadow);font:500 12px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;
+  cursor:pointer;pointer-events:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none
+}
+#viewOptions label:hover {background:var(--surface-hover);border-color:var(--action)}
+#viewOptions label:has(:checked) {background:var(--highlight);color:var(--text);border-color:var(--action)}
+#viewOptions input {width:16px;height:16px;margin:0;flex:none;accent-color:var(--action);cursor:inherit}
+#viewOptions label:has(:focus-visible) {outline:3px solid var(--action-hover);outline-offset:2px;box-shadow:0 0 0 2px var(--white),0 0 0 7px var(--highlight)}
+#viewOptions label:has(:focus-visible) input {outline:none;box-shadow:none}
+</style>
+<div id="viewOptions" role="group" aria-label="View options" class="full">
+  <label><input type="checkbox" id="widePov" autocomplete="off">Wide POV</label>
+  <label><input type="checkbox" id="fasterLooking" autocomplete="off">Faster looking</label>
+</div>
+
 <div class="site-pills"><a class="home-pill" href="https://alreadymadestudio.com/">Home</a><a class="home-pill" href="https://alreadymadestudio.com/#contact">Send me your plans</a></div>
 
 <div id="hotspots" aria-label="Scene navigation hotspots"></div>
@@ -1062,6 +1083,7 @@ let zoom = 1;
 
 const RAD = Math.PI / 180;
 const SMAX = 0.5;
+let wideView = false, lookRate = 1;
 let projS = 0, projRc = 1;
 function projR(t, s) { return (1 + s) * Math.sin(t) / (s + Math.cos(t)); }
 function invR(r, s) {
@@ -1070,18 +1092,18 @@ function invR(r, s) {
   const c = (-k * s + Math.sqrt(Math.max(dc, 0))) / (k + 1);
   return Math.acos(Math.max(-1, Math.min(1, c)));
 }
-function blendS(D) { return SMAX * Math.max(0, Math.min(1, (D - 75) / 35)); }
+function blendS(D) { return (wideView ? 0.6 : SMAX) * Math.max(0, Math.min(1, (D - 75) / 35)); }
 function viewFor(D, a) {
   const s = blendS(D), r = projR(D / 2 * RAD, s), n = Math.hypot(a, 1);
   return { s: s, rc: r, h: 2 * invR(r * a / n, s) / RAD, v: 2 * invR(r / n, s) / RAD };
 }
 function setFov() {
   const a = window.innerWidth / Math.max(1, window.innerHeight);
-  let lo = 20, hi = 150;
+  let lo = 20, hi = wideView ? 170 : 150;
   for (let i = 0; i < 40; i++) {
     const m = (lo + hi) / 2, o = viewFor(m, a);
     const longSide = Math.max(o.h, o.v), shortSide = Math.min(o.h, o.v);
-    if (longSide <= 100 && shortSide <= 75) lo = m; else hi = m;
+    if (longSide <= (wideView ? 120 : 100) && shortSide <= (wideView ? 105 : 75)) lo = m; else hi = m;
   }
   const D = 2 * Math.atan(Math.tan(lo * RAD / 2) * zoom) / RAD;
   const o = viewFor(D, a);
@@ -1661,7 +1683,7 @@ function installViewControls() {
     drag.x = e.clientX;
     drag.y = e.clientY;
 
-    const k = fov * Math.PI / 180 / Math.max(1, window.innerHeight);
+    const k = fov * Math.PI / 180 / Math.max(1, window.innerHeight) * lookRate;
     yaw -= dx * k;
     pitch = Math.max(-89 * Math.PI / 180, Math.min(89 * Math.PI / 180, pitch + dy * k));
     draw();
@@ -2067,9 +2089,150 @@ function covered(panel) {
   return !!front && front!==panel;
 }
 const sceneControls=document.querySelectorAll('#strip,nav.bottom,#menuPanel,#mapPanel,#toggleMenu,#toggleMap,#lightSwitch');
+// Two view options. They keep their state between spots, looks and floors.
+const viewOptions=document.getElementById('viewOptions');
+// What they may not cover, their sizes, where each one sits, and the spot that place was chosen for.
+let optionRoom=null, optionPlace=null, optionSpot=-1, optionHold=null, optionHover=false;
+viewOptions.addEventListener('change',e=>{
+  wideView=document.getElementById('widePov').checked;
+  lookRate=document.getElementById('fasterLooking').checked ? 2 : 1;
+  // They stay under the finger for a second press, then make room again.
+  optionHold={until:performance.now()+700,yaw,pitch};
+  setTimeout(fitOptions,720);
+  setFov();
+  draw();
+  // After a press the walking keys work again. With the keyboard the focus stays here.
+  if (!covered() && !e.target.matches(':focus-visible')) canvas.focus({preventScroll:true});
+});
+viewOptions.addEventListener('pointerover',e=>{ optionHover=e.pointerType==='mouse'; });
+viewOptions.addEventListener('pointerout',()=>{ optionHover=false;requestAnimationFrame(fitOptions); });
+// Only reads the page. The navigation is laid out as if the two options were not there.
+function readControls() {
+  const size=[...viewOptions.children].map(l=>[l.offsetWidth,l.offsetHeight]);
+  if (!size[0][0]) return;
+  const box=q=>document.querySelector(q).getBoundingClientRect();
+  // Under an open panel the insets cannot be read. The last ones hold until the window changes.
+  const seen=inset.getBoundingClientRect(), actions=box('.top-actions'), title=box('.heading-wrap,.top h1');
+  const w=innerWidth, h=innerHeight, fixed=[];
+  const safe=seen.width ? {left:seen.left,right:Math.min(seen.right,w),top:seen.top,bottom:Math.min(seen.bottom,h)} :
+    optionRoom?.w===w && optionRoom.h===h ? optionRoom.safe : {left:0,right:w,top:0,bottom:h};
+  for (const el of document.querySelectorAll('.top-actions,.heading-wrap,.top h1,.site-pills a,#lightSwitch,#strip,nav.bottom,#menuPanel,#mapPanel,#duskTip,#credit,#lap')) {
+    const b=el.getBoundingClientRect();
+    if (!b.width || !b.height || getComputedStyle(el).visibility==='hidden') continue;
+    // The tip slides in. Its final place counts.
+    const tip=el.id==='duskTip', top=tip ? el.offsetTop-25 : b.top, bottom=tip ? el.offsetTop+el.offsetHeight : b.bottom;
+    fixed.push({left:b.left-6,right:b.right+6,top:Math.floor(top)-6,bottom:Math.ceil(bottom)+6});
+  }
+  const room={size,fixed,w,h,safe,
+    // On the narrowest phones the buttons above may reach past the edge.
+    start:title.left,edge:Math.min(actions.right,w-14),y:Math.ceil(actions.bottom)+6,middle:(actions.top+actions.bottom)/2};
+  if (JSON.stringify(room)===JSON.stringify(optionRoom)) return;
+  optionRoom=room;optionPlace=null;
+}
+// Buttons, arrows and rings as the layout has just set them, then the places where a ring may show its name.
+function optionMarks() {
+  const marks=[], names=[];
+  if (root.hidden) return [marks,names];
+  const add=(list,x,y,a,up,down)=>list.push({left:x-a-3,right:x+a+3,top:y-up-3,bottom:y+down+3});
+  const at=b=>[parseFloat(b.style.left),parseFloat(b.style.top)];
+  const r=MOVE.touch/2;
+  for (const b of root.querySelectorAll('.action')) if (!b.hidden)
+    add(marks,...at(b),parseFloat(b.style.getPropertyValue('--width'))/2 || (b===previous ? 36 : 52),r,r);
+  for (const e of [...entries,...distant]) {
+    if (e.arrow && !e.arrow.hidden) {
+      const c=e.arrow.classList, half=parseFloat(e.arrow.style.getPropertyValue('--width'))/2, side=c.contains('left') || c.contains('right');
+      add(marks,...at(e.arrow),side ? half : r,r,r);
+      if (!side) add(c.contains('named') ? marks : names,...at(e.arrow),half,36,0);
+    }
+    if (e.ring && !e.ring.hidden) {
+      add(marks,...e.at,r,r,r);
+      add(names,...e.at,(textWidth(e.link.label)+18)/2,(e.size ?? MOVE.ring)/2+27,0);
+    }
+  }
+  return [marks,names];
+}
+const optionHit=(p,list)=>p.some(a=>list.some(t=>a.x<t.right && a.x+a.w>t.left && a.y<t.bottom && a.y+a.h>t.top));
+// The cheapest free place: a row in the top right corner, then lower, stacked, in the left corner, split around a button, last anywhere.
+function findOptions(taken,pills,tight=0) {
+  const {h,safe,start,edge,y:home,middle}=optionRoom;
+  const rim=6-tight, left=safe.left+rim, right=safe.right-rim, top=safe.top+rim, bottom=safe.bottom-rim;
+  const gap=rim, [a,b]=pills, wide=Math.max(...pills.map(p=>p[0])), high=Math.max(...pills.map(p=>p[1]));
+  let best=null, least=Infinity;
+  const offer=(cost,make)=>{ if (cost<least) { least=cost;best=make(); } };
+  const scan=(height,visit)=>{
+    const lines=new Set([home,Math.round(middle-height/2),top]);
+    for (const t of taken) { lines.add(Math.ceil(t.bottom));lines.add(Math.floor(t.top)-height); }
+    for (const y of lines) {
+      if (y<top || y+height>bottom) continue;
+      const cost=y<home ? 60 : y-home+(y+height>h/2 ? 400 : 0);
+      if (cost>=least) continue;
+      const free=[];
+      let x=left;
+      for (const t of taken.filter(t=>t.top<y+height && t.bottom>y).sort((p,q)=>p.left-q.left)) {
+        if (t.left>x) free.push([x,t.left]);
+        x=Math.max(x,t.right);
+      }
+      if (x<right) free.push([x,right]);
+      visit(y,cost,free);
+    }
+  };
+  // The best x in the free parts of one line: against the right edge, else the left one, else as far right as it goes.
+  const across=(free,width,use)=>{
+    for (const [from,to] of free) {
+      const x=Math.max(from,Math.min(to,Math.max(edge,start+width))-width), first=Math.max(from,start);
+      if (x+width<=to) use(x,(Math.max(0,edge-width-x))*.2);
+      if (first+width<=to) use(first,first===start ? 40 : (edge-width-first)*.2);
+    }
+  };
+  if (!b) {
+    scan(high,(y,cost,free)=>across(free,wide,(x,c)=>offer(cost+c,()=>[{x,y,w:a[0],h:a[1]}])));
+    return [best,least];
+  }
+  scan(high,(y,cost,free)=>{
+    across(free,a[0]+gap+b[0],(x,c)=>offer(cost+c,()=>[{x,y,w:a[0],h:a[1]},{x:x+a[0]+gap,y,w:b[0],h:b[1]}]));
+    const one=free.find(([p,q])=>Math.max(p,start)+a[0]<=q), two=free.findLast(([p,q])=>Math.min(q,edge)-b[0]>=p);
+    if (one && two && one[0]<two[0]) offer(cost+70,()=>[{x:Math.max(one[0],start),y,w:a[0],h:a[1]},{x:Math.min(two[1],edge)-b[0],y,w:b[0],h:b[1]}]);
+  });
+  scan(a[1]+gap+b[1],(y,cost,free)=>across(free,wide,(x,c)=>offer(cost+c+30,()=>
+    [{x:x+wide-a[0],y,w:a[0],h:a[1]},{x:x+wide-b[0],y:y+a[1]+gap,w:b[0],h:b[1]}])));
+  if (best) return [best,least];
+  // No room side by side or stacked: each one for itself.
+  const [first]=findOptions(taken,[a],tight);
+  if (!first) return [null,Infinity];
+  const {x,y}=first[0], [second]=findOptions([...taken,{left:x-gap,right:x+a[0]+gap,top:y-gap,bottom:y+a[1]+gap}],[b],tight);
+  return second ? [[...first,...second],2000] : [null,Infinity];
+}
+// Runs after each layout. A place that is still free is kept, so the two do not wander while the view turns.
+function fitOptions() {
+  if (!optionRoom) return;
+  const {fixed,size}=optionRoom, [marks,names]=optionMarks();
+  const still=optionHold && optionHold.yaw===yaw && optionHold.pitch===pitch && (optionHover || performance.now()<optionHold.until);
+  if (optionPlace && (still || optionSpot===active && !optionHit(optionPlace,marks))) return;
+  optionSpot=active;
+  let [place,cost]=findOptions([...fixed,...marks,...names],size);
+  if (!place || cost>60) {
+    const [other,otherCost]=findOptions([...fixed,...marks],size);
+    if (other && otherCost+60<cost) place=other;
+  }
+  // Panels can leave only narrow gaps. Then they sit closer to their neighbors.
+  if (!place) [place]=findOptions([...fixed.map(t=>({left:t.left+4,right:t.right-4,top:t.top+4,bottom:t.bottom-4})),...marks],size,4);
+  optionPlace=place;
+  viewOptions.classList.toggle('full',!place);
+  if (!place) return;
+  const x=Math.min(...place.map(p=>p.x)), y=Math.min(...place.map(p=>p.y));
+  viewOptions.style.left=x+'px';viewOptions.style.top=y+'px';
+  viewOptions.style.width=Math.max(...place.map(p=>p.x+p.w))-x+'px';
+  viewOptions.style.height=Math.max(...place.map(p=>p.y+p.h))-y+'px';
+  place.forEach((p,i)=>{ const s=viewOptions.children[i].style;s.left=p.x-x+'px';s.top=p.y-y+'px'; });
+}
+// The title grows and shrinks with the name of the spot.
+const optionEdges=new ResizeObserver(()=>{ readControls();fitOptions(); });
+for (const el of document.querySelectorAll('.top-actions,.heading-wrap,.top h1')) optionEdges.observe(el);
 function syncNavigation() {
   const front=cover();
   if (front) clearViewGesture();
+  viewOptions.inert=front==='dialog';
+  readControls();
   for (const el of sceneControls) {
     const toggle=el.id==='toggleMenu' || el.id==='toggleMap';
     el.inert=!!front && (toggle ? front==='dialog' : el.id!==front);
@@ -2079,6 +2242,7 @@ function syncNavigation() {
     finishMove();
   }
   if (sceneLoaded) layout();
+  fitOptions();
 }
 root.style.setProperty('--touch',MOVE.touch+'px');
 function layout() {
@@ -2233,6 +2397,7 @@ function layout() {
   }
   for (const e of far) setRing(e,e.size/2+2);
   hover();
+  fitOptions();
 }
 const obstacles=new ResizeObserver(syncNavigation);
 const changes=new MutationObserver(syncNavigation);
