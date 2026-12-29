@@ -29,11 +29,31 @@
 <link rel="manifest" href="/site.webmanifest">
 <script>
 try {
-  if (!location.hash && !scrollY && !matchMedia("print, (prefers-reduced-motion: reduce)").matches &&
-      performance.getEntriesByType("navigation")[0].type != "back_forward" && !localStorage.getItem("studioIntro")) {
-    localStorage.setItem("studioIntroCheck","1");
-    localStorage.removeItem("studioIntroCheck");
+  const again = new URLSearchParams(location.search).get("intro") === "again";
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  if (again && reduced.matches && !location.hash && performance.getEntriesByType("navigation")[0]?.type !== "back_forward") {
+    const tell = () => {
+      if (document.hidden || document.prerendering) return;
+      document.removeEventListener("visibilitychange",tell);
+      const note = document.createElement("div");
+      note.setAttribute("role","status");
+      note.style.cssText = "position:fixed;inset:auto 0 0;z-index:100;background:var(--bg);color:var(--text);padding:8px 8px calc(8px + env(safe-area-inset-bottom));text-align:center;font-size:min(14px,2.85vw);letter-spacing:normal;pointer-events:none";
+      note.textContent = "Animation is off because Reduce Motion is on in this phone's settings.";
+      document.body.append(note);
+      setTimeout(() => note.remove(),4000);
+    };
+    document.addEventListener("DOMContentLoaded",() => {
+      document.addEventListener("visibilitychange",tell);
+      tell();
+    },{once:true});
+  } else if (!location.hash && !scrollY && !reduced.matches && !matchMedia("print").matches &&
+      performance.getEntriesByType("navigation")[0]?.type != "back_forward" && (again || !localStorage.getItem("studioIntro"))) {
+    if (!again) {
+      localStorage.setItem("studioIntroCheck","1");
+      localStorage.removeItem("studioIntroCheck");
+    }
     const ink = document.head.ink = new Image();
+    ink.again = again;
     ink.crossOrigin = "anonymous";
     ink.fetchPriority = "high";
     ink.src = matchMedia("(max-width:36em)").matches ? "/images/blueprint-living-phone.webp" : "/images/blueprint-living.webp";
@@ -78,9 +98,13 @@ try {
     const events = new AbortController(), signal = events.signal;
     const menu = "@media(max-width:44.9375em){.site-nav:not(.js) .links{display:none}.site-nav:not(.js) .menu{display:inline-flex}}";
     boot.signal = signal;
-    const w = innerWidth, h = innerHeight;
+    boot.again = ink.again;
+    const h = innerHeight, y = scrollY;
+    let w = innerWidth;
     boot.stop = e => {
-      if (signal.aborted || (e?.type == "resize" && w == innerWidth && h == innerHeight)) return;
+      if (signal.aborted || (e?.type === "resize" && (!boot.start || w === innerWidth)) ||
+          (e?.type === "scroll" && scrollY === y) ||
+          (e?.type === "touchstart" && (!boot.start || performance.now() - boot.start < 120))) return;
       events.abort();
       clearTimeout(boot.timer);
       if (e?.type=="click" && e.target.closest(".site-nav:not(.js) .menu"))
@@ -100,18 +124,24 @@ try {
     };
     for (const type of "scroll wheel touchstart click keydown resize pagehide beforeprint hashchange".split(" "))
       addEventListener(type, boot.stop, {capture:true, passive:true, signal});
-    boot.visible = new Promise(resolve => {
-      const begin = () => {
-        if (document.hidden || boot.end) return;
-        boot.end = performance.now() + 2200;
-        boot.timer = setTimeout(() => boot.stop(true), 950);
-        resolve();
-      };
-      document.addEventListener("visibilitychange", begin, {signal});
-      begin();
-    });
+    const begin = () => {
+      if (document.hidden || document.prerendering) {
+        if (boot.layer?.classList.contains("run")) return boot.stop();
+        clearTimeout(boot.timer);
+        boot.start = boot.end = 0;
+      } else if (!boot.start) {
+        w = innerWidth;
+        boot.start = performance.now();
+        boot.end = boot.start + 2200;
+        boot.timer = setTimeout(() => boot.stop(true), 1550);
+        boot.draw?.();
+      }
+    };
+    document.addEventListener("visibilitychange",begin,{signal});
+    document.addEventListener("prerenderingchange",begin,{signal});
+    begin();
     boot.onerror = boot.stop;
-    boot.src = "/assets/intro.js?v=2";
+    boot.src = "/assets/intro.js?v=3";
     boot.fetchPriority = "high";
     paper.textContent = menu + "@media screen{html::before{content:'';position:fixed;inset:0;background:var(--bg);z-index:99;pointer-events:none}}";
     boot.ready = new Promise(resolve => {
@@ -140,7 +170,7 @@ try {
   --rule:color-mix(in srgb,var(--highlight) 22%,transparent);
   --arc:clamp(7px,1.2vw,22px);
   --lead:calc(var(--arc) + 5px);
-  position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:99;
+  position:fixed;inset:0 0 -160px;overflow:hidden;pointer-events:none;z-index:99;
   transition:opacity .15s;
 }
 #draft * {
@@ -150,13 +180,13 @@ try {
 #draft .roll {
   position:absolute;inset:calc(-1 * var(--lead)) 0 0;overflow:hidden;
   border-radius:50% 50% 0 0 / var(--arc) var(--arc) 0 0;
-  --travel:calc(100% + 70px);
+  --travel:calc(var(--distance) + var(--lead));
 }
 #draft .sheet {
   position:absolute;inset:0;padding-top:var(--lead);overflow:hidden;
   background:linear-gradient(90deg,var(--rule) 1px,transparent 1px) center top/24px 24px,
     linear-gradient(var(--rule) 1px,transparent 1px) center top/24px 24px var(--bg);
-  --travel:calc(-100% - 70px);
+  --travel:calc(-1 * (var(--distance) + var(--lead)));
 }
 #draft h1,#draft h2 {
   color:transparent;-webkit-text-stroke:1px var(--action);
@@ -215,13 +245,20 @@ try {
           }
           if (images.length > 1 || ink.src.endsWith(cards))
             layer.style.setProperty("--cards",'url("' + cards + '")');
-          Promise.all([...images,boot.visible]).then(() => {
-            requestAnimationFrame(() => {
-              if (signal.aborted) return;
-              layer.className = "ink";
-              const hold = Math.min(400,Math.max(220,boot.end - performance.now() - 1705));
-              setTimeout(() => resolve(photo),hold);
-            });
+          Promise.all(images).then(() => {
+            boot.draw = () => {
+              if (!boot.start || signal.aborted) return;
+              const start = boot.start;
+              requestAnimationFrame(() => {
+                if (signal.aborted || start !== boot.start) return;
+                layer.className = "ink";
+                const hold = Math.min(400,Math.max(220,boot.end - performance.now() - 1705));
+                setTimeout(() => {
+                  if (start === boot.start) resolve(photo);
+                },hold);
+              });
+            };
+            boot.draw();
           }).catch(boot.stop);
         } catch { boot.stop() }
       });

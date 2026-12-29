@@ -3071,20 +3071,86 @@ if (isNarrow()) {
 
 installViewControls();
 
-const fsBtn = document.getElementById('fullscreen');
-fsBtn.addEventListener('click', () => {
-  try {
-    if (!document.fullscreenElement) {
-      if (document.documentElement.requestFullscreen) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      }
-    } else {
-      if (document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
-      }
+(() => {
+  const doc = document, page = doc.documentElement, button = doc.getElementById('fullscreen');
+  const request = page.requestFullscreen || page.webkitRequestFullscreen;
+  const exit = doc.exitFullscreen || doc.webkitExitFullscreen;
+  let native = typeof request === 'function' &&
+    (page.requestFullscreen ? doc.fullscreenEnabled : doc.webkitFullscreenEnabled) !== false;
+  let clear = false, pending = false;
+  const icon = button.innerHTML;
+  const style = doc.createElement('style');
+  style.textContent = `
+    .clear-view header {visibility:hidden}
+    .clear-view #fullscreen {visibility:visible;pointer-events:auto;background:var(--tour-button)!important;
+      color:var(--text);border-color:var(--button-edge);box-shadow:var(--shadow)}
+    #fullscreen[data-view] {min-width:44px;min-height:44px;flex-shrink:0}
+    .clear-view :is(.site-pills,#menuPanel,#mapPanel,#mapTooltip,#stick,#joystick,body > #lightSwitch,
+      #strip,nav.bottom,.ov,#help,#lap,#duskTip,#loadingBar,#loading,.floorCaption,.hotspot-label),
+    .clear-view #hotspots :is(.mv span,.mv small,.action:not([data-to])) {display:none!important}
+    .clear-view #hotspots :is(.direction.left,.direction.right,.level) {
+      width:var(--touch);min-width:44px;justify-content:center;padding:0}
+    .clear-view #hotspots .action[data-to]:not(.level) {font-size:0;width:var(--touch)}
+    .clear-view #hotspots .action[data-to]:not(.level)::after {
+      content:"";width:10px;height:10px;border:solid currentColor;border-width:3px 3px 0 0;transform:translateY(3px) rotate(-45deg)}
+    .clear-view #credit {bottom:calc(10px + env(safe-area-inset-bottom))!important}
+  `;
+  doc.head.append(style);
+  const turn = face, startView = preset;
+  face = link => clear ? follow(link) : turn(link);
+  preset = i => clear && sceneLoaded ? null : startView(i);
+  function label() {
+    button.dataset.view = clear ? 'show' : 'hide';
+    button.title = clear ? 'Show buttons' : 'Hide buttons';
+    button.setAttribute('aria-label',button.title);
+    button.innerHTML = clear ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></svg>' : icon;
+  }
+  const help = doc.getElementById('help');
+  if (help) new MutationObserver(() => {
+    if (clear && help.classList.contains('show')) doc.getElementById('helpOk').click();
+  }).observe(help,{attributes:true,attributeFilter:['class']});
+  function toggle() {
+    if (!clear) {
+      stopFacing();
+      for (const el of doc.querySelectorAll('.ov:not([hidden]) [data-close],#help.show #helpOk,#closeMenu,#closeMap')) el.click();
+      if (typeof closeDuskTip === 'function') closeDuskTip();
     }
-  } catch (err) {}
-});
+    clear = !clear;
+    doc.body.classList.toggle('clear-view',clear);
+    label();
+    button.focus({preventScroll:true});
+    syncNavigation();
+    draw();
+  }
+  function fallback() {
+    if (!pending) return;
+    pending = native = false;
+    toggle();
+  }
+  function changed() { pending = false; }
+  if (!native) label();
+  for (const event of ['fullscreenerror','webkitfullscreenerror']) doc.addEventListener(event,fallback,true);
+  for (const event of ['fullscreenchange','webkitfullscreenchange']) doc.addEventListener(event,changed);
+  button.addEventListener('click', async () => {
+    if (!native) return toggle();
+    if (pending) return;
+    if ((doc.fullscreenElement || doc.webkitFullscreenElement) && !button.matches('.full')) {
+      try { await exit.call(doc); } catch {}
+      return;
+    }
+    pending = true;
+    try {
+      const result = request.call(page);
+      if (result?.then) {
+        await result;
+        changed();
+      } else setTimeout(() => {
+        if (!doc.fullscreenElement && !doc.webkitFullscreenElement) fallback();
+        else changed();
+      },1000);
+    } catch { fallback(); }
+  });
+})();
 
 function jumpTo(idx, panel = 'mapPanel') {
   navigateToScene(idx, null, { panel });
