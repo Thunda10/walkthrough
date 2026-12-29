@@ -10,7 +10,7 @@
 <link rel="canonical" href="https://alreadymadestudio.com/">
 <meta property="og:title" content="Already Made Studio | 3D walkthroughs, 360 tours and renders">
 <meta property="og:description" content="Portfolio of 3D walkthroughs, 360 tours, renders and drawing checks built from architectural plans. See it already made, before it's built.">
-<meta property="og:image" content="https://alreadymadestudio.com/images/shore-living-room-1600.jpg">
+<meta property="og:image" content="https://alreadymadestudio.com/images/shore-living-room-resting-1600.jpg">
 <meta property="og:image:width" content="1600">
 <meta property="og:image:height" content="900">
 <meta property="og:image:alt" content="Shore house living room with a white board ceiling, a blue pillow and an oak kitchen">
@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Already Made Studio | 3D walkthroughs, 360 tours and renders">
 <meta name="twitter:description" content="Portfolio of 3D walkthroughs, 360 tours, renders and drawing checks built from architectural plans. See it already made, before it's built.">
-<meta name="twitter:image" content="https://alreadymadestudio.com/images/shore-living-room-1600.jpg">
+<meta name="twitter:image" content="https://alreadymadestudio.com/images/shore-living-room-resting-1600.jpg">
 <meta name="twitter:image:alt" content="Shore house living room with a white board ceiling, a blue pillow and an oak kitchen">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -56,7 +56,7 @@ try {
     ink.again = again;
     ink.crossOrigin = "anonymous";
     ink.fetchPriority = "high";
-    ink.src = matchMedia("(max-width:36em)").matches ? "/images/blueprint-living-phone.webp" : "/images/blueprint-living.webp";
+    ink.src = matchMedia("(max-width:36em)").matches ? "/images/blueprint-living-resting-phone.webp" : "/images/blueprint-living-resting.webp";
   }
 } catch {}
 </script>
@@ -91,87 +91,116 @@ try {
 <link rel="stylesheet" href="/assets/theme.css">
 <script>
 {
+  function playIntro(layer, again, stop) {
+    try {
+      if (document.hidden || scrollY || location.hash ||
+          matchMedia("(prefers-reduced-motion: reduce)").matches ||
+          (!again && localStorage.getItem("studioIntro"))) return stop();
+      const height = matchMedia("(pointer: coarse)").matches ? Math.max(innerHeight + 60,screen.height) : innerHeight;
+      layer.style.setProperty("--distance",height + 70 + "px");
+      layer.style.setProperty("--time","1650ms");
+      if (!again) localStorage.setItem("studioIntro","1");
+      layer.querySelector(".roll").onanimationend = stop;
+      layer.classList.add("run");
+    } catch { stop() }
+  }
+
   const ink = document.head.ink;
   delete document.head.ink;
   if (ink) {
-    const boot = document.createElement("script"), paper = document.createElement("style");
+    const paper = document.createElement("style");
     const events = new AbortController(), signal = events.signal;
     const menu = "@media(max-width:44.9375em){.site-nav:not(.js) .links{display:none}.site-nav:not(.js) .menu{display:inline-flex}}";
-    boot.signal = signal;
-    boot.again = ink.again;
-    const h = innerHeight, y = scrollY;
-    let w = innerWidth;
-    boot.stop = e => {
-      if (signal.aborted || (e?.type === "resize" && (!boot.start || w === innerWidth)) ||
-          (e?.type === "scroll" && scrollY === y) ||
-          (e?.type === "touchstart" && (!boot.start || performance.now() - boot.start < 120))) return;
+    const y = scrollY;
+    let w = innerWidth, layer, timer, frame, hold, waiting = false, drawn = false;
+    const observer = new MutationObserver(build);
+    function stop(e) {
+      if (signal.aborted || (e?.type === "resize" && w === innerWidth) ||
+          (e?.type === "scroll" && scrollY === y)) return;
       events.abort();
-      clearTimeout(boot.timer);
-      if (e?.type=="click" && e.target.closest(".site-nav:not(.js) .menu"))
-        addEventListener("DOMContentLoaded", () => e.target.click(), {once:true});
-      const remove = () => {
-        boot.layer?.remove();
-        boot.remove();
-        if (document.readyState != "complete" && !document.querySelector(".site-nav.js")) {
-          paper.textContent = menu;
-          addEventListener("DOMContentLoaded", () => paper.remove(), {once:true});
-        } else paper.remove();
-      };
-      if (boot.layer && e && !/resize|pagehide|beforeprint/.test(e.type)) {
-        setTimeout(remove, Math.min(150,boot.end - performance.now()));
-        boot.layer.style.opacity = 0;
-      } else remove();
-    };
+      observer.disconnect();
+      clearTimeout(timer);
+      clearTimeout(hold);
+      cancelAnimationFrame(frame);
+      layer?.remove();
+      if (document.querySelector(".site-nav.js") || document.readyState === "complete") paper.remove();
+      else paper.textContent = menu;
+    }
     for (const type of "scroll wheel touchstart click keydown resize pagehide beforeprint hashchange".split(" "))
-      addEventListener(type, boot.stop, {capture:true, passive:true, signal});
-    const begin = () => {
-      if (document.hidden || document.prerendering) {
-        if (boot.layer?.classList.contains("run")) return boot.stop();
-        clearTimeout(boot.timer);
-        boot.start = boot.end = 0;
-      } else if (!boot.start) {
-        w = innerWidth;
-        boot.start = performance.now();
-        boot.end = boot.start + 2200;
-        boot.timer = setTimeout(() => boot.stop(true), 1550);
-        boot.draw?.();
-      }
+      addEventListener(type,stop,{capture:true,passive:true,signal});
+    // A tap may precede the deferred navigation script.
+    const earlyMenu = e => {
+      if (e.target.closest?.(".site-nav:not(.js) .menu"))
+        addEventListener("DOMContentLoaded",() => e.target.click(),{once:true});
     };
+    addEventListener("click",earlyMenu,true);
+    addEventListener("DOMContentLoaded",() => {
+      removeEventListener("click",earlyMenu,true);
+      if (signal.aborted) paper.remove();
+    },{once:true});
+
+    function reveal() {
+      if (!waiting || signal.aborted) return;
+      waiting = false;
+      clearTimeout(timer);
+      // Bound both the still drawing and the moving paper, even without animationend.
+      timer = setTimeout(stop,2180);
+      if (drawn) {
+        layer.className = "ink";
+        hold = setTimeout(() => playIntro(layer,ink.again,stop),220);
+      } else playIntro(layer,ink.again,stop);
+    }
+    function begin() {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+      if (document.hidden || document.prerendering) {
+        if (layer?.className) return stop();
+        waiting = false;
+      } else if (!layer) {
+        // Never cover a partial document while waiting for the markup.
+        timer = setTimeout(stop,1500);
+      } else {
+        w = innerWidth;
+        frame = requestAnimationFrame(() => {
+          waiting = true;
+          if (drawn) reveal();
+          else timer = setTimeout(reveal,3950);
+        });
+      }
+    }
     document.addEventListener("visibilitychange",begin,{signal});
     document.addEventListener("prerenderingchange",begin,{signal});
+    paper.textContent = menu;
+    document.head.append(paper);
+    observer.observe(document,{childList:true,subtree:true});
     begin();
-    boot.onerror = boot.stop;
-    boot.src = "/assets/intro.js?v=3";
-    boot.fetchPriority = "high";
-    paper.textContent = menu + "@media screen{html::before{content:'';position:fixed;inset:0;background:var(--bg);z-index:99;pointer-events:none}}";
-    boot.ready = new Promise(resolve => {
-      const observer = new MutationObserver(() => {
-        if (!document.getElementById("renders")) return;
-        observer.disconnect();
-        if (scrollY || location.hash) return boot.stop();
-        try {
-          const layer = boot.layer = document.createElement("div");
-          layer.id = "draft";
-          layer.inert = true;
-          layer.setAttribute("aria-hidden","true");
-          const roll = layer.appendChild(document.createElement("div"));
-          const sheet = roll.appendChild(document.createElement("div"));
-          roll.className = "roll";
-          sheet.className = "sheet";
-          const copy = document.createElement("template");
-          copy.innerHTML = [".site-nav",".hero","#tours"].map(q => document.querySelector(q).outerHTML).join("");
-          for (const node of copy.content.querySelectorAll("[id]")) node.removeAttribute("id");
-          for (const img of copy.content.querySelectorAll("img")) img.replaceWith(document.createElement("i"));
-          sheet.append(copy.content);
-          sheet.querySelector("header").classList.add("js");
-          paper.textContent = menu + `
+
+    function build() {
+      if (!document.getElementById("renders")) return;
+      observer.disconnect();
+      if (scrollY || location.hash) return stop();
+      try {
+        layer = document.createElement("div");
+        layer.id = "draft";
+        layer.inert = true;
+        layer.setAttribute("aria-hidden","true");
+        const roll = layer.appendChild(document.createElement("div"));
+        const sheet = roll.appendChild(document.createElement("div"));
+        roll.className = "roll";
+        sheet.className = "sheet";
+        const copy = document.createElement("template");
+        copy.innerHTML = [".site-nav",".hero","#tours"].map(q => document.querySelector(q).outerHTML).join("");
+        for (const node of copy.content.querySelectorAll("[id]")) node.removeAttribute("id");
+        for (const img of copy.content.querySelectorAll("img")) img.replaceWith(document.createElement("i"));
+        sheet.append(copy.content);
+        sheet.querySelector("header").classList.add("js");
+        paper.textContent = menu + `
 #draft {
   --blue:color-mix(in srgb,var(--action) 76%,var(--highlight));
   --rule:color-mix(in srgb,var(--highlight) 22%,transparent);
   --arc:clamp(7px,1.2vw,22px);
   --lead:calc(var(--arc) + 5px);
   position:fixed;inset:0 0 -160px;overflow:hidden;pointer-events:none;z-index:99;
-  transition:opacity .15s;
 }
 #draft * {
   color:var(--blue);border-color:var(--blue);background:none;
@@ -231,41 +260,25 @@ try {
 #draft.run :is(.roll,.sheet) {animation:unroll var(--time) cubic-bezier(.32,.245,.67,.62) both}
 @keyframes unroll {to {transform:translateY(var(--travel))}}
 `;
-          layer.style.setProperty("--picture", 'url("' + ink.src + '")');
-          document.body.append(layer);
-          const photo = document.querySelector(".hero-shot img").decode();
-          photo.catch(boot.stop);
-          const images = [ink.decode()];
-          const cards = "/images/blueprint-living-phone.webp";
-          if (!ink.src.endsWith(cards) && sheet.querySelector(".work-media").getBoundingClientRect().top < h) {
-            const extra = new Image();
-            extra.crossOrigin = "anonymous";
-            extra.src = cards;
-            images.push(extra.decode());
-          }
-          if (images.length > 1 || ink.src.endsWith(cards))
-            layer.style.setProperty("--cards",'url("' + cards + '")');
-          Promise.all(images).then(() => {
-            boot.draw = () => {
-              if (!boot.start || signal.aborted) return;
-              const start = boot.start;
-              requestAnimationFrame(() => {
-                if (signal.aborted || start !== boot.start) return;
-                layer.className = "ink";
-                const hold = Math.min(400,Math.max(220,boot.end - performance.now() - 1705));
-                setTimeout(() => {
-                  if (start === boot.start) resolve(photo);
-                },hold);
-              });
-            };
-            boot.draw();
-          }).catch(boot.stop);
-        } catch { boot.stop() }
-      });
-      observer.observe(document,{childList:true,subtree:true});
-      signal.addEventListener("abort",() => observer.disconnect());
-    });
-    document.head.append(paper, boot);
+        layer.style.setProperty("--picture", 'url("' + ink.src + '")');
+        document.body.append(layer);
+        const photo = document.querySelector(".hero-shot img");
+        if (!photo.complete || !photo.naturalWidth) {
+          photo.style.opacity = "0";
+          photo.addEventListener("load",() => photo.style.removeProperty("opacity"),{once:true});
+        }
+        begin();
+        if (sheet.querySelector(".work-media").getBoundingClientRect().top < innerHeight || matchMedia("(max-width:36em)").matches) {
+          const cards = "/images/blueprint-living-resting-phone.webp";
+          layer.style.setProperty("--cards",'url("' + cards + '")');
+        }
+        ink.decode().then(() => {
+          if (signal.aborted || layer.className) return;
+          drawn = true;
+          if (waiting) frame = requestAnimationFrame(reveal);
+        }).catch(() => {}); // The outline deadline still starts the wave.
+      } catch { stop() }
+    }
   }
 }
 </script>
@@ -291,7 +304,7 @@ try {
       <h1>Photoreal renders and 360 tours from your plans</h1>
       <p class="section-intro">See it <span class="am">already made</span>, before it's built.</p>
       <a class="hero-shot" href="/tours/shore-house/?spot=living-2&amp;yaw=-9&amp;pitch=-8">
-        <img src="images/shore-living-room-2400.jpg" srcset="images/shore-living-room-1600.jpg 1600w, images/shore-living-room-2400.jpg 2400w" sizes="(min-width: 1028px) 980px, (min-width: 441px) calc(100vw - 48px), calc(100vw - 32px)" width="2400" height="1350" alt="Shore house living room with a white board ceiling, a blue pillow and an oak kitchen" decoding="async" fetchpriority="high">
+        <img src="images/shore-living-room-resting-2400.jpg" srcset="images/shore-living-room-resting-1600.jpg 1600w, images/shore-living-room-resting-2400.jpg 2400w" sizes="(min-width: 1028px) 980px, (min-width: 441px) calc(100vw - 48px), calc(100vw - 32px)" width="2400" height="1350" alt="Shore house living room with a white board ceiling, a blue pillow and an oak kitchen" decoding="async" fetchpriority="high">
         <span class="hero-label">Open the 360 tour</span>
       </a>
       <div class="buttons hero-cta">
