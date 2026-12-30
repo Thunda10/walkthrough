@@ -56,11 +56,22 @@ try {
     ink.again = again;
     ink.crossOrigin = "anonymous";
     ink.fetchPriority = "high";
-    ink.src = matchMedia("(max-width:36em)").matches ? "/images/blueprint-living-resting-phone.webp" : "/images/blueprint-living-resting.webp";
+    ink.src = matchMedia("(max-width:36em)").matches ? "/images/blueprint-room-phone.webp" : "/images/blueprint-living-resting.webp";
   }
 } catch {}
 </script>
 <link rel="stylesheet" href="assets/site.css">
+<noscript>
+<style>
+@media(max-width:44.9375em){
+  html {scroll-padding-top:0}
+  .site-nav {position:static}
+  .site-nav .bar {display:flex;flex-wrap:wrap;gap:0 .5rem}
+  .site-nav nav {order:2;width:100%}
+  .site-nav .links {justify-content:flex-start}
+}
+</style>
+</noscript>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -88,7 +99,7 @@ try {
   ]
 }
 </script>
-<link rel="stylesheet" href="assets/editing.css">
+<link rel="stylesheet" href="assets/editing.css?v=section-up">
 <link rel="stylesheet" href="/assets/theme.css">
 <script>
 {
@@ -177,7 +188,7 @@ try {
     begin();
 
     function build() {
-      if (!document.getElementById("renders")) return;
+      if (!document.getElementById("tours")) return;
       observer.disconnect();
       if (scrollY || location.hash) return stop();
       try {
@@ -190,7 +201,15 @@ try {
         roll.className = "roll";
         sheet.className = "sheet";
         const copy = document.createElement("template");
-        copy.innerHTML = [".site-nav",".hero","#tours"].map(q => document.querySelector(q).outerHTML).join("");
+        copy.innerHTML = [".site-nav",".hero"].map(q => document.querySelector(q).outerHTML).join("");
+        // Copy only the visible lead of the editing section. Keep media inert.
+        const editing = document.getElementById("editing");
+        const tile = copy.content.appendChild(editing.cloneNode(false));
+        const wrap = tile.appendChild(editing.querySelector(".wrap").cloneNode(false));
+        for (const q of ["h2",".section-intro",".film"]) wrap.append(editing.querySelector(q).cloneNode(true));
+        wrap.querySelector("video").remove();
+        wrap.querySelector("button").hidden = false;
+        tile.removeAttribute("aria-labelledby");
         for (const node of copy.content.querySelectorAll("[id]")) node.removeAttribute("id");
         for (const img of copy.content.querySelectorAll("img")) img.replaceWith(document.createElement("i"));
         sheet.append(copy.content);
@@ -244,13 +263,11 @@ try {
 }
 #draft.ink i {opacity:1}
 #draft .hero-shot i {clip-path:inset(8px round 4px)}
-#draft .work-media i {aspect-ratio:3/2;mask-image:var(--cards);mask-size:300% auto;mask-position:0 0}
-#draft .work-card:nth-child(2) i {mask-position:50% 0}
-#draft .work-card:nth-child(3) i {mask-position:100% 0}
-#draft .work-card:nth-child(4) i {mask-position:0 100%}
-#draft .work-card:nth-child(5) i {mask-position:50% 100%}
+#draft .tile .film {background:none;box-shadow:inset 0 0 0 1px var(--blue)}
+#draft .film i {aspect-ratio:8/5;mask-image:var(--still,linear-gradient(transparent,transparent));border-radius:inherit}
+#draft .tile .film button {border-color:var(--blue);box-shadow:none}
 @media(max-width:36em){
-  #draft .hero-shot i {clip-path:inset(3px round 3px);mask-size:300% auto;mask-position:100% 86.486%}
+  #draft .hero-shot i {clip-path:inset(3px round 3px)}
   #draft .hero-shot::after {inset:3px 3px auto;width:auto;border-radius:3px}
 }
 @media print,(prefers-reduced-motion:reduce){#draft{display:none}}
@@ -269,11 +286,15 @@ try {
           photo.addEventListener("load",() => photo.style.removeProperty("opacity"),{once:true});
         }
         begin();
-        if (sheet.querySelector(".work-media").getBoundingClientRect().top < innerHeight || matchMedia("(max-width:36em)").matches) {
-          const cards = "/images/blueprint-living-resting-phone.webp";
-          layer.style.setProperty("--cards",'url("' + cards + '")');
+        const drawings = [ink.decode()];
+        if (wrap.querySelector(".film").getBoundingClientRect().top < innerHeight) {
+          const still = new Image();
+          still.crossOrigin = "anonymous";
+          still.src = "/images/blueprint-editing.webp";
+          layer.style.setProperty("--still",'url("' + still.src + '")');
+          drawings.push(still.decode().catch(() => {}));
         }
-        ink.decode().then(() => {
+        Promise.all(drawings).then(() => {
           if (signal.aborted || layer.className) return;
           drawn = true;
           if (waiting) frame = requestAnimationFrame(reveal);
@@ -313,6 +334,43 @@ try {
       </div>
     </div>
   </section>
+
+  <section class="tile" id="editing" aria-labelledby="editing-heading">
+    <div class="wrap">
+      <h2 id="editing-heading">Coming soon: real-time editing</h2>
+      <p class="section-intro">Soon you’ll be able to change paint, floors, cabinets and furniture inside my 360 tours.</p>
+      <div class="film">
+        <img style="background:center/cover url(data:image/webp;base64,UklGRkYHAABXRUJQVlA4IDoHAADwKQCdASqgAGQAPvVsrFEqpaQipvRO0VAeiWUAzBTRrDBE/XLaGco0xAa64NGDgSOsfSybdJ9wCvFPGcBPSJJMqAr9mLEcF0MAtMRN36jdepIjZ2WHi645F5OYYAFjnQq15oWrpQuoCIxeMk1N8qqVz+02psvePTl4weTMX6qDSrgxUxICg4HMjwbJ4iymWLm6n2qdwtWOPk99HB+GHEGPNdno54jD05lm2am5uZfHJnXoWHMW3E33qzTYtcl0pDugVkFifwVZy9Jq4LRPxMu9m472/92f1ROL6oYdycoKOBU9C90AHQWj7Hlj1TpvODgyVyeuetm095ukfwX5hIVXQPkZw/zH8P7F2p48mrWhtL9V51CGUZqMgdZ9qOFd9Wwfw1WMDsnYXwdY4ePV+f44lK8gt4BGC7YJNrUST9IFpOXGveqt7pVfBw4PwyhdZUtVQiDCk7ZokAD+8+w9xxSXRnGz6A/5n/1eJR43ZjFH4eEPmxxwjry92e+JXe72433mAAaq3RLson7Q/Om2kuArzLswofN7MjddMgO/WnfQUr2phkv50HqLx+qYixImexPwKbZC7gz43qLnvnDnaaMrdkndZ7m37W6Cx42P+BU7sIZ0Xoz9bVZheOCilP1LFMsSjUIBvtOKsnyE0TYujbHaL2LcrtFLpt3Ah21SISl80WotUv12qyr2ciVYCSt7jteMrtDxLmouYN+r6vttMKU8By9LZnt+a8s7MTCxytLsmiSD4l6dk8VpOwht8EhoFga+4aIlqBrrkd+msI07Qn/S1ITfkhDqINR/vXov7KEQ8CZ1SnH/zSSY2v7dwexCTxaJtWZrMySBQCqrlywfK59ZGd/sqaGuMerFUjqeRo2xBiSJgAchROdgefkL0BG5uhk1OgxnhkWzJSC0UP4MBcVslMj0VhhZEOcMuGpQZskproLr2dbyKdKuwqdcknC8AfRK0diBoC3VXtHqXMwf3QucHe/ysN3GaoBdLk6STfj80JwGtF21gfyvWNX1p1Nj7zAAWWrydtRyIrR9bYOl/nNh6anknS/4+coGf6mXwBxKqCYzGd9lssn/WHc0HBvDcY0Bf/FQ5JP6zTxkMyk/MsOEYAcuM86qGmWyQf7bi04vI00VfNKSU4UJMHFs8Cw46WUINIjFirMzRBmKmkFmfkPMBWrXwD333hCI9LVcARzT5CjWAtNUrI128qGzO6rzd4/YWuwt+BtHNak+HpZRCqr+8vEfnxnn/y4b10bncwQpPs7QM5QY3brI1qi447w06glppq224rWzUv3iNZNsBr0Pzpocz9KOXWNyuvv3NRfu6R3Az+F9Jj8HGLIG76snHhMFe3KOTwFhNTS9jdG4RwvKnKiquARlShDqrKQ04boRSxBKHB72d8EmW/XuVV3+UEoR6A4vIlYGFQwGJHKFEkRN3QdosRJ+8bvAgq1sSDM5LTJJtyRQJ2WTnHXFL3WbLKbm4XacImKUa6H6tmwvVaFavG8rIlZ50ddtwHTVJVta8Z1vS5p15nE8XxZllqWiyBCxgiVsWowVyL1vJZCtZ6ca0Ey1CuswY5SKBWbp/lzcfRNOYb+iIvw4l4nZjB3wtFjqV4RT9KwpiCt6NJugyW+lD1M2n41vWR4LyB4fNdXS9OcoCmDyQ7MnhnmFb5LTfrU2Zza7QNv7RBzf/OxEbV9XFd9JHS/vK7WQueWL652RsNhDJUKubGW2XLN+FAj9m0bV6Ld5ydKv0N1GvkxaeCYENCmXhJ+zen0MOXBlgRml7ssBObVu9CHu1qRBZ1zCGs3IU/oiLQ/uixyQIiW2Sz/AChdP6U+73IJEe0eHO3Vk1OGUuW1PgkrjcwQuT3e/tzwbOXuzWaaAR0fcet+kHjTva9IhAyW48cHEoVKPSu9mQVP08xVoa4aFZiewEsSkXbCDgUoSRCcXeggRI38P4uHkx7ZFej3Zwd9YnntTRCibhQdWuKoKoyd78tRX1w0ksSAj2e4kZOqkrBDoFYF7PZHQ/FQQrWuQp41OFR3uLHvkTLVK/aUK8YwtQ1VkRJFeqFZfmJaEzFBhOruKEkIV089WMWcDDw5QBT0GWrNhJcGXKfGSkbxRraPvuKCWen0n66gukIhBpXfO+pMGOaPdWAmgShtgb/SDfIJGYiV8DRTffHd26xsgEARAE2sevvH4r5wFjQRenCMoHAIFFY1jxbqQDl+hnjYofI1DH3uhpfMv2M6xQdi1AgYg40ulvPOdKBXO6eTSB5DLGfcgRzIYdzXp38UfIeNiZPLhZz7HSF4Br0mRkJQLlBwSLGrHm9hRbebcmTQIuj3S5QPm/VVXmUfjF7uRDdqPH7uSnd0M/3lG6fsgVa0IYXuLVSmYGTTac6LQ2WAZsv6XGmK6FQY7SYJGCHQNGQFf1+4hs+W3LwodPT5dIDNOuqWHV0e21NbvXtIvxjTIGg/ypQZise7IIynNV4w10hV3gAAAAA==)" src="assets/editing/room-480.webp" srcset="assets/editing/room-480.webp 480w, assets/editing/room-960.webp 960w, assets/editing/room-1280.webp 1280w" sizes="(max-width:440px) calc(100vw - 32px), (max-width:808px) calc(100vw - 48px), 760px" width="1280" height="800" loading="eager" decoding="async" alt="The bar and kitchen in the editor before the floor, cabinets and backsplash change.">
+        <video hidden playsinline muted preload="none" aria-label="Changing the floor, bar cabinets and backsplash" aria-describedby="edit-description"></video>
+        <button hidden class="btn primary" type="button"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M3 1L15 8 3 15Z"/></svg><span>Play edit</span></button>
+      </div>
+      <span id="edit-description" class="sr-only">I choose Smoked Oak for the whole floor, Deep Navy for the bar and Handmade White Tile for the backsplash. The recording is silent and the waits are shortened.</span>
+      <div class="notice" role="status"></div>
+      <div class="demo" hidden>
+        <p>Tap to compare</p>
+        <fieldset><legend class="sr-only">Preview a change</legend><label class="btn"><input type="radio" name="change" value="0" checked>Dark floor</label><label class="btn"><input type="radio" name="change" value="1">Navy bar</label><label class="btn"><input type="radio" name="change" value="2">Oak wall</label></fieldset>
+      </div>
+      <div class="comparisons">
+        <div class="pair"><h3>Dark floor</h3>
+          <figure><img loading="lazy" decoding="async" fetchpriority="low" src="assets/editing/floor-before-480.webp" srcset="assets/editing/floor-before-480.webp 480w, assets/editing/floor-before-960.webp 960w" sizes="(min-width:1028px) 480px,(min-width:720px) calc(50vw - 34px),(max-width:440px) calc(100vw - 32px),calc(100vw - 48px)" width="960" height="600" alt="Light oak beneath the kitchen island and stools."><figcaption>Before</figcaption></figure>
+          <figure><img loading="lazy" decoding="async" fetchpriority="low" src="assets/editing/floor-after-480.webp" srcset="assets/editing/floor-after-480.webp 480w, assets/editing/floor-after-960.webp 960w" sizes="(min-width:1028px) 480px,(min-width:720px) calc(50vw - 34px),(max-width:440px) calc(100vw - 32px),calc(100vw - 48px)" width="960" height="600" alt="Smoked oak extends from the kitchen to the living room."><figcaption>After</figcaption></figure>
+        </div>
+        <div class="pair"><h3>Navy bar</h3>
+          <figure><img loading="lazy" decoding="async" fetchpriority="low" src="assets/editing/bar-before-480.webp" srcset="assets/editing/bar-before-480.webp 480w, assets/editing/bar-before-960.webp 960w" sizes="(min-width:1028px) 480px,(min-width:720px) calc(50vw - 34px),(max-width:440px) calc(100vw - 32px),calc(100vw - 48px)" width="960" height="600" alt="Oak bar cabinets, wine rack and shelves beside the kitchen."><figcaption>Before</figcaption></figure>
+          <figure><img loading="lazy" decoding="async" fetchpriority="low" src="assets/editing/bar-after-480.webp" srcset="assets/editing/bar-after-480.webp 480w, assets/editing/bar-after-960.webp 960w" sizes="(min-width:1028px) 480px,(min-width:720px) calc(50vw - 34px),(max-width:440px) calc(100vw - 32px),calc(100vw - 48px)" width="960" height="600" alt="Deep navy cabinets, wine rack and shelves with the original brass hardware."><figcaption>After</figcaption></figure>
+        </div>
+        <div class="pair"><h3>Oak wall</h3>
+          <figure><img loading="lazy" decoding="async" fetchpriority="low" src="assets/editing/wall-before-480.webp" srcset="assets/editing/wall-before-480.webp 480w, assets/editing/wall-before-960.webp 960w" sizes="(min-width:1028px) 480px,(min-width:720px) calc(50vw - 34px),(max-width:440px) calc(100vw - 32px),calc(100vw - 48px)" width="960" height="600" alt="White wall and pale blue paneling behind a framed print."><figcaption>Before</figcaption></figure>
+          <figure><img loading="lazy" decoding="async" fetchpriority="low" src="assets/editing/wall-after-480.webp" srcset="assets/editing/wall-after-480.webp 480w, assets/editing/wall-after-960.webp 960w" sizes="(min-width:1028px) 480px,(min-width:720px) calc(50vw - 34px),(max-width:440px) calc(100vw - 32px),calc(100vw - 48px)" width="960" height="600" alt="Oak chevrons cover the bedroom wall behind the same print."><figcaption>After</figcaption></figure>
+        </div>
+      </div>
+      <span class="sr-only" role="status"></span>
+      <h3 class="inside">Editor screenshots</h3>
+      <div class="screens"><figure><a href="assets/editing/screen%201%201674.webp"><img src="assets/editing/screen%201%20480.webp" srcset="assets/editing/screen%201%20480.webp 480w, assets/editing/screen%201%20960.webp 960w" sizes="(min-width:1028px) 480px,(min-width:720px) calc(50vw - 34px),(max-width:440px) calc(50vw - 22px),calc(50vw - 30px)" width="1674" height="1238" alt="Edit mode beside the dining table. Whole floor and Wood are selected above the samples." loading="lazy" decoding="async" fetchpriority="low"><span>Dining room floor choices<span class="sr-only"> (enlarge screenshot)</span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7V2h5 M9 2h5v5 M14 9v5H9 M7 14H2V9"/></svg></span></a></figure><figure><a href="assets/editing/screen%202%201674.webp"><img src="assets/editing/screen%202%20480.webp" srcset="assets/editing/screen%202%20480.webp 480w, assets/editing/screen%202%20960.webp 960w" sizes="(min-width:1028px) 480px,(min-width:720px) calc(50vw - 34px),(max-width:440px) calc(50vw - 22px),calc(50vw - 30px)" width="1674" height="1238" alt="View from the stairs toward the bar and kitchen. The floor plan, Catalog and request box are open to view." loading="lazy" decoding="async" fetchpriority="low"><span>Floor plan by the kitchen<span class="sr-only"> (enlarge screenshot)</span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7V2h5 M9 2h5v5 M14 9v5H9 M7 14H2V9"/></svg></span></a></figure></div>
+      <div class="buttons"><a class="btn" href="#contact">Ask me about editing</a></div>
+    </div>
+  </section>
+  <script src="assets/editing.js" defer></script>
 
   <section class="tile" id="tours" aria-labelledby="tours-heading">
     <div class="wrap">
@@ -419,43 +477,6 @@ try {
       </div>
     </div>
   </section>
-
-  <section class="tile" id="editing" aria-labelledby="editing-heading">
-    <div class="wrap">
-      <h2 id="editing-heading">Coming soon: real-time editing</h2>
-      <p class="section-intro">Soon you’ll be able to change paint, floors, cabinets and furniture inside my 360 tours.</p>
-      <div class="film">
-        <img src="assets/editing/room-480.webp" srcset="assets/editing/room-480.webp 480w, assets/editing/room-960.webp 960w, assets/editing/room-1280.webp 1280w" sizes="(max-width:440px) calc(100vw - 32px), (max-width:808px) calc(100vw - 48px), 760px" width="1280" height="800" loading="lazy" decoding="async" fetchpriority="low" alt="The bar and kitchen in the editor before the floor, cabinets and backsplash change.">
-        <video hidden playsinline muted preload="none" aria-label="Changing the floor, bar cabinets and backsplash" aria-describedby="edit-description"></video>
-        <button hidden class="btn primary" type="button"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M3 1L15 8 3 15Z"/></svg><span>Play edit</span></button>
-      </div>
-      <span id="edit-description" class="sr-only">I choose Smoked Oak for the whole floor, Deep Navy for the bar and Handmade White Tile for the backsplash. The recording is silent and the waits are shortened.</span>
-      <div class="notice" role="status"></div>
-      <div class="demo" hidden>
-        <p>Tap to compare</p>
-        <fieldset><legend class="sr-only">Preview a change</legend><label class="btn"><input type="radio" name="change" value="0" checked>Dark floor</label><label class="btn"><input type="radio" name="change" value="1">Navy bar</label><label class="btn"><input type="radio" name="change" value="2">Oak wall</label></fieldset>
-      </div>
-      <div class="comparisons">
-        <div class="pair"><h3>Dark floor</h3>
-          <figure><img loading="lazy" decoding="async" fetchpriority="low" src="assets/editing/floor-before-480.webp" srcset="assets/editing/floor-before-480.webp 480w, assets/editing/floor-before-960.webp 960w" sizes="(min-width:1028px) 480px,(min-width:720px) calc(50vw - 34px),(max-width:440px) calc(100vw - 32px),calc(100vw - 48px)" width="960" height="600" alt="Light oak beneath the kitchen island and stools."><figcaption>Before</figcaption></figure>
-          <figure><img loading="lazy" decoding="async" fetchpriority="low" src="assets/editing/floor-after-480.webp" srcset="assets/editing/floor-after-480.webp 480w, assets/editing/floor-after-960.webp 960w" sizes="(min-width:1028px) 480px,(min-width:720px) calc(50vw - 34px),(max-width:440px) calc(100vw - 32px),calc(100vw - 48px)" width="960" height="600" alt="Smoked oak extends from the kitchen to the living room."><figcaption>After</figcaption></figure>
-        </div>
-        <div class="pair"><h3>Navy bar</h3>
-          <figure><img loading="lazy" decoding="async" fetchpriority="low" src="assets/editing/bar-before-480.webp" srcset="assets/editing/bar-before-480.webp 480w, assets/editing/bar-before-960.webp 960w" sizes="(min-width:1028px) 480px,(min-width:720px) calc(50vw - 34px),(max-width:440px) calc(100vw - 32px),calc(100vw - 48px)" width="960" height="600" alt="Oak bar cabinets, wine rack and shelves beside the kitchen."><figcaption>Before</figcaption></figure>
-          <figure><img loading="lazy" decoding="async" fetchpriority="low" src="assets/editing/bar-after-480.webp" srcset="assets/editing/bar-after-480.webp 480w, assets/editing/bar-after-960.webp 960w" sizes="(min-width:1028px) 480px,(min-width:720px) calc(50vw - 34px),(max-width:440px) calc(100vw - 32px),calc(100vw - 48px)" width="960" height="600" alt="Deep navy cabinets, wine rack and shelves with the original brass hardware."><figcaption>After</figcaption></figure>
-        </div>
-        <div class="pair"><h3>Oak wall</h3>
-          <figure><img loading="lazy" decoding="async" fetchpriority="low" src="assets/editing/wall-before-480.webp" srcset="assets/editing/wall-before-480.webp 480w, assets/editing/wall-before-960.webp 960w" sizes="(min-width:1028px) 480px,(min-width:720px) calc(50vw - 34px),(max-width:440px) calc(100vw - 32px),calc(100vw - 48px)" width="960" height="600" alt="White wall and pale blue paneling behind a framed print."><figcaption>Before</figcaption></figure>
-          <figure><img loading="lazy" decoding="async" fetchpriority="low" src="assets/editing/wall-after-480.webp" srcset="assets/editing/wall-after-480.webp 480w, assets/editing/wall-after-960.webp 960w" sizes="(min-width:1028px) 480px,(min-width:720px) calc(50vw - 34px),(max-width:440px) calc(100vw - 32px),calc(100vw - 48px)" width="960" height="600" alt="Oak chevrons cover the bedroom wall behind the same print."><figcaption>After</figcaption></figure>
-        </div>
-      </div>
-      <span class="sr-only" role="status"></span>
-      <h3 class="inside">Editor screenshots</h3>
-      <div class="screens"><figure><a href="assets/editing/screen%201%201674.webp"><img src="assets/editing/screen%201%20480.webp" srcset="assets/editing/screen%201%20480.webp 480w, assets/editing/screen%201%20960.webp 960w" sizes="(min-width:1028px) 480px,(min-width:720px) calc(50vw - 34px),(max-width:440px) calc(50vw - 22px),calc(50vw - 30px)" width="1674" height="1238" alt="Edit mode beside the dining table. Whole floor and Wood are selected above the samples." loading="lazy" decoding="async" fetchpriority="low"><span>Dining room floor choices<span class="sr-only"> (enlarge screenshot)</span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7V2h5 M9 2h5v5 M14 9v5H9 M7 14H2V9"/></svg></span></a></figure><figure><a href="assets/editing/screen%202%201674.webp"><img src="assets/editing/screen%202%20480.webp" srcset="assets/editing/screen%202%20480.webp 480w, assets/editing/screen%202%20960.webp 960w" sizes="(min-width:1028px) 480px,(min-width:720px) calc(50vw - 34px),(max-width:440px) calc(50vw - 22px),calc(50vw - 30px)" width="1674" height="1238" alt="View from the stairs toward the bar and kitchen. The floor plan, Catalog and request box are open to view." loading="lazy" decoding="async" fetchpriority="low"><span>Floor plan by the kitchen<span class="sr-only"> (enlarge screenshot)</span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7V2h5 M9 2h5v5 M14 9v5H9 M7 14H2V9"/></svg></span></a></figure></div>
-      <div class="buttons"><a class="btn" href="#contact">Ask me about editing</a></div>
-    </div>
-  </section>
-  <script src="assets/editing.js" defer></script>
 
   <section class="tile" id="walkthroughs" aria-labelledby="walkthroughs-heading">
     <div class="wrap">
