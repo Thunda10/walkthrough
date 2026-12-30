@@ -1068,11 +1068,20 @@ body:has(#choice:not([hidden])) #credit {bottom:calc(10px + env(safe-area-inset-
 #viewOptions input {width:16px;height:16px;margin:0;flex:none;accent-color:var(--action);cursor:inherit}
 #viewOptions label:has(:focus-visible) {outline:3px solid var(--action-hover);outline-offset:2px;box-shadow:0 0 0 2px var(--white),0 0 0 7px var(--highlight)}
 #viewOptions label:has(:focus-visible) input {outline:none;box-shadow:none}
+#viewOptions label {-webkit-touch-callout:none}
+#optionTip {
+  position:fixed;top:0;left:0;z-index:120;box-sizing:border-box;width:max-content;max-width:min(290px,calc(100vw - 24px));padding:7px 10px;
+  background:var(--panel-bg);color:var(--text);border:1px solid var(--button-edge);box-shadow:var(--shadow);border-radius:8px;
+  font:500 12px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;text-wrap:balance;
+  pointer-events:none;user-select:none;-webkit-user-select:none
+}
+.clear-view #optionTip {display:none}
 </style>
 <div id="viewOptions" role="group" aria-label="View options" class="full">
-  <label><input type="checkbox" id="widePov" autocomplete="off">Wide POV</label>
-  <label><input type="checkbox" id="fasterLooking" autocomplete="off">Faster looking</label>
+  <label><input type="checkbox" id="widePov" autocomplete="off" aria-describedby="widePovTip">Wide POV</label>
+  <label><input type="checkbox" id="fasterLooking" autocomplete="off" aria-describedby="fasterLookingTip">Faster looking</label>
 </div>
+<div id="optionTip" role="tooltip" hidden><span id="widePovTip">See more of the scene but distorts edges</span><span id="fasterLookingTip">Dragging the screen moves your scene faster</span></div>
 
 <div class="site-pills"><a class="home-pill" href="../../">Home</a><a class="home-pill" href="/#contact">Send me your plans</a></div>
 
@@ -1168,7 +1177,8 @@ let active = 0;
 
 const RAD = Math.PI / 180;
 const SMAX = 0.5;
-let wideView = false, lookRate = 1;
+// Phones and tablets start with both on.
+let wideView = matchMedia('(pointer: coarse)').matches, lookRate = wideView ? 2 : 1;
 let projS = 0, projRc = 1;
 function projR(t, s) { return (1 + s) * Math.sin(t) / (s + Math.cos(t)); }
 function invR(r, s) {
@@ -1607,6 +1617,7 @@ async function navigateToScene(i,angle=null,opts={}) {
   const request=pendingMove={panel:opts.panel,force:opts.force};
   stopFacing();
   if (sceneLoaded && i!==active && typeof closeDuskTip==='function') closeDuskTip();
+  if (i!==active) hideTip();
   retry.hidden=true;
   loading(true);
   const url=imageURL(scenes[i]);
@@ -2223,6 +2234,7 @@ function covered(panel) {
 const sceneControls=document.querySelectorAll('#strip,nav.bottom,#menuPanel,#mapPanel,#toggleMenu,#toggleMap,#lightSwitch');
 // Two view options. They keep their state between spots, looks and floors.
 const viewOptions=document.getElementById('viewOptions');
+for (const box of viewOptions.querySelectorAll('input')) box.checked=wideView;
 // What they may not cover, their sizes, where each one sits, and the spot that place was chosen for.
 let optionRoom=null, optionPlace=null, optionSpot=-1, optionHold=null, optionHover=false;
 viewOptions.addEventListener('change',e=>{
@@ -2238,6 +2250,69 @@ viewOptions.addEventListener('change',e=>{
 });
 viewOptions.addEventListener('pointerover',e=>{ optionHover=e.pointerType==='mouse'; });
 viewOptions.addEventListener('pointerout',()=>{ optionHover=false;requestAnimationFrame(fitOptions); });
+// One short explanation for each of the two. A resting mouse, the keyboard or a long press shows it.
+const optionTip=document.getElementById('optionTip');
+let tipFor=null, tipAt='', tipTimer=0, tipPress=null, tipHeld=false, tipPanels=0;
+const boxAt=label=>{ const b=label.getBoundingClientRect();return b.left+' '+b.top; };
+function hideTip() {
+  clearTimeout(tipTimer);
+  tipFor=null;optionTip.hidden=true;
+}
+function showTip(label) {
+  hideTip();
+  const b=label.getBoundingClientRect(), boxes=[...viewOptions.children];
+  if (!b.width || !optionPlace) return;
+  [...optionTip.children].forEach((words,i)=>{ words.hidden=boxes[i]!==label; });
+  optionTip.hidden=false;
+  const {safe}=optionRoom, w=optionTip.offsetWidth, h=optionTip.offsetHeight;
+  const left=safe.left+6, right=safe.right-6-w, top=safe.top+6, bottom=safe.bottom-6-h;
+  const x=clamp(b.left+(b.width-w)/2,left,right), y=clamp(b.top+(b.height-h)/2,top,bottom);
+  // Below, above or beside its box, and off the other box when there is room.
+  const places=[[x,b.bottom+8],[x,b.top-8-h],[b.left-8-w,y],[b.right+8,y]].filter(([x,y])=>x>=left && x<=right && y>=top && y<=bottom);
+  const place=places.find(([x,y])=>!boxes.some(l=>{ const t=l.getBoundingClientRect();return x<t.right && x+w>t.left && y<t.bottom && y+h>t.top; })) || places[0];
+  if (!place) return hideTip();
+  optionTip.style.left=place[0]+'px';optionTip.style.top=place[1]+'px';
+  tipFor=label;tipAt=boxAt(label);
+}
+for (const label of viewOptions.children) {
+  label.addEventListener('pointerenter',e=>{
+    if (e.pointerType!=='mouse' || e.buttons) return;
+    clearTimeout(tipTimer);
+    tipTimer=setTimeout(showTip,300,label);
+  });
+  label.addEventListener('pointerleave',e=>{ if (e.pointerType==='mouse') hideTip(); });
+}
+viewOptions.addEventListener('focusin',e=>{ if (e.target.matches(':focus-visible')) showTip(e.target.parentNode); });
+viewOptions.addEventListener('focusout',hideTip);
+window.addEventListener('keydown',e=>{ if (e.key==='Escape') hideTip(); },true);
+window.addEventListener('resize',hideTip);
+// Every new press closes it. A finger that stays on a box opens it.
+window.addEventListener('pointerdown',e=>{
+  hideTip();
+  if (!e.isPrimary) return;
+  const label=e.pointerType==='mouse' ? null : e.target.closest?.('#viewOptions label');
+  tipHeld=false;
+  tipPress=label ? {id:e.pointerId,at:e.timeStamp,label} : null;
+  if (label) tipTimer=setTimeout(showTip,500,label);
+},true);
+window.addEventListener('pointermove',e=>{
+  if (tipPress?.id!==e.pointerId || tipPress.off) return;
+  const b=tipPress.label.getBoundingClientRect(), slop=MOVE.slopTouch;
+  if (e.clientX>=b.left-slop && e.clientX<=b.right+slop && e.clientY>=b.top-slop && e.clientY<=b.bottom+slop) return;
+  tipPress.off=true;hideTip();
+},true);
+window.addEventListener('pointerup',e=>{
+  if (tipPress?.id!==e.pointerId) return;
+  // Only a short press on the box switches it.
+  tipHeld=tipPress.off || e.timeStamp-tipPress.at>=500;
+  tipPress=null;
+  if (!tipHeld) return hideTip();
+  if (tipFor) tipTimer=setTimeout(hideTip,3000);
+  setTimeout(()=>{ tipHeld=false; },400);
+},true);
+window.addEventListener('pointercancel',e=>{ if (tipPress?.id===e.pointerId) { tipPress=null;hideTip(); } },true);
+viewOptions.addEventListener('click',e=>{ if (tipHeld) { e.preventDefault();e.stopPropagation(); } },true);
+viewOptions.addEventListener('contextmenu',e=>{ if (tipPress || tipHeld) e.preventDefault(); });
 // Only reads the page. The navigation is laid out as if the two options were not there.
 function readControls() {
   const size=[...viewOptions.children].map(l=>[l.offsetWidth,l.offsetHeight]);
@@ -2350,12 +2425,13 @@ function fitOptions() {
   if (!place) [place]=findOptions([...fixed.map(t=>({left:t.left+4,right:t.right-4,top:t.top+4,bottom:t.bottom-4})),...marks],size,4);
   optionPlace=place;
   viewOptions.classList.toggle('full',!place);
-  if (!place) return;
+  if (!place) return hideTip();
   const x=Math.min(...place.map(p=>p.x)), y=Math.min(...place.map(p=>p.y));
   viewOptions.style.left=x+'px';viewOptions.style.top=y+'px';
   viewOptions.style.width=Math.max(...place.map(p=>p.x+p.w))-x+'px';
   viewOptions.style.height=Math.max(...place.map(p=>p.y+p.h))-y+'px';
   place.forEach((p,i)=>{ const s=viewOptions.children[i].style;s.left=p.x-x+'px';s.top=p.y-y+'px'; });
+  if (tipFor && boxAt(tipFor)!==tipAt) hideTip();
 }
 // The title grows and shrinks with the name of the spot.
 const optionEdges=new ResizeObserver(()=>{ readControls();fitOptions(); });
@@ -2363,6 +2439,9 @@ for (const el of document.querySelectorAll('.top-actions,.heading-wrap,.top h1')
 function syncNavigation() {
   const front=cover();
   if (front) clearViewGesture();
+  const panels=document.querySelectorAll(dialogs+',#menuPanel:not([hidden]),#mapPanel:not([hidden])').length;
+  if (panels>tipPanels) hideTip();
+  tipPanels=panels;
   viewOptions.inert=front==='dialog';
   readControls();
   for (const el of sceneControls) {
