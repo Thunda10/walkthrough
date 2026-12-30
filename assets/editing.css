@@ -1,0 +1,123 @@
+#editing .demo {
+  margin: 1.5rem 0 1rem;
+  display: flex;
+  align-items: center;
+  gap: .75rem 1.25rem;
+  flex-wrap: wrap;
+}
+#editing .demo p { margin: 0; font-size: .9375rem; color: var(--text-dim) }
+#editing fieldset:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  border: none;
+  padding: 0;
+  min-inline-size: 0;
+  margin: 0;
+}
+#editing label {
+  gap: .5rem;
+  padding: .625rem 1rem;
+  cursor: pointer;
+  color: var(--action);
+  border-color: var(--button-edge);
+}
+#editing input { margin: 0; accent-color: var(--action); width: 1rem; height: 1rem; cursor: pointer }
+#editing label:has(:checked) {
+  background: var(--highlight);
+  border-color: var(--action);
+  box-shadow: inset 0 0 0 1px var(--action);
+  color: var(--text);
+}
+#editing label:focus-within { outline: 3px solid var(--action-hover); outline-offset: 2px }
+#editing .pair:not([hidden]), #editing .screens {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 1.25rem;
+}
+#editing .pair h3 { grid-column: 1/-1; margin-top: 1rem }
+#editing.live .pair h3 { display: none }
+#editing .pair figure { position: relative }
+#editing .pair img.missing { padding: 4rem 1rem 1rem; color: var(--text) }
+#editing .pair img {
+  width: 100%;
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+}
+#editing .pair figcaption {
+  position: absolute;
+  top: .875rem;
+  left: .875rem;
+  padding: .25rem .75rem;
+  border-radius: 5px;
+  font-size: .9375rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--button-edge);
+}
+#editing .inside { margin: 2rem 0 1rem }
+#editing .screens figure { min-width: 0 }
+#editing .screens a { display:block; color:var(--action); cursor:zoom-in }
+#editing .screens img { width:100%; border-radius:var(--radius); background:var(--surface-alt) }
+#editing .screens a > span {
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+  margin-top:.25rem;
+  font-size:1rem;
+  font-weight:600;
+}
+#editing .screens svg { flex:none }
+#editing .buttons { margin-top: 1.5rem }
+@media (max-width: 44.9375em) {
+  #editing { padding: 1.125rem 0 }
+  #editing .section-intro { margin-top:.375rem; line-height:1.4; text-wrap:pretty }
+  #editing .pair:not([hidden]) { grid-template-columns: 1fr; gap: .625rem }
+  #editing .pair figcaption { top: .625rem; left: .625rem }
+  #editing .demo { gap: .375rem; margin: 1rem 0 .625rem }
+  #editing .demo p { order: -1; width: 100% }
+  #editing fieldset:not([hidden]) { width: 100%; gap: .375rem }
+  #editing label { padding: .5rem .25rem; flex: auto; font-size: .9375rem; gap:.375rem }
+}
+#editing .film {
+  position:relative;
+  max-width:760px;
+  margin:1.5rem 0 0;
+  aspect-ratio:8/5;
+  background:var(--surface-alt);
+  border-radius:var(--radius);
+}
+#editing .film :is(img,video) { width:100%; height:100%; border-radius:inherit; position:absolute; inset:0 }
+#editing .film button {
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  gap:.625rem;
+  box-shadow:var(--panel-shadow);
+  white-space:nowrap;
+  border:2px solid var(--white);
+}
+#editing .film button:focus-visible { outline:3px solid var(--text); outline-offset:3px }
+#editing .film button[hidden], #editing [hidden] { display:none }
+#editing .film.playing button {
+  left:auto; top:auto; right:.75rem; bottom:.75rem;
+  transform:none; padding:.5rem .75rem;
+}
+#editing .notice:not(:empty) { margin-top:.5rem }
+#editing .pair img { aspect-ratio:8/5; height:auto }
+#editing .screens img { aspect-ratio:1674/1238; height:auto }
+#editing .demo p { order:-1; color:var(--text); font-weight:600 }
+@media (max-width:44.9375em) {
+  #editing .film { margin-top:.875rem }
+  #editing .pair:not([hidden]) { gap:.5rem }
+  #editing .pair figcaption { font-size:.875rem; padding:.125rem .5rem }
+  #editing .screens { gap:.75rem }
+  #editing .screens a > span { font-size:.9375rem; margin-top:.125rem }
+  #editing .inside { margin:1rem 0 .5rem }
+  #editing .buttons { margin-top:.75rem }
+  #editing .film.playing button { right:.25rem; bottom:.25rem }
+  #editing .screens a > span { line-height:1.35; gap:.25rem; align-items:flex-start }
+  #editing .screens svg { margin-top:.125rem }
+}
