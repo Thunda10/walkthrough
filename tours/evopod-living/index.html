@@ -1115,6 +1115,283 @@ body:has(#choice:not([hidden])) #credit {bottom:calc(10px + env(safe-area-inset-
   </div>
 </div>
 
+<style>
+/* Shared map body. Every rule is scoped to tcm-. Oak rim is the copied theme picture. */
+.tcm-root{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;row-gap:6px;box-sizing:border-box;width:100%;padding:6px 10px;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.tcm-root *{box-sizing:border-box}
+.tcm-root [hidden]{display:none!important}
+.tcm-floors{display:flex;gap:1px;width:100%;padding:2px;border-radius:13px;background:var(--surface-alt)}
+.tcm-root .tcm-floor{flex:1 1 auto;min-width:44px;min-height:44px;padding:0 2px;border:0;border-radius:11px;background:none;color:var(--text);font:600 12px/14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;touch-action:manipulation}
+.tcm-root .tcm-floor:hover{background:var(--surface)}
+.tcm-root .tcm-floor[aria-pressed=true]{background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--action)}
+.tcm-map{position:relative;border-radius:7px;background:var(--surface)}
+.tcm-plan{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:hidden;border-radius:7px;pointer-events:none}
+.tcm-rim{position:absolute;inset:0;border:4px solid transparent;border-image:url(data:image/png;base64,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) 16 round;clip-path:inset(0 round 6px);pointer-events:none}
+.tcm-links{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.tcm-links line{stroke:var(--text);stroke-width:1.5}
+.tcm-links circle{fill:var(--action);stroke:var(--white);stroke-width:1.5}
+.tcm-here{position:absolute;width:0;height:0;pointer-events:none}
+.tcm-cone{position:absolute;left:-32px;top:-32px;width:64px;height:64px;overflow:visible;fill:var(--highlight);fill-opacity:.82;stroke:var(--action);stroke-width:1.8;transform-origin:50% 50%}
+.tcm-dot{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border:3px solid var(--text);border-radius:50%;background:var(--highlight);box-shadow:0 0 0 2px var(--white)}
+.tcm-root .tcm-pin{position:absolute;display:grid;place-items:center;width:44px;height:44px;min-width:0;margin:0;padding:0;border:0;border-radius:50%;background:none;transform:translate(-50%,-50%);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tcm-disk{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--action);color:var(--white);box-shadow:0 0 0 2px var(--white),var(--shadow);font:700 13px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.tcm-single::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--white)}
+.tcm-pin:hover .tcm-disk{background:var(--action-hover);box-shadow:0 0 0 2px var(--white),0 0 0 5px var(--highlight)}
+.tcm-name{position:absolute;height:17px;overflow:hidden;border-radius:5px;background:var(--surface);color:var(--text);box-shadow:0 1px 3px #1934472e;font:600 12px/17px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;text-overflow:ellipsis;white-space:nowrap;transform:translate(-50%,-50%);pointer-events:none}
+.tcm-tip{position:absolute;z-index:3;width:max-content;max-width:min(240px,calc(100% - 8px));padding:6px 9px;border:1px solid var(--button-edge);border-radius:8px;background:var(--panel-bg);color:var(--text);box-shadow:var(--shadow);font:600 12px/16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;transform:translateX(-50%);pointer-events:none}
+.tcm-more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;width:100%}
+.tcm-heading{grid-column:1/-1;font:600 12px/18px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text-dim)}
+.tcm-root .tcm-choice{min-height:44px;padding:4px 8px;border:1px solid var(--hairline);border-radius:10px;background:var(--surface);color:var(--text);font:600 13px/16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;cursor:pointer;touch-action:manipulation}
+.tcm-root .tcm-choice:hover{background:var(--surface-alt)}
+#tc-ui .tcm-root button:focus-visible,.tcm-root button:focus-visible{outline:3px solid var(--action-hover);outline-offset:-1px;box-shadow:0 0 0 2px var(--white)}
+.tcm-root.tcm-side{grid-template-columns:56px minmax(0,1fr);column-gap:6px;padding:4px 8px;align-items:center}
+.tcm-side .tcm-floors{display:grid}
+.tcm-root.tcm-twin{grid-template-columns:101px minmax(0,1fr)}
+.tcm-twin .tcm-floors{grid-template-columns:1fr 1fr}
+.tcm-side .tcm-tip{max-width:240px}
+.tcm-side .tcm-more{grid-column:1/-1}
+@media (max-width:36em){.tcm-rim{border-width:3px}}
+/* Shared bar and panels. Everything hangs under #tc-ui, #tc-top (the site links), body.tc-* or the credit. Positions come from controls.js. */
+:is(#tc-ui,#tc-top){position:fixed;inset:0;z-index:40;pointer-events:none;color:var(--text);font:14px/1.32 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#tc-top{z-index:41}
+:is(#tc-ui,#tc-top) [hidden]{display:none!important}
+#tc-ui .tc-probe{position:absolute;visibility:hidden;width:0;height:0;box-sizing:content-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#tc-ui .tc-scrim{position:absolute;inset:0;pointer-events:auto;touch-action:none}
+
+/* Buttons and links. The map body styles its own. */
+:is(#tc-ui,#tc-top) :where(button:not([class^=tcm-]),.tc-float){display:flex;align-items:center;justify-content:center;gap:7px;flex:none;min-width:44px;min-height:44px;margin:0;padding:0 13px;border:0;border-radius:11px;background:none;color:var(--text);font:600 14px/1.16 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-decoration:none;cursor:pointer;touch-action:manipulation}
+#tc-ui :where(button:not([class^=tcm-]))>svg{display:block;flex:none;width:19px;height:19px;color:var(--action-hover)}
+#tc-ui .tc-only{width:44px;padding:0}
+:is(#tc-ui,#tc-top) .tc-float{padding:0 18px;border-radius:24px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--button-edge),var(--shadow);white-space:nowrap}
+:is(#tc-ui,#tc-top) .tc-float.tc-primary{background:var(--action);color:var(--white);box-shadow:none}
+#tc-ui .tc-stack{display:grid;gap:1px;line-height:1.16;text-align:left}
+#tc-ui small{font:500 12px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text-dim)}
+/* Twice the id, because the page's own focus rule also carries one. Rings stay inside clipped edges. */
+#tc-ui#tc-ui :where(button:not([class^=tcm-]),select):focus-visible{outline:3px solid var(--action-hover);outline-offset:-3px;box-shadow:none}
+:is(#tc-ui#tc-ui,#tc-top#tc-top) .tc-float:focus-visible{outline:3px solid var(--action-hover);outline-offset:2px;box-shadow:0 0 0 2px var(--white)}
+@media(hover:hover){
+ :is(#tc-ui,#tc-top) :where(button:not([class^=tcm-]),.tc-float):hover{background:var(--surface-alt)}
+ :is(#tc-ui,#tc-top) .tc-float.tc-primary:hover{background:var(--action-hover)}
+}
+
+/* Bar */
+:is(#tc-ui,#tc-top) :is(.tc-bar,.tc-switch,.tc-links,.tc-show,.tc-hint,.tc-panel-box){position:absolute;pointer-events:auto}
+#tc-ui .tc-bar{display:flex;transform:translateX(-50%);padding:2px;border-radius:24px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--button-edge),var(--shadow);white-space:nowrap;touch-action:none}
+#tc-ui .tc-bar>button{position:relative;padding:0;border-radius:22px}
+#tc-ui .tc-bar>button+button::before{content:"";position:absolute;left:0;top:calc(50% - 11px);width:1px;height:22px;background:var(--hairline)}
+#tc-ui .tc-bar>:is(.tc-on,.tc-on+button)::before{display:none}
+#tc-ui .tc-bar>.tc-place{width:142px;justify-content:flex-start;padding-left:18px}
+#tc-ui .tc-bar>.tc-map{width:90px}
+#tc-ui .tc-bar>.tc-hide{width:92px}
+#tc-ui .tc-bar>.tc-options{width:114px}
+#tc-ui .tc-place small{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tc-ui .tc-on,#tc-ui .tc-on:hover,#tc-ui [aria-pressed=true]:not([class^=tcm-]){background:var(--highlight);box-shadow:inset 0 0 0 1.5px var(--action)}
+#tc-ui:not(.tc-wide) .tc-bar{padding:0;border-radius:18px}
+#tc-ui:not(.tc-wide) .tc-bar>button{flex-direction:column;gap:2px;border-radius:18px;font-size:12px}
+#tc-ui:not(.tc-wide) .tc-bar svg{width:18px;height:18px}
+#tc-ui:not(.tc-wide) .tc-bar>.tc-place{display:grid;grid-template-columns:16px auto;gap:1px 4px;place-content:center;align-items:center;width:78px;padding:0}
+#tc-ui:not(.tc-wide) .tc-bar>.tc-place svg{width:16px;height:16px}
+#tc-ui:not(.tc-wide) .tc-place .tc-stack{display:contents}
+#tc-ui:not(.tc-wide) .tc-place small{grid-column:span 2;max-width:74px;line-height:17px;text-align:center}
+#tc-ui:not(.tc-wide) .tc-bar>:is(.tc-map,.tc-hide){width:48px}
+#tc-ui:not(.tc-wide) .tc-bar>.tc-options{width:66px}
+
+/* Scene switch, site links, hint, Show buttons */
+#tc-ui .tc-switch{display:flex;align-items:center;gap:8px;padding:2px;border-radius:24px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--button-edge),var(--shadow)}
+#tc-ui .tc-switch strong{margin:0 4px 0 14px;font-weight:600}
+#tc-ui .tc-pair{display:flex;border-radius:22px;background:var(--surface-alt)}
+#tc-ui .tc-pair button{min-width:74px;border-radius:22px}
+#tc-ui:not(.tc-wide) .tc-switch{padding:0;border-radius:16px}
+#tc-ui .tc-toggle{flex-direction:column;gap:1px;width:66px;padding:0;border-radius:16px;font-size:13px}
+#tc-top .tc-links{display:flex;gap:8px}
+#tc-ui .tc-hint{transform:translateX(-50%);padding:8px 14px;border-radius:18px;background:var(--surface);box-shadow:var(--shadow);font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none}
+
+/* Panel */
+#tc-ui .tc-panel-box{display:flex;flex-direction:column;overflow:hidden;border-radius:19px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--button-edge),var(--panel-shadow)}
+#tc-ui .tc-head{display:flex;align-items:center;flex:none;gap:4px;min-height:56px;padding:0 7px 0 18px;border-bottom:1px solid var(--hairline)}
+#tc-ui .tc-head:has(>.tc-only:first-child:not([hidden])){padding-left:7px}
+/* Long names take more lines and the head grows with them. */
+#tc-ui .tc-words{flex:1;min-width:0;padding:3px 0;overflow-wrap:break-word}
+#tc-ui .tc-words h2{font-size:17px;font-weight:700;line-height:1.2;letter-spacing:-.25px}
+#tc-ui .tc-words h2 span{display:inline-block;max-width:100%}
+#tc-ui .tc-words small{display:block;font-size:13px;font-weight:600}
+#tc-ui .tc-clip{display:flex;flex-direction:column;flex:0 1 auto;min-height:0;overflow:hidden}
+#tc-ui .tc-body{flex:0 1 auto;min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding:8px 12px 12px;scrollbar-width:thin;touch-action:pan-y}
+#tc-ui .tc-map-body{flex:none;width:100%;padding:0}
+#tc-ui .tc-more{flex:none;height:22px;background:var(--accent-soft);color:var(--action-hover);font-size:12px;font-weight:600;line-height:22px;text-align:center}
+#tc-ui .tc-foot{display:flex;flex:none;gap:8px;padding:10px 12px;border-top:1px solid var(--hairline)}
+#tc-ui .tc-foot .tc-float{flex:1}
+#tc-ui .tc-foot .tc-primary{flex:2}
+#tc-ui:not(.tc-wide) .tc-head{min-height:48px}
+#tc-ui:not(.tc-wide) .tc-body:not(.tc-map-body){padding:4px 10px 6px}
+#tc-ui:not(.tc-wide) .tc-foot{padding:6px 10px}
+#tc-ui.tc-short .tc-head{min-height:46px}
+#tc-ui:not(.tc-wide) .tc-panel-box[data-page=map] .tc-head{min-height:52px}
+/* Sideways the map head is one row, so the plan gets the height. */
+#tc-ui.tc-short .tc-panel-box[data-page=map] .tc-head{min-height:45px}
+#tc-ui.tc-short .tc-panel-box[data-page=map] h2{overflow:hidden;line-height:1.5;text-overflow:ellipsis;white-space:nowrap}
+
+/* Lists */
+#tc-ui .tc-floors{display:flex;gap:1px;margin:2px 0 12px;padding:2px;border-radius:13px;background:var(--surface-alt)}
+#tc-ui .tc-floors button{flex:1 1 auto;padding:0 2px;font-size:13px}
+#tc-ui h3{font-size:13px;font-weight:650;line-height:1.3;color:var(--text-dim);margin:12px 2px 8px}
+#tc-ui .tc-line{display:flex;align-items:center;gap:10px;margin:10px 0 6px}
+#tc-ui .tc-line h3{flex:none;margin:0 2px}
+#tc-ui .tc-field{display:flex;align-items:center;flex:1;gap:6px;min-width:0;font-size:12px;font-weight:600;color:var(--text-dim)}
+#tc-ui select{flex:1;width:0;min-width:0;height:44px;padding:0 6px;border:1px solid var(--button-edge);border-radius:11px;background:var(--surface);color:var(--text);font:600 13px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-overflow:ellipsis;cursor:pointer}
+#tc-ui .tc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#tc-ui .tc-grid.tc-one{grid-template-columns:minmax(0,1fr)}
+#tc-ui .tc-grid button{justify-content:flex-start;gap:6px;min-height:46px;padding:4px 10px;font-size:13px;text-align:left}
+#tc-ui .tc-grid button:not(.tc-on){background:var(--surface-alt)}
+#tc-ui .tc-grid button>span{flex:1;min-width:0;overflow-wrap:break-word;text-wrap:balance}
+#tc-ui .tc-grid button>svg{width:16px;height:16px}
+#tc-ui .tc-grid:not(.tc-one)>button:nth-child(odd):last-child,#tc-ui .tc-empty{grid-column:1/-1}
+#tc-ui .tc-empty{padding:12px 4px;color:var(--text-dim)}
+#tc-ui:not(.tc-wide) .tc-floors{margin:0 0 4px;padding:0}
+#tc-ui:not(.tc-wide) h3{margin:4px 3px;font-size:12px}
+#tc-ui:not(.tc-wide) .tc-line{gap:8px;margin:4px 0}
+#tc-ui:not(.tc-wide) .tc-line h3{margin:0 3px}
+/* Still the picker's name for readers. */
+#tc-ui:not(.tc-wide) .tc-field{position:relative}
+#tc-ui:not(.tc-wide) .tc-field>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#tc-ui:not(.tc-wide) .tc-grid{gap:4px}
+#tc-ui:not(.tc-wide) .tc-grid button{min-height:44px;gap:4px;padding:2px 7px;font-size:12.5px}
+@media(hover:hover){#tc-ui .tc-grid button:not(.tc-on):hover{background:var(--accent-soft)}}
+/* Phones enlarge the page around smaller fields. */
+@media(pointer:coarse){#tc-ui select{font-size:16px}}
+
+/* Options */
+#tc-ui .tc-check{display:flex;align-items:center;gap:10px;min-height:62px;padding:8px;border-radius:11px;cursor:pointer;touch-action:manipulation;-webkit-touch-callout:none}
+#tc-ui .tc-check .tc-stack{flex:1;gap:0;font-size:14px;font-weight:600;line-height:1.5}
+#tc-ui .tc-check small{font-size:12.5px;font-weight:400}
+#tc-ui .tc-check input{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;margin:0;border:1.5px solid var(--button-edge);border-radius:6px;background:var(--surface);cursor:inherit}
+#tc-ui .tc-check input:checked{border-color:var(--action);background:var(--action) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12l5 5L20 6'/%3E%3C/svg%3E") center/16px no-repeat}
+#tc-ui .tc-check input:focus-visible{outline:none;box-shadow:none}
+#tc-ui .tc-check:has(:focus-visible){outline:3px solid var(--action-hover);outline-offset:-3px}
+#tc-ui .tc-extras{margin-top:4px;padding-top:4px;border-top:1px solid var(--hairline)}
+#tc-ui .tc-row{justify-content:flex-start;gap:10px;width:100%;min-height:48px;padding:0 8px;text-align:left}
+#tc-ui .tc-row>span{flex:1}
+#tc-ui .tc-note:not(:empty){display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;padding:6px 6px 6px 10px;border-radius:11px;background:var(--accent-soft);font-size:13px;font-weight:600}
+@media(hover:hover){#tc-ui .tc-check:hover{background:var(--surface-alt)}}
+#tc-ui:not(.tc-wide) .tc-check{min-height:54px;padding:4px 8px}
+#tc-ui:not(.tc-wide) .tc-row{min-height:44px}
+#tc-ui.tc-short .tc-extras{display:flex;gap:6px}
+#tc-ui.tc-short .tc-row{flex:1;width:auto;gap:4px;padding:0 6px;background:var(--surface-alt);font-size:13px;white-space:nowrap}
+#tc-ui.tc-short .tc-row>span+svg{display:none}
+#tc-ui .tc-tip{position:absolute;width:max-content;max-width:min(290px,calc(100% - 12px));padding:7px 10px;border-radius:8px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--button-edge),var(--shadow);font-size:12px;font-weight:500;line-height:1.4;text-align:center;pointer-events:none}
+
+/* Help */
+#tc-ui ul{list-style:none}
+#tc-ui .tc-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#tc-ui .tc-cards li{overflow:hidden;border-radius:11px;background:var(--surface-alt);text-align:center}
+#tc-ui .tc-cards li:nth-child(odd):last-child{grid-column:1/-1}
+#tc-ui .tc-cards svg{display:block;width:100%;height:62px}
+#tc-ui .tc-cards b{display:block;padding:6px 6px 8px;font-size:12.5px;font-weight:600;line-height:1.3}
+#tc-ui .tc-lines li{display:flex;align-items:center;gap:10px;padding:7px 4px;font-size:13px;line-height:1.4}
+#tc-ui .tc-lines li+li{border-top:1px solid var(--hairline)}
+#tc-ui .tc-lines svg{flex:none;width:18px;height:18px;color:var(--action-hover)}
+#tc-ui .tc-a-floor{fill:var(--oak-light)}
+#tc-ui .tc-a-line{fill:none;stroke:var(--action);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#tc-ui .tc-a-finger{fill:var(--action);stroke:var(--white);stroke-width:1.8}
+#tc-ui .tc-a-frame{fill:var(--accent-soft);stroke:var(--action);stroke-width:1.8;stroke-dasharray:4 3}
+#tc-ui .tc-a-body{fill:var(--white);stroke:var(--action);stroke-width:2.2}
+#tc-ui .tc-a-wheel,#tc-ui .tc-a-ring{fill:var(--action)}
+#tc-ui .tc-a-rim{fill:var(--white)}
+#tc-ui .tc-a-disk{fill:var(--accent-soft);stroke:var(--white);stroke-width:2}
+#tc-ui .tc-a-seat{fill:none;stroke:var(--action-hover);stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+#tc-ui .tc-m-frame{transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:no-preference){
+ #tc-ui .tc-m-look{animation:tc-look 3.2s ease-in-out infinite}
+ #tc-ui .tc-m-in{animation:tc-in 3.2s ease-in-out infinite}
+ #tc-ui .tc-m-out{animation:tc-out 3.2s ease-in-out infinite}
+ #tc-ui .tc-m-frame{animation:tc-frame 3.2s ease-in-out infinite}
+ #tc-ui .tc-m-wheel{animation:tc-wheel 1.6s ease-in-out infinite}
+ #tc-ui .tc-m-tap{animation:tc-tap 2.8s ease-in-out infinite}
+ :is(#tc-ui,#tc-top)>:is(.tc-bar,.tc-switch,.tc-links,.tc-show,.tc-panel-box){transition:opacity .16s}
+}
+@keyframes tc-look{0%,100%{transform:translateX(-24px)}50%{transform:translateX(24px)}}
+@keyframes tc-in{0%,100%{transform:none}50%{transform:translate(-11px,8px)}}
+@keyframes tc-out{0%,100%{transform:none}50%{transform:translate(11px,-8px)}}
+@keyframes tc-frame{0%,100%{transform:scale(.86)}50%{transform:scale(1.08)}}
+@keyframes tc-wheel{0%,100%{transform:translateY(-2px)}50%{transform:translateY(4px)}}
+@keyframes tc-tap{0%,20%,80%,100%{transform:translate(12px,8px)}40%,60%{transform:none}}
+
+/* While the view is dragged the controls step back. The credit never does. */
+body.tc-drag :is(#tc-ui,#tc-top)>:is(.tc-bar,.tc-switch,.tc-links,.tc-show,.tc-panel-box){opacity:.24;pointer-events:none}
+
+#credit#credit#credit{left:calc(6px + env(safe-area-inset-left))!important;bottom:calc(6px + env(safe-area-inset-bottom))!important;padding:0 6px!important;border-radius:5px;background:var(--surface);box-shadow:var(--shadow);color:var(--text);font:500 10px/16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;opacity:1;pointer-events:none}
+#credit#credit#credit::before{display:none}
+
+#tc-ui .tc-grid .tc-preview{order:-1;width:44px;height:32px;flex:none;object-fit:cover;border-radius:6px;pointer-events:none}
+#tc-ui .tc-grid.tc-one .tc-preview{width:88px;height:50px}
+@media(max-width:359.98px){#tc-ui .tc-grid:not(.tc-one) .tc-preview{width:24px}}
+#tc-ui .tc-grid:not(.tc-one) button:not(.tc-on)>svg:first-child{order:1}
+#tc-ui .tc-grid:not(.tc-one) button:not(.tc-on)>svg:first-child~svg,
+#tc-ui .tc-grid:not(.tc-one) button.tc-on>svg:first-child{display:none}
+/* Movement marks and the retired controls. The old elements stay in the page, unseen and out of the tab order. */
+body > :is(header.top-bar,#viewOptions,#optionTip,.site-pills,#menuPanel,#mapPanel,#lightSwitch,#tutm,#tutd,#lap,#duskTip,#strip,nav.bottom,header.top) { display:none !important; }
+/* Without WebGL there are no new controls, so the page keeps its two links. */
+body:has(#error.show) > .site-pills { display:flex !important; }
+
+#hotspots { user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+#hotspots .mv.tcv-act, #hotspots .mv.tcv-cue {
+  width:var(--w); min-width:44px; height:var(--h,44px); padding:0; gap:7px; border-radius:22px;
+  background:var(--surface); color:var(--text); box-shadow:inset 0 0 0 1px var(--button-edge),var(--shadow);
+  font:600 14px/1.16 system-ui,sans-serif; white-space:nowrap; pointer-events:auto;
+}
+#hotspots .mv.tcv-cue { gap:5px; font-size:13px; }
+#hotspots .mv:is(.tcv-act,.tcv-cue) svg {
+  display:block; width:19px; height:19px; flex:none; fill:none; stroke:var(--action-hover); stroke-width:1.85;
+  stroke-linecap:round; stroke-linejoin:round;
+}
+#hotspots .mv.tcv-cue i { display:block; flex:none; }
+#hotspots .mv.tcv-cue b { font-weight:600; text-align:center; white-space:pre; }
+#hotspots .mv.tcv-act span { position:static; display:inline; padding:0; background:none; box-shadow:none; font:inherit; transform:none; opacity:1; }
+#hotspots .mv.tcv-edge svg { stroke-width:3; width:16px; height:16px; }
+#hotspots .mv.tcv-right { flex-direction:row-reverse; }
+#hotspots .mv:is(.tcv-act,.tcv-cue):is(:hover,.lit) { background:var(--surface-alt); box-shadow:inset 0 0 0 1.5px var(--action),var(--shadow); }
+#hotspots .mv:is(.tcv-act,.tcv-cue):focus-visible { outline:3px solid var(--action-hover); outline-offset:-3px; }
+#hotspots.tcv-compact .mv.tcv-act { font-size:13px; }
+#hotspots.tcv-compact .mv.tcv-cue { font-size:12px; }
+#hotspots.tcv-compact .mv.tcv-edge { flex-direction:column; gap:1px; border-radius:16px; }
+
+/* Rings lie on the floor, seats and beds stand on a pale disk. */
+#hotspots .mv.floor svg {
+  width:calc(var(--diameter,26px)*1.2); height:calc(var(--diameter,26px)*.66); padding:0; border:3px solid var(--white); border-radius:50%;
+  background:var(--action); box-shadow:0 0 0 1.5px var(--action-hover),0 2px 5px #19344780;
+}
+#hotspots .mv.floor.plain svg { border-width:2px; }
+#hotspots .mv.floor svg > * { display:none; }
+#hotspots .mv.floor:is(.lit,:focus-visible) svg { background:var(--action-hover); border-color:var(--white); box-shadow:0 0 0 3px var(--action-hover),0 2px 5px #19344780; }
+#hotspots .mv.figure svg {
+  width:32px; height:32px; padding:6px; border:0; border-radius:50%; background:var(--accent-soft); stroke:var(--action-hover); stroke-width:1.85;
+  box-shadow:inset 0 0 0 1.5px var(--action-hover),0 0 0 2px var(--white),0 2px 8px #19344760;
+}
+#hotspots .mv.figure:is(.lit,:focus-visible) svg { background:var(--highlight); }
+#hotspots .mv:is(.floor,.figure) span, #hotspots .floorCaption {
+  border-radius:9px; padding:4px 8px; background:var(--surface); color:var(--text); font:600 12px/1.2 system-ui,sans-serif;
+  box-shadow:inset 0 0 0 1px var(--button-edge),var(--shadow);
+}
+
+#hotspots .mv { transition:opacity .16s; }
+#hotspots.tcv-drag .mv { pointer-events:none; }
+#hotspots.tcv-drag .mv.tcv-act { opacity:.24; }
+#hotspots.tcv-drag :is(.mv:not(.tcv-act),.floorCaption), #hotspots.tcv-clear :is(.tcv-retry,.floorCaption) { visibility:hidden; transition:none; }
+
+.sharpening {
+  width:12px; height:12px; border:2px solid var(--highlight); border-top-color:var(--action-hover); border-right-color:var(--action-hover);
+  border-radius:50%; box-shadow:0 0 0 1px var(--text),0 0 0 2px var(--white); pointer-events:none; animation:sharpening 1s linear infinite;
+}
+.sharpening[hidden] { display:none; }
+@keyframes sharpening { to { transform:rotate(1turn); } }
+.sharpening.tcv-sharpening { position:fixed; top:auto; bottom:calc(8px + env(safe-area-inset-bottom)); left:8px; z-index:9; margin:0; }
+body.tc-clear :is(.tcv-sharpening,#loadingBar) { visibility:hidden; }
+@media (prefers-reduced-motion:reduce) {
+  #hotspots .mv { transition:none; }
+  .sharpening { animation:none; }
+  .loading-bar.active { animation:none; transform:none; }
+}
+</style>
 <script>
 (()=>{
 const SCENES = [{"name":"Deck","slug":"deck","label":"Deck","room":"Deck","floor":"Main","fz":0,"x":0.0,"y":-0.725,"h":1.524,"start":[0,-5.0],"links":[{"name":"p2-e10","show":true,"throughDoor":true,"kind":"walk","label":"Inside entry","ring":true,"bearing":-18.522157,"distance":1.038858,"arrivalYaw":4.477843,"arrivalPitch":-8,"aim":[-0.33,0.26,0.01],"surfaceM":4e-06,"correction":23}],"floorRuns":"ffffffffeb02b202b205af05ae06ad07ad07ac0804019f03010b05029e0e06039b01010e06039d0e06049e0c05059e0d01099d17991c971e961f2e013e0127202d023c0128212e0238022921010429033603292629053205292616090a072e070a091627140a0a092a090a0a1428140a0a0c240c0a0a142b110c06131a13060c11310e2e082e0e3601010a640a010143016401ffffffffffff81","seen":[[9,1.0],[1,2.1],[2,3.7],[8,4.7]],"sphere":"data:image/webp;base64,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"},{"name":"Living room","slug":"living-room","label":"Living room","room":"Living room","floor":"Main","fz":0.0,"x":-0.55,"y":1.345,"h":1.524,"start":[0,-5.0],"links":[{"name":"p2-e10","show":true,"throughDoor":false,"kind":"walk","label":"Inside entry","ring":true,"bearing":168.53782,"distance":1.107125,"arrivalYaw":168.53782,"arrivalPitch":-8,"aim":[-0.33,0.26,0.01],"surfaceM":4e-06,"correction":0},{"name":"Sofa","show":true,"throughDoor":false,"kind":"pose","label":"Sit on the sofa","ring":false,"bearing":100.437475,"distance":1.405838,"arrivalYaw":-90.0,"arrivalPitch":-5.0},{"name":"Chair","show":true,"throughDoor":false,"kind":"pose","label":"Sit in the chair","ring":false,"bearing":-159.534833,"distance":1.156155,"arrivalYaw":0,"arrivalPitch":-5.0},{"name":"Kitchenette","show":true,"throughDoor":false,"kind":"walk","label":"Kitchenette","ring":true,"bearing":6.751258,"distance":1.616207,"arrivalYaw":-0.248742,"arrivalPitch":-8,"aim":[-0.36,2.95,0.0],"surfaceM":1e-06,"correction":-7}],"floorRuns":"ffffffffffffff0d03b103b103b10847016408470c5909450d590c420d580d420d580d400f570e3f10570e3c13570e3a15561037175611341a551211011f01071c4c140e030102251a01014b150c0f1e1b4b180717181b3503121b0317191c310712321b1e2a01030a10331b1e01022602030c0e33182101032503030e0a351427270203120201023b092d2702035301342801038b289302011d93020a15a4020c03ffffffff5e","seen":[[9,1.1],[2,1.6],[0,2.1],[8,2.6]]},{"name":"Kitchenette","slug":"kitchenette","label":"Kitchenette","room":"Kitchenette","floor":"Main","fz":0.0,"x":-0.36,"y":2.95,"h":1.524,"start":[-115.0,-19.0],"links":[{"name":"p2-e09","show":true,"throughDoor":true,"kind":"step","label":"Step to Bedroom entry","ring":false,"bearing":-1.101706,"distance":1.040192,"arrivalYaw":20,"arrivalPitch":-8},{"name":"Bath","show":true,"throughDoor":true,"kind":"step","label":"Step to Bath","ring":false,"bearing":49.600096,"distance":0.64123,"arrivalYaw":108.0,"arrivalPitch":0},{"name":"Living room","show":true,"throughDoor":false,"kind":"walk","label":"Living room","ring":true,"bearing":-173.248742,"distance":1.616207,"arrivalYaw":157.751258,"arrivalPitch":-8,"aim":[-0.55,1.345,0.0],"surfaceM":1e-06,"correction":-29}],"floorRuns":"ffffffffffffae05af07ac08ad075202560105084e055201060b4a065102050b4b055202050b4a065106010b4a07511301010201440751184407220106042418440721020604241844071f0406042418440709051006040524184408020b0e11241844150d12241844150b14241844150817241844150619231a43180319221d3d020134231e3b392121373b1f25333d1d28303f1b2f264418381a4a13a109ffffffffff72","seen":[[3,0.6],[8,1.0],[1,1.6],[9,2.7],[0,3.7]]},{"name":"Bath","slug":"bath","label":"Bath","room":"Bath","floor":"Main","fz":0,"x":0.11,"y":3.35,"h":1.35,"start":[108.0,0],"links":[{"name":"Kitchenette","show":true,"throughDoor":true,"kind":"step","label":"Step to Kitchenette","ring":false,"bearing":-130.399904,"distance":0.64123,"arrivalYaw":-115.0,"arrivalPitch":-19.0}],"floorRuns":"ffffffffffffff70020101b004b00304013e026c0304033b026d0a3a026e0a39026f0a3703700a3503720a3305720a31074d03220c2d094907220d290c420e220e280c3f1122110101230c33020a112215210d31030a1122191d102e040911221f17162606081222260805021725070812224c2422224c2224224c2026224c1e2a204c1b301d4c17371a4c1044144c0a530b5003ffffef01ffffb4","seen":[[2,0.6],[8,0.8],[1,2.1]]},{"name":"Bedroom","slug":"bedroom","label":"Bedroom","room":"Bedroom","floor":"Main","fz":0,"x":-0.25,"y":4.98,"h":1.524,"start":[0,-5.0],"links":[{"name":"p2-e09","show":true,"throughDoor":false,"kind":"step","label":"Step to Bedroom entry","ring":false,"bearing":-172.519114,"distance":0.998499,"arrivalYaw":20,"arrivalPitch":-8},{"name":"Bed","show":true,"throughDoor":false,"kind":"pose","label":"Lie on the bed","ring":false,"bearing":91.893386,"distance":1.454513,"arrivalYaw":-63.0,"arrivalPitch":10.0}],"floorRuns":"ffffffffff4a03b104ae07ad07ad08ac08ac09ab09ab09aa0ba90ca60ea60fa50fa510a4100b022c02691108042c042401421105072c076411010b2c0b110103014a0d040d2a0d7010241071121e1273161416763c793a7c368032842e8928911ea00a","seen":[[2,2.0],[1,3.6],[9,4.7]]},{"name":"Sofa","slug":"sofa","label":"Sofa","room":"Sofa","floor":"Main","fz":0,"x":0.78,"y":1.1,"h":1.14,"start":[-90,-5],"links":[{"name":"Living room","show":true,"throughDoor":false,"kind":"stand","label":"Stand up","ring":false,"bearing":-79.562525,"distance":1.405838,"arrivalYaw":0,"arrivalPitch":-5.0},{"name":"Chair","show":true,"throughDoor":false,"kind":"pose","label":"Sit in the chair","ring":false,"bearing":-114.762443,"distance":1.891521,"arrivalYaw":0,"arrivalPitch":-5.0}],"floorRuns":"ffffffffffffffff2906a90c0e012402730c0c0a0202050102040b04740c0a0b0204020103050707760c060b07030406030a761d07040214762605137618020c05137614171377111b1178101d0f790f1d11780f1c1476101914780f010115167a0d010411157d0c011401147f0b01140112821f0111822f8c26932199120503","seen":[[9,1.4],[0,2.0]]},{"name":"Chair","slug":"chair","label":"Chair","room":"Chair","floor":"Main","fz":0,"x":-0.937,"y":0.308,"h":1.19,"start":[0,-5],"links":[{"name":"Living room","show":true,"throughDoor":false,"kind":"stand","label":"Stand up","ring":false,"bearing":20.465167,"distance":1.156155,"arrivalYaw":0,"arrivalPitch":-5.0},{"name":"Sofa","show":true,"throughDoor":false,"kind":"pose","label":"Sit on the sofa","ring":false,"bearing":65.237557,"distance":1.891521,"arrivalYaw":-90.0,"arrivalPitch":-5.0}],"floorRuns":"fffffffff201b306af07ad07ad07ac09ab0aab0b030101021b010c017c0f1b020b037c0d1b020c027e0c1a020b037f0d0d0a010305087f11071d803480348034803480347f357f357d377c386003163b5e08123c5d010504133a5902223736011d0428343f010c082d363b03030a3526020f3605432308102e07471e101f17084b1e1b091b0a511f350d5c15080125137a368724","seen":[[9,0.6],[2,2.7],[8,3.7]]},{"name":"Bed","slug":"bed","label":"Bed","room":"Bed","floor":"Main","fz":0,"x":0.96,"y":4.94,"h":0.717831,"start":[-55,10],"links":[{"name":"Bedroom","show":true,"throughDoor":false,"kind":"stand","label":"Stand up","ring":false,"bearing":-88.106614,"distance":1.454513,"arrivalYaw":0,"arrivalPitch":-5.0}],"startTall":[-63.0,10.0],"floorRuns":"","seen":[]},{"name":"p2-e09","slug":"p2-e09","label":"Bedroom entry","room":"Bedroom","floor":"Main","fz":0.0,"x":-0.38,"y":3.99,"h":1.524,"start":[20,-8],"links":[{"name":"Kitchenette","show":true,"throughDoor":true,"kind":"walk","label":"Kitchenette","ring":true,"bearing":178.898294,"distance":1.040192,"arrivalYaw":-179.101706,"arrivalPitch":-8,"aim":[-0.36,2.95,0.0],"surfaceM":1e-06,"correction":2},{"name":"Bedroom","show":true,"throughDoor":false,"kind":"step","label":"Step to Bedroom","ring":false,"bearing":7.480886,"distance":0.998499,"arrivalYaw":0,"arrivalPitch":-5.0}],"floorRuns":"fffffffffffb05b004ac010306aa020208a80ba90ca80ca80c95040f0d92060f0d490642070f0d490840070f0e480840070f0e470940070f0f450941070e10440a41080d11420b410b0913400c2a090e0e05143e0d2b090e0f04153c0e2a0a0f282402130f2a0b0f291c0a10112a0c0d2b1b0a0d132a0d0d2d190b0817290e0d2d180c031b290f0d2f162929110c31132928130c33112827150b380c282519093b0928231d024108291d980cffffffff3c","seen":[[3,0.8],[2,1.0],[1,2.6],[9,3.7],[0,4.7]]},{"name":"p2-e10","slug":"p2-e10","label":"Inside entry","room":"Living room","floor":"Main","fz":0.01,"x":-0.33,"y":0.26,"h":1.534,"start":[1,-5],"links":[{"name":"Deck","show":true,"throughDoor":true,"kind":"walk","label":"Deck","ring":true,"bearing":161.477843,"distance":1.038858,"arrivalYaw":161.477843,"arrivalPitch":-8,"aim":[0.0,-0.725,0],"surfaceM":0.005638,"correction":0},{"name":"Living room","show":true,"throughDoor":false,"kind":"walk","label":"Living room","ring":true,"bearing":-11.46218,"distance":1.107125,"arrivalYaw":2.53782,"arrivalPitch":-8,"aim":[-0.55,1.345,0.0],"surfaceM":3e-06,"correction":14}],"floorRuns":"ffffffffffa201b302b2020102af06ae07ac08ab09ab09aa0aaa0ba90c9e02070d06013b03621103023907591603032002160f0602491308031f01131b47140a021e01121c46150c021c02111c430101160d031a02111c35010b0301160f0318030f1d350503070116100515030d1f20051a0501171008110408231f061c030117110d0b2f1f071c1b1017012f1e081c1d0f461d0a1a210b481b0b080902290251190c0107010901290152180c028f150d019311a809ae01ffffffff82","seen":[[0,1.0],[1,1.1],[2,2.7],[8,3.7]]}];
@@ -1285,7 +1562,7 @@ const MOVE = Object.freeze({
   group:12, arrowDrift:60, touch:44,
   ring:26, ringMetres:3.2, ringMin:12, dotMin:16, gapMouse:20, gapTouch:30,
   reachMouse:22, reachTouch:30, horizon:3, pickMetres:1.5, pickShare:.3,
-  slopMouse:6, slopTouch:10, press:400, twice:300, twicePx:12,
+  slopMouse:5, slopTouch:5, press:400, twice:300, twicePx:12,
   walkCone:20, walkMin:1, walkMax:5, walkBest:3, aheadDeg:50, preload:2, middleBytes:1.5e6
 });
 const settings = typeof tourSettings==='undefined' ? {} : tourSettings;
@@ -1749,7 +2026,7 @@ function stopFacing() {
 function manual() {
   stopFacing();
   expanded=null;
-  if (!sceneLoaded || !transitioning || motion?.opts.force) return;
+  if (!sceneLoaded || !transitioning || motion?.opts.force || pendingMove?.force) return;
   if (motion) {
     cancelAnimationFrame(motion.raf);
     // Keep the destination once it is the main picture.
@@ -1780,8 +2057,8 @@ function tap(e,press) {
   const x=e.clientX,y=e.clientY;
   if (!sceneLoaded || covered() || press.moved || press.button || e.timeStamp-press.at>MOVE.press) return;
   const again=lastTap && e.timeStamp-lastTap.at<MOVE.twice && Math.hypot(x-lastTap.x,y-lastTap.y)<MOVE.twicePx;
-  lastTap={x,y,at:e.timeStamp};
   if (again) return;
+  lastTap={x,y,at:e.timeStamp};
   if (motion) {
     finishMove();
     const under=document.elementFromPoint(x,y)?.closest('#hotspots button');
@@ -1806,7 +2083,7 @@ function installViewControls() {
   });
 
   function beyond(e) {
-    return Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > (e.pointerType === 'touch' ? MOVE.slopTouch : MOVE.slopMouse);
+    return Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) >= (e.pointerType === 'touch' ? MOVE.slopTouch : MOVE.slopMouse);
   }
   canvas.addEventListener('pointerleave', () => { pointer = null; if (!drag) light(null); });
   canvas.addEventListener('pointermove', e => {
@@ -1818,8 +2095,8 @@ function installViewControls() {
       light(null);
       canvas.style.cursor = 'grabbing';
     }
-    // A still press during a move may become a tap on the next picture.
-    if (!drag.moved && transitioning) return;
+    // A still press stays a tap, also during a move. The view turns only once it is a drag.
+    if (!drag.moved) return;
     if (e.movementX || e.movementY || e.pointerType==='touch') manual();
     const dx = e.clientX - drag.x;
     const dy = e.clientY - drag.y;
@@ -1896,7 +2173,7 @@ function installViewControls() {
   canvas.addEventListener('touchcancel', endPinch);
 
   window.addEventListener('keydown', e => {
-    if (covered()) return;
+    if (!travel.keys(e)) return;
     const step = 0.06;
     if (e.key === 'ArrowLeft') {
       yaw -= step;
@@ -1951,6 +2228,7 @@ function face(link) {
   frame(start);
 }
 window.addEventListener('keydown',e=>{
+  if (!travel.keys(e)) return;
   if (e.target.isContentEditable || e.target.closest('input,textarea,select,[role=textbox]') ||
       e.altKey || e.ctrlKey || e.metaKey) return;
   const go=e.key.toLowerCase()==='w' || (e.key==='ArrowUp' && e.shiftKey);
@@ -2755,6 +3033,1854 @@ installViewControls();
 
 window.addEventListener('resize', resize);
 resize();
+const createTourMap=(()=>{
+/* Shared map body. Inlined inside the viewer closure: createTourMap(host, api, state, actions). */
+
+/* Short room identity for the drawing. Grouping always uses the full room name. */
+function tcmShort(room) {
+  const s = String(room || '');
+  if (/porch/i.test(s)) return 'Porch';
+  if (/^stair/i.test(s)) return 'Stairs';
+  if (/ hall$/i.test(s)) return 'Hall';
+  const known = {'Living room': 'Living', 'Dining room': 'Dining', 'Family room': 'Family', 'Walk in closet': 'Closet',
+    'Primary bedroom': 'Primary bed', 'West storage': 'Storage', 'Rear storage': 'Storage',
+    'Front portico': 'Portico', 'Front study': 'Study', 'Bath': 'Primary bath'};
+  return known[s] || s;
+}
+
+/* Stops of one floor in pixel space, never the current one. Stops without a point are returned apart.
+   extra lists stops the drawing also shows on this floor, such as the first street view beside the ground plan. */
+function tcmPoints(scenes, coords, floor, current, box, scale, extra) {
+  const points = [], loose = [];
+  scenes.forEach((scene, i) => {
+    if ((scene.floor !== floor && !(extra && extra.includes(i))) || i === current) return;
+    const p = coords(i, floor);
+    if (p) points.push({i, room: scene.room, x: (p[0] - box[0]) * scale, y: (p[1] - box[1]) * scale});
+    else loose.push(i);
+  });
+  return {points, loose};
+}
+
+/* Merge the closest two groups of the same room within reach of each other. Each group is then anchored on
+   its own middle stop, so a pin always starts from a surveyed point inside its room. */
+function tcmCluster(points, near) {
+  const groups = points.map(p => ({room: p.room, members: [p], x: p.x, y: p.y}));
+  for (;;) {
+    let best = near, a = -1, b = -1;
+    for (let i = 0; i < groups.length; i++) {
+      for (let j = i + 1; j < groups.length; j++) {
+        if (groups[i].room !== groups[j].room) continue;
+        const d = Math.hypot(groups[i].x - groups[j].x, groups[i].y - groups[j].y);
+        if (d < best) { best = d; a = i; b = j; }
+      }
+    }
+    if (a < 0) break;
+    const g = groups[a], h = groups[b], n = g.members.length, m = h.members.length;
+    g.x = (g.x * n + h.x * m) / (n + m);
+    g.y = (g.y * n + h.y * m) / (n + m);
+    g.members = g.members.concat(h.members);
+    groups.splice(b, 1);
+  }
+  return groups.map(g => {
+    const far = p => Math.hypot(p.x - g.x, p.y - g.y);
+    const middle = g.members.reduce((p, q) => far(q) < far(p) ? q : p);
+    return {room: g.room, ids: g.members.map(p => p.i).sort((p, q) => p - q), x: middle.x, y: middle.y};
+  });
+}
+
+/* Whether a spot reads as belonging to name: the nearest surveyed stop carries it. */
+function tcmOwns(x, y, name, stops, key) {
+  let best = Infinity, owner = null;
+  for (const p of stops) {
+    const d = (p.x - x) * (p.x - x) + (p.y - y) * (p.y - y);
+    if (d < best) { best = d; owner = p; }
+  }
+  return !owner || key(owner.room) === name;
+}
+
+function tcmHits(box, others) {
+  return others.some(o => Math.abs(o.x - box.x) * 2 < o.w + box.w && Math.abs(o.y - box.y) * 2 < o.h + box.h);
+}
+
+/* Give each group a free 44 px square close to its true spot (px, py). null means it goes to the named list.
+   The current stop keeps a 48 px square, so a painted 30 px badge stays outside its cone at every heading and
+   nothing moves while the view turns. beside holds the free width left and right of the frame, where a pin may
+   stand with a leader. anywhere also allows a spot inside another room. */
+function tcmPlace(groups, w, h, dot, reach, stops, beside, anywhere) {
+  const blocks = dot ? [{x: dot[0], y: dot[1], w: 48, h: 48}] : [], step = reach > 60 ? 4 : 2;
+  const edge = 24;
+  const order = groups.slice().sort((a, b) => b.ids.length - a.ids.length || a.y - b.y || a.x - b.x);
+  for (const g of order) {
+    let best = reach * reach + 1, found = null;
+    let deep = 46;
+    const take = (x, y) => {
+      const out = x < -18 && x >= 22 - beside[0] || x > w + 18 && x <= w + beside[1] - 22;
+      if (y < edge || y > h - edge || !out && (x < edge || x > w - edge)) return;
+      const d = (x - g.x) * (x - g.x) + (y - g.y) * (y - g.y);
+      /* Pins beside the drawing leave a line for a name between them. */
+      const tall = out ? 52 : 46;
+      if (d < best && !tcmHits({x, y, w: 46, h: tall}, blocks) &&
+        (anywhere || out || d <= 28 * 28 || tcmOwns(x, y, g.room, stops, room => room))) {
+        best = d;
+        found = [x, y];
+        deep = tall;
+      }
+    };
+    take(g.x, g.y);
+    if (!found) {
+      for (let dx = -reach; dx <= reach; dx += step) for (let dy = -reach; dy <= reach; dy += step) take(g.x + dx, g.y + dy);
+    }
+    g.px = found ? found[0] : null;
+    g.py = found ? found[1] : null;
+    if (found) blocks.push({x: found[0], y: found[1], w: 46, h: deep});
+  }
+  return groups;
+}
+
+/* Gather same-room stops within about a third of the drawn width, and a little further if a pin finds no space.
+   Then one pin per room and longer leaders, until every pin stands on the drawing or beside it. */
+function tcmLayout(points, w, h, dot, stops, beside) {
+  const base = Math.max(56, w * 0.33), far = w + h;
+  const steps = [[base, 60], [base * 1.3, 60], [base * 1.6, 60], [far, 60], [far, 120], [base * 1.6, far, true], [far, far, true]];
+  let groups = [], best = Infinity;
+  for (const [near, reach, anywhere] of steps) {
+    const trial = tcmPlace(tcmCluster(points, near), w, h, dot, reach, stops, beside, anywhere);
+    const missed = trial.reduce((n, g) => n + (g.px === null ? g.ids.length : 0), 0);
+    if (missed < best) { best = missed; groups = trial; }
+    if (!missed) break;
+  }
+  return groups;
+}
+
+/* One printed name per short name, the main rooms first, each near a pin of that room and clear of pins,
+   the current dot and its 64 px cone. A name stands on the drawing or beside it, never across the frame.
+   small also keeps the leader dots clear and may set a name beside the drawing on a line from its pin (from). taken is extended with every name placed. */
+function tcmNames(groups, w, h, dot, stops, beside, small) {
+  const main = ['Kitchen', 'Living', 'Dining', 'Porch', 'Hall'];
+  const rank = name => main.includes(name) ? main.indexOf(name) : main.length;
+  const taken = groups.map(g => ({x: g.px, y: g.py, w: 30, h: 30}));
+  if (dot) taken.push({x: dot[0], y: dot[1], w: 64, h: 64});
+  if (small) groups.forEach(g => taken.push({x: g.x, y: g.y, w: 8, h: 8}));
+  const order = groups.slice().sort((a, b) => rank(tcmShort(a.room)) - rank(tcmShort(b.room)) || b.ids.length - a.ids.length);
+  const names = [];
+  for (const g of order) {
+    const name = tcmShort(g.room), wide = Math.ceil(name.length * 7 + 10);
+    if (names.some(n => n.name === name)) continue;
+    for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1], [1, -1], [-1, -1], [1, 1], [-1, 1]]) {
+      const spot = {x: g.px + dx * (wide / 2 + 17), y: g.py + dy * 25, w: wide, h: 17, name};
+      if (!dx && g.px < 0) spot.x = Math.min(spot.x, -4 - wide / 2);
+      if (!dx && g.px > w) spot.x = Math.max(spot.x, w + 4 + wide / 2);
+      const l = spot.x - wide / 2, r = spot.x + wide / 2;
+      const out = r <= -4 && l >= 1 - beside[0] || l >= w + 4 && r <= w + beside[1] - 1;
+      if (!out && (l < 5 || r > w - 5) || spot.y < 13 || spot.y > h - 13 || tcmHits(spot, taken) ||
+        !out && !tcmOwns(spot.x, spot.y, name, stops, tcmShort)) continue;
+      taken.push(spot);
+      names.push(spot);
+      break;
+    }
+    if (!small || names.some(n => n.name === name)) continue;
+    const left = g.px < w / 2, room = beside[left ? 0 : 1];
+    if (g.px < 0 || g.px > w || room < wide + 7) continue;
+    for (const dy of [0, -18, 18, -36, 36]) {
+      const edge = left ? -6 : w + 6, spot = {x: edge + (left ? -wide : wide) / 2, y: g.py + dy, w: wide, h: 17, name, from: [g.px, g.py, edge]};
+      if (spot.y < 13 || spot.y > h - 13 || tcmHits(spot, taken)) continue;
+      let clear = true;
+      for (let t = 0.05; t < 1 && clear; t += 0.05) {
+        const x = g.px + (edge - g.px) * t, y = g.py + dy * t;
+        clear = Math.hypot(x - g.px, y - g.py) < 22 || !tcmHits({x, y, w: 2, h: 2}, taken);
+      }
+      if (!clear) continue;
+      taken.push(spot);
+      names.push(spot);
+      break;
+    }
+  }
+  return {names, taken};
+}
+
+/* Plan size inside the body. Width is taken from the body, height from what it can show. Sideways the whole
+   plan always fits beside the floor buttons (rail px wide) and beside tells the width left over on each side. */
+function tcmSize(width, height, ratio, rail) {
+  const across = rail ? width - 16 - rail - 6 : width - 20;
+  const down = rail ? height - 8 : height - 12 - 54;
+  const least = rail ? 0 : Math.min(across, 200);
+  const w = Math.floor(Math.max(least, Math.min(across, down * ratio, 520)));
+  const free = rail ? across - w : 0, half = Math.floor(free / 2);
+  return {w, h: Math.floor(w / ratio + (rail ? 0 : 0.5)), beside: half >= 42 ? [half, half] : [0, free >= 42 ? free : 0]};
+}
+
+function createTourMap(host, api, state, actions) {
+  const doc = host.ownerDocument, win = doc.defaultView, SVG = 'http://www.w3.org/2000/svg';
+  const make = (tag, cls, text) => {
+    const el = doc.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  };
+  const draw = (tag, attrs) => {
+    const el = doc.createElementNS(SVG, tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  };
+
+  const first = api.get();
+  let index = first.index, lastDeg = null, cone = null, tip = null;
+  let beside = [0, 0];
+  let dead = false, queued = 0, seenW = 0, seenH = 0, holdTimer = 0, leaveTimer = 0;
+  if (!(state.floor >= 0 && state.floor < api.levels.length)) state.floor = api.scenes[index].floor;
+
+  /* The page rewrites the live viewBox on Street and keeps the house box in data-box. */
+  const readBox = text => String(text).trim().split(/[\s,]+/).map(Number);
+  const houseBox = readBox(api.plan.getAttribute('data-box') || api.plan.getAttribute('viewBox'));
+  const streetBox = readBox(api.streetBox || houseBox.join(' '));
+
+  /* A quiet copy of the drawing: no dots, wedge, ids, roles or names the page's own scripts look for. */
+  const drawing = api.plan.cloneNode(true);
+  const drawn = new Map();
+  drawing.querySelectorAll('.map-level').forEach(g => {
+    drawn.set(Number(g.getAttribute('data-level')),
+      Array.from(g.querySelectorAll('.map-dot-wrap'), d => Number(d.getAttribute('data-index'))));
+  });
+  drawing.querySelectorAll('.map-dots,.map-dot-wrap,.map-wedge,#wedgeGroup,.map-tooltip').forEach(el => el.remove());
+  const levelGroups = new Map();
+  drawing.querySelectorAll('.map-level').forEach(g => {
+    levelGroups.set(Number(g.getAttribute('data-level')), g);
+    g.removeAttribute('data-level');
+    g.classList.remove('map-level');
+    g.classList.add('tcm-level');
+  });
+  [drawing, ...drawing.querySelectorAll('*')].forEach(el => {
+    ['id', 'data-index', 'data-box', 'tabindex', 'role', 'aria-label'].forEach(a => el.removeAttribute(a));
+  });
+  drawing.setAttribute('class', 'tcm-plan');
+  drawing.setAttribute('aria-hidden', 'true');
+  drawing.setAttribute('focusable', 'false');
+
+  const root = make('div', 'tcm-root');
+  const floors = make('div', 'tcm-floors');
+  floors.setAttribute('role', 'group');
+  floors.setAttribute('aria-label', 'Level');
+  const floorButtons = api.levels.map((name, n) => {
+    const b = make('button', 'tcm-floor', name);
+    b.type = 'button';
+    b.setAttribute('data-tcm-key', 'floor:' + n);
+    b.addEventListener('click', () => {
+      if (state.floor === n) return;
+      state.floor = n;
+      render();
+    });
+    floors.appendChild(b);
+    return b;
+  });
+  const map = make('div', 'tcm-map');
+  const more = make('div', 'tcm-more');
+  root.append(floors, map, more);
+  host.appendChild(root);
+
+  function hideTip() {
+    clearTimeout(holdTimer);
+    clearTimeout(leaveTimer);
+    if (tip) tip.hidden = true;
+  }
+
+  function showTip(button, text) {
+    if (!tip) return;
+    clearTimeout(leaveTimer);
+    tip.textContent = text;
+    tip.hidden = false;
+    const w = map.clientWidth, x = parseFloat(button.style.left), y = parseFloat(button.style.top);
+    const half = tip.offsetWidth / 2, tall = tip.offsetHeight;
+    tip.style.left = Math.max(half + 4 - beside[0], Math.min(w + beside[1] - half - 4, x)) + 'px';
+    tip.style.top = (y - 24 - tall >= 2 ? y - 24 - tall : y + 24) + 'px';
+  }
+
+  /* Name on hover, keyboard focus or a 400 ms hold. A hold never travels. */
+  function nameable(button, text) {
+    let held = false, from = null;
+    button.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') showTip(button, text); });
+    button.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideTip(); });
+    button.addEventListener('focus', () => { if (button.matches(':focus-visible')) showTip(button, text); });
+    button.addEventListener('blur', hideTip);
+    button.addEventListener('pointerdown', e => {
+      held = false;
+      from = [e.clientX, e.clientY];
+      hideTip();
+      if (e.pointerType !== 'mouse') holdTimer = setTimeout(() => { held = true; showTip(button, text); }, 400);
+    });
+    button.addEventListener('pointermove', e => {
+      if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 5) clearTimeout(holdTimer);
+    });
+    button.addEventListener('pointerup', () => {
+      clearTimeout(holdTimer);
+      from = null;
+      if (held) leaveTimer = setTimeout(hideTip, 3000);
+    });
+    button.addEventListener('pointercancel', () => { held = false; from = null; hideTip(); });
+    button.addEventListener('contextmenu', e => e.preventDefault());
+    button.addEventListener('keydown', e => {
+      held = false;
+      if (e.key === 'Escape' && tip && !tip.hidden) { e.preventDefault(); e.stopPropagation(); hideTip(); }
+    });
+    return () => { const was = held; held = false; return was; };
+  }
+
+  const viewName = ids => ids.length === 1 ? api.scenes[ids[0]].label :
+    api.scenes[ids[0]].room + ' · ' + ids.length + ' views';
+  const choose = ids => ids.length === 1 ? actions.go(ids[0]) : actions.group(api.scenes[ids[0]].room, ids.slice());
+  const keyOf = ids => ids.length === 1 ? 'go:' + ids[0] : 'group:' + ids[0];
+
+  function pin(g) {
+    const button = make('button', 'tcm-pin');
+    button.type = 'button';
+    button.setAttribute('data-tcm-key', keyOf(g.ids));
+    button.setAttribute('aria-label', g.ids.length === 1 ? viewName(g.ids) :
+      viewName(g.ids) + ': ' + g.ids.map(i => api.scenes[i].label).join(', '));
+    button.style.left = g.px + 'px';
+    button.style.top = g.py + 'px';
+    const disk = make('span', g.ids.length > 1 ? 'tcm-disk' : 'tcm-disk tcm-single', g.ids.length > 1 ? String(g.ids.length) : '');
+    disk.setAttribute('aria-hidden', 'true');
+    button.appendChild(disk);
+    const wasHeld = nameable(button, viewName(g.ids));
+    button.addEventListener('click', e => {
+      if (wasHeld() && e.detail !== 0) return;
+      hideTip();
+      choose(g.ids);
+    });
+    return button;
+  }
+
+  /* Printed names beside pins. A drawing word stays only if it is clear and its name is not printed already.
+     On a small plan it is set at 11.5 px, or left out where that finds no room. */
+  function labels(groups, w, h, dot, box, scale, layer, stops, small, links) {
+    const {names, taken} = tcmNames(groups, w, h, dot, stops, beside, small);
+    for (const spot of names) {
+      const label = make('span', 'tcm-name', spot.name);
+      label.setAttribute('aria-hidden', 'true');
+      label.style.cssText = 'left:' + spot.x + 'px;top:' + spot.y + 'px;width:' + spot.w + 'px';
+      map.appendChild(label);
+      if (spot.from) links.appendChild(draw('line', {x1: spot.from[0], y1: spot.from[1], x2: spot.from[2], y2: spot.y}));
+    }
+    if (!layer) return;
+    const used = new Set(names.map(n => n.name));
+    layer.querySelectorAll('text').forEach(t => {
+      if (t.closest('.map-compass')) return;
+      const word = t.textContent.trim(), name = tcmShort(word);
+      const spot = {x: (Number(t.getAttribute('x')) - box[0]) * scale, y: (Number(t.getAttribute('y')) - box[1] - 0.12) * scale,
+        w: small ? word.length * 6.8 + 4 : word.length * 0.18 * scale, h: small ? 15 : 0.34 * scale};
+      t.style.fontSize = small ? 11.5 / scale + 'px' : '';
+      if (/rotate\(\s*-?90/.test(t.getAttribute('transform') || '')) [spot.w, spot.h] = [spot.h, spot.w];
+      const hide = used.has(name) || tcmHits(spot, taken) || small &&
+        (spot.x - spot.w / 2 < 5 || spot.x + spot.w / 2 > w - 5 || spot.y < 13 || spot.y > h - 13);
+      t.style.display = hide ? 'none' : '';
+      if (hide) return;
+      used.add(name);
+      if (small) taken.push(spot);
+    });
+  }
+
+  function render() {
+    if (dead) return;
+    const width = host.offsetWidth;
+    if (!width) return;
+    let height = host.clientHeight;
+    if (height < 120) height = Math.min(490, Math.max(260, win.innerHeight - 150));
+    const held = root.contains(doc.activeElement) ? doc.activeElement.getAttribute('data-tcm-key') : null;
+    hideTip();
+
+    const floor = state.floor;
+    floorButtons.forEach((b, n) => b.setAttribute('aria-pressed', String(n === floor)));
+    const side = win.innerHeight <= 440 && win.innerWidth > win.innerHeight && width >= 250;
+    /* One column of floor buttons where 44 px each fit, else two. */
+    const twin = side && height < floorButtons.length * 45 + 11;
+    root.classList.toggle('tcm-side', side);
+    root.classList.toggle('tcm-twin', twin);
+
+    const street = api.levels[floor] === 'Street';
+    const box = api.planBoxes ? api.planBoxes[floor] : street ? streetBox : houseBox;
+    const size = tcmSize(width, height, box[2] / box[3], side && (twin ? 101 : 56));
+    beside = size.beside;
+    const scale = size.w / box[2];
+
+    levelGroups.forEach((g, n) => { g.style.display = n === floor ? '' : 'none'; });
+    drawing.setAttribute('viewBox', box.join(' '));
+    map.textContent = '';
+    more.textContent = '';
+    map.style.width = size.w + 'px';
+    map.style.height = size.h + 'px';
+    map.style.justifySelf = beside[1] > beside[0] ? 'start' : '';
+    map.appendChild(drawing);
+    const rim = make('div', 'tcm-rim');
+    rim.setAttribute('aria-hidden', 'true');
+    const links = draw('svg', {class: 'tcm-links', width: size.w, height: size.h, 'aria-hidden': 'true', focusable: 'false'});
+    map.append(rim, links);
+
+    let dot = null;
+    cone = null;
+    lastDeg = null;
+    if (api.scenes[index].floor === floor) {
+      const p = api.coords(index, floor);
+      if (p) dot = [(p[0] - box[0]) * scale, (p[1] - box[1]) * scale];
+    }
+    if (dot) {
+      const here = make('div', 'tcm-here');
+      here.setAttribute('aria-hidden', 'true');
+      here.style.left = dot[0] + 'px';
+      here.style.top = dot[1] + 'px';
+      cone = draw('svg', {class: 'tcm-cone', viewBox: '-32 -32 64 64', focusable: 'false'});
+      cone.appendChild(draw('path', {d: 'M0 0L-13 -26A29 29 0 0 1 13 -26Z'}));
+      here.append(cone, make('b', 'tcm-dot'));
+      map.appendChild(here);
+    }
+
+    const {points, loose} = tcmPoints(api.scenes, api.coords, floor, index, box, scale, drawn.get(floor));
+    const stops = dot ? points.concat({room: api.scenes[index].room, x: dot[0], y: dot[1]}) : points;
+    const groups = tcmLayout(points, size.w, size.h, dot, stops, beside);
+    const placed = groups.filter(g => g.px !== null).sort((a, b) => a.py - b.py || a.px - b.px);
+    for (const g of placed) {
+      if (Math.hypot(g.px - g.x, g.py - g.y) > 10) {
+        links.appendChild(draw('line', {x1: g.x, y1: g.y, x2: g.px, y2: g.py}));
+        links.appendChild(draw('circle', {cx: g.x, cy: g.y, r: 3}));
+      }
+      map.appendChild(pin(g));
+    }
+    labels(placed, size.w, size.h, dot, box, scale, levelGroups.get(floor), stops, side || width < 320, links);
+    tip = make('div', 'tcm-tip');
+    tip.setAttribute('role', 'tooltip');
+    tip.hidden = true;
+    map.appendChild(tip);
+    paint(api.get().yaw);
+
+    /* Whatever found no clear space is offered by name, one entry per room. */
+    const rest = new Map();
+    const add = (room, ids) => rest.set(room, (rest.get(room) || []).concat(ids));
+    groups.filter(g => g.px === null).forEach(g => add(g.room, g.ids));
+    loose.forEach(i => add(api.scenes[i].room, [i]));
+    if (rest.size) {
+      more.appendChild(make('div', 'tcm-heading', 'More on this floor'));
+      rest.forEach(ids => {
+        ids.sort((a, b) => a - b);
+        const b = make('button', 'tcm-choice', viewName(ids));
+        b.type = 'button';
+        b.setAttribute('data-tcm-key', keyOf(ids));
+        b.addEventListener('click', () => choose(ids));
+        more.appendChild(b);
+      });
+    }
+    more.hidden = !rest.size;
+
+    if (held) {
+      const again = root.querySelector('[data-tcm-key="' + held + '"]') || floorButtons[floor];
+      again.focus({preventScroll: true});
+    }
+    seenW = host.offsetWidth;
+    seenH = host.clientHeight;
+  }
+
+  function paint(yaw) {
+    if (!cone) return;
+    const deg = Math.round(yaw * 180 / Math.PI);
+    if (deg === lastDeg) return;
+    lastDeg = deg;
+    cone.style.transform = 'rotate(' + deg + 'deg)';
+  }
+
+  function schedule() {
+    if (dead || queued) return;
+    queued = win.requestAnimationFrame(() => { queued = 0; render(); });
+  }
+
+  /* Small height changes come from the shell's own scroll cue and are ignored to avoid a resize loop. */
+  const watch = win.ResizeObserver ? new win.ResizeObserver(() => {
+    if (host.offsetWidth !== seenW || Math.abs(host.clientHeight - seenH) > 24) schedule();
+  }) : null;
+  if (watch) watch.observe(host);
+  win.addEventListener('resize', schedule);
+  if (win.visualViewport) win.visualViewport.addEventListener('resize', schedule);
+  render();
+
+  return {
+    frame() {
+      if (dead) return;
+      const now = api.get();
+      if (now.index !== index) {
+        /* Follow to the new floor only if the old current floor was on show. */
+        if (state.floor === api.scenes[index].floor) state.floor = api.scenes[now.index].floor;
+        index = now.index;
+        render();
+      } else paint(now.yaw);
+    },
+    destroy() {
+      if (dead) return;
+      dead = true;
+      hideTip();
+      if (queued) win.cancelAnimationFrame(queued);
+      if (watch) watch.disconnect();
+      win.removeEventListener('resize', schedule);
+      if (win.visualViewport) win.visualViewport.removeEventListener('resize', schedule);
+      root.remove();
+    }
+  };
+}
+return createTourMap;
+})();
+const createTourControls=(()=>{
+/* Shared bar and panels. Inlined inside the viewer closure: createTourControls(api). */
+
+const TC_ICONS = {
+  rooms: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+  map: 'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3z M9 2v17M15 5v17',
+  options: 'M3 6h4m4 0h10M3 18h10m4 0h4M9 3a3 3 0 1 0 .01 6A3 3 0 0 0 9 3 M15 15a3 3 0 1 0 .01 6A3 3 0 0 0 15 15',
+  eye: 'M2 12Q12 -3 22 12Q12 27 2 12z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+  hide: 'M3 3l18 18 M9 5q7-2 13 7l-3 4M15 19Q8 21 2 12l3-4M9 10a3 3 0 0 0 5 5',
+  close: 'M5 5l14 14M5 19L19 5',
+  right: 'M9 5l7 7-7 7',
+  left: 'M15 5l-7 7 7 7',
+  tick: 'M4 12l5 5L20 6',
+  seat: 'M5 12V6q0-3 3-3h8q3 0 3 3v6M5 10q-4-1-3 4l1 4h18l1-4q1-5-3-4v4H5z M5 18v3m14-3v3',
+  bed: 'M3 20v-7q0-2 2-2h14q2 0 2 2v7M3 17h18M5 11V6q0-2 2-2h10q2 0 2 2v5M8 11V8h8v3',
+  help: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 5 2l-2 2v1m0 3v.1',
+  full: 'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
+  door: 'M3 21h18M6 21V3h12v18M14.5 12v.1',
+  pair: 'M3 3h18v18H3zM12 3v18M9 12v.1M15 12v.1',
+  keys: 'M3 5h18v14H3zM7 9.5v.1M12 9.5v.1M17 9.5v.1M8 14.5h8'
+};
+
+/* Shorter names for the bar only. Lists always keep the full label. */
+function tcShort(label, fits) {
+  const upper = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const steps = [
+    s => s.replace(/^Primary bedroom, in bed$/i, 'Primary bed'),
+    s => s.replace(/,.*$/, ''),
+    s => s.replace(/^(ground|first|second|third|top|main) floor (?=\S)/i, ''),
+    s => s.replace(/^stair to .*$/i, 'Stair'),
+    s => s.replace(/ room(?= )/i, ''),
+    s => s.replace(/^walk in closet/i, 'Closet'),
+    s => s.replace(/^primary bedroom(?= \d)/i, 'Primary'),
+    /* Another room may own the shorter name, so a primary bath keeps its first word. */
+    s => /^primary/i.test(s) ? s : s.replace(/^\S+ (?=[a-z])/i, '')
+  ];
+  let name = label;
+  for (const step of steps) {
+    if (fits(name)) return name;
+    name = upper(step(name));
+  }
+  return name;
+}
+
+/* Connected stops in route order, then exits offered farther off. Never the current stop, never twice. */
+function tcNearby(scenes, index, floor) {
+  const here = scenes[index];
+  if (!here || here.floor !== floor) return [];
+  const at = new Map(scenes.map((s, i) => [s.name, i]));
+  const exits = (here.more || []).filter(l => ['door', 'arrow', 'level'].includes(l.show));
+  const found = [...(here.links || []), ...exits].map(l => at.get(l.name));
+  return [...new Set(found)].filter(i => i !== undefined && i !== index && scenes[i].floor === floor);
+}
+
+/* Every stop of one floor, room by room in the order the tour lists its rooms. */
+function tcOnFloor(scenes, floor) {
+  const rooms = [...new Set(scenes.map(s => s.room))];
+  return scenes.map((_, i) => i).filter(i => scenes[i].floor === floor)
+    .sort((a, b) => rooms.indexOf(scenes[a].room) - rooms.indexOf(scenes[b].room) || a - b);
+}
+
+/* The second list: what Nearby leaves over, or all of one room. The current stop leads. */
+function tcMore(scenes, index, floor, room) {
+  const near = tcNearby(scenes, index, floor);
+  const list = tcOnFloor(scenes, floor).filter(i => room ? scenes[i].room === room : !near.includes(i));
+  return list.includes(index) ? [index, ...list.filter(i => i !== index)] : list;
+}
+
+function createTourControls(api) {
+  const doc = document, page = doc.documentElement;
+  const SLOP = 5, HOLD = 400, TWICE = 300, NEAR = 12;
+  const touch = matchMedia('(pointer: coarse)').matches;
+  const views = api.oneRoom ? 'Views' : 'Rooms';
+  const parents = {help: 'options', group: 'map'};
+
+  const el = (tag, cls, text, attrs) => {
+    const n = doc.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    return n;
+  };
+  const icon = name => {
+    const t = doc.createElement('template');
+    t.innerHTML = '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="' + TC_ICONS[name] + '"/></svg>';
+    return t.content.firstChild;
+  };
+  const button = (cls, text, run, glyph, attrs) => {
+    const b = el('button', cls, '', attrs);
+    b.type = 'button';
+    if (glyph) b.append(icon(glyph));
+    if (text) b.append(el('span', '', text));
+    b.addEventListener('click', run);
+    return b;
+  };
+  const focus = n => n && n.focus({preventScroll: true});
+  const look = () => {
+    const now = api.get();
+    return {...now, scene: now.ready ? api.scenes[now.index] : null};
+  };
+
+  let live = false, telling = false, started = false, autoDone = false;
+  let shown = -1, open = '', auto = false, clear = false, mode = '', invoker = null;
+  let roomState = null, mapState = null, group = null, plan = null;
+  let limit = 0, geometry = '', panelSize = '', queued = 0;
+  let scrolls = {}, childFrom = {};
+
+  /* ---------- Fixed surfaces ---------- */
+
+  const ui = el('div', '', '', {id: 'tc-ui'});
+  const probe = el('div', 'tc-probe', '', {'aria-hidden': 'true'});
+  const scrim = el('div', 'tc-scrim', '', {'aria-hidden': 'true'});
+  const swap = el('div', 'tc-switch', '', {'data-tc-obstacle': ''});
+  const links = el('div', 'tc-links', '', {'data-tc-obstacle': ''});
+  const bar = el('div', 'tc-bar', '', {'data-tc-obstacle': '', role: 'group', 'aria-label': 'Tour controls'});
+  const hint = el('div', 'tc-hint', '', {'data-tc-obstacle': '', role: 'status'});
+  const tip = el('div', 'tc-tip', '', {role: 'tooltip', id: 'tc-tip'});
+  const show = button('tc-float tc-show', 'Show buttons', () => setClear(false), 'eye', {'data-tc-obstacle': ''});
+
+  const siteLinks = [...doc.querySelectorAll('.site-pills a')].map(a => [a.getAttribute('href'), a.textContent.trim()]);
+  const copyLinks = () => siteLinks.map(([href, text], i) =>
+    el('a', 'tc-float' + (i ? ' tc-primary' : ''), text, {href}));
+  links.append(...copyLinks());
+
+  const tabs = {};
+  const placeName = el('small', '', 'Loading');
+  const stack = el('span', 'tc-stack');
+  stack.append(el('span', '', views), placeName);
+  tabs.rooms = button('tc-place', '', () => launch('rooms'), 'rooms', {'aria-label': views, 'aria-expanded': 'false'});
+  tabs.rooms.append(stack);
+  if (api.hasMap) tabs.map = button('tc-map', 'Map', () => launch('map'), 'map', {'aria-expanded': 'false'});
+  const hide = button('tc-hide', 'Hide', () => setClear(true), 'hide', {'aria-label': 'Hide buttons'});
+  tabs.options = button('tc-options', 'Options', () => launch('options'), 'options', {'aria-expanded': 'false'});
+  bar.append(tabs.rooms, ...(tabs.map ? [tabs.map] : []), hide, tabs.options);
+
+  const panel = el('section', 'tc-panel-box', '', {id: 'tc-panel', 'data-tc-obstacle': '', 'aria-labelledby': 'tc-title'});
+  const head = el('div', 'tc-head');
+  const backButton = button('tc-only', '', () => up(), 'left', {'aria-label': 'Back'});
+  const words = el('div', 'tc-words');
+  const title = el('h2', '', '', {id: 'tc-title'});
+  const under = el('small');
+  words.append(title, under);
+  const closeButton = button('tc-only', '', () => shut(), 'close', {'aria-label': 'Close'});
+  head.append(backButton, words, closeButton);
+  const clip = el('div', 'tc-clip');
+  const body = el('div', 'tc-body');
+  clip.append(body);
+  const more = el('div', 'tc-more', 'Scroll for more ↓', {'aria-hidden': 'true'});
+  const foot = el('div', 'tc-foot');
+  panel.append(head, clip, more, foot);
+
+  for (const n of [scrim, swap, links, panel, hint, tip, show, more]) n.hidden = true;
+  ui.append(probe, scrim, swap, panel, bar, hint, show, tip);
+  doc.body.append(ui);
+  /* Tab goes from the view to the site links, then to the marks in the scene, then to the bar. */
+  const above = el('div', '', '', {id: 'tc-top'}), marks = doc.getElementById('hotspots');
+  above.append(links);
+  marks.before(above);
+  const ours = n => ui.contains(n) || above.contains(n);
+
+  /* ---------- State shared with movement ---------- */
+
+  const docked = () => mode === 'wide' && (open === 'map' || open === 'group');
+  const blocked = () => !!open && !docked();
+  const launcher = () => parents[open] || open;
+
+  function tell() {
+    if (!live || telling) return;
+    telling = true;
+    try { api.layout(); } finally { telling = false; }
+  }
+
+  const pen = doc.createElement('canvas').getContext('2d');
+  function nameBar() {
+    const {scene} = look();
+    if (!scene) return;
+    pen.font = '500 12px system-ui, sans-serif';
+    const room = mode === 'wide' ? 96 : 74;
+    placeName.textContent = tcShort(scene.label, s => pen.measureText(s).width <= room);
+    tabs.rooms.setAttribute('aria-label', views + ' · ' + scene.label);
+  }
+
+  let swapKey = '';
+  function dressSwitch() {
+    const now = look(), wide = mode === 'wide';
+    const visible = !!now.scene && now.switchVisible && !clear && !(open && mode === 'compact');
+    swap.hidden = !visible;
+    swap.inert = blocked();
+    if (!visible) return;
+    const key = mode + now.switchIndex;
+    if (key === swapKey) return;
+    swapKey = key;
+    const held = swap.contains(doc.activeElement);
+    const choices = api.switchChoices, on = now.switchIndex;
+    /* The view may take the focus while it turns to the change. The switch keeps it for a second press. */
+    const choose = n => {
+      const inside = swap.contains(doc.activeElement);
+      if (look().switchIndex !== n) api.setSwitch(n);
+      dressSwitch();
+      if (inside) focus(swap.querySelector('[aria-pressed=true]') || swap.querySelector('button'));
+    };
+    if (wide) {
+      const pair = el('div', 'tc-pair');
+      choices.forEach((name, n) => pair.append(button('', name, () => choose(n), '', {'aria-pressed': String(n === on)})));
+      swap.setAttribute('role', 'group');
+      swap.setAttribute('aria-label', api.switchLabel);
+      swap.replaceChildren(el('strong', '', api.switchLabel), pair);
+    } else {
+      const b = button('tc-toggle', '', () => choose(look().switchIndex ? 0 : 1), '', {
+        'aria-pressed': String(on === 1), 'aria-label': api.switchLabel + ' ' + choices[1].toLowerCase()
+      });
+      b.append(el('span', '', api.switchLabel), el('small', '', choices[on]));
+      swap.removeAttribute('role');
+      swap.removeAttribute('aria-label');
+      swap.replaceChildren(b);
+    }
+    if (held) focus(swap.querySelector(wide ? '[aria-pressed=true]' : 'button'));
+  }
+
+  /* Which surfaces are present. Positions belong to place(). */
+  function dress() {
+    const modal = blocked();
+    doc.body.classList.toggle('tc-panel', !!open);
+    doc.body.classList.toggle('tc-clear', clear);
+    bar.hidden = clear;
+    show.hidden = !clear;
+    scrim.hidden = !modal;
+    panel.hidden = !open;
+    links.hidden = clear || mode !== 'wide' || !siteLinks.length;
+    if (modal) {
+      panel.setAttribute('role', 'dialog');
+      panel.setAttribute('aria-modal', 'true');
+    } else {
+      panel.setAttribute('role', 'region');
+      panel.removeAttribute('aria-modal');
+    }
+    for (const key in tabs) {
+      const on = launcher() === key;
+      tabs[key].classList.toggle('tc-on', on);
+      tabs[key].setAttribute('aria-expanded', String(on));
+      if (on) tabs[key].setAttribute('aria-controls', 'tc-panel');
+      else tabs[key].removeAttribute('aria-controls');
+    }
+    foot.hidden = !(open === 'help' || ['rooms', 'options'].includes(open) && mode !== 'wide' && siteLinks.length);
+    dressSwitch();
+  }
+
+  /* ---------- Geometry ---------- */
+
+  function place() {
+    const W = ui.clientWidth, H = ui.clientHeight, vv = window.visualViewport;
+    if (!W || !H) return;
+    const pad = getComputedStyle(probe), seen = vv && vv.scale < 1.01 ?
+      {l: vv.offsetLeft, t: vv.offsetTop, w: vv.width, h: vv.height} : {l: 0, t: 0, w: W, h: H};
+    const L = Math.max(parseFloat(pad.paddingLeft), seen.l), T = Math.max(parseFloat(pad.paddingTop), seen.t);
+    const R = Math.max(parseFloat(pad.paddingRight), W - seen.l - seen.w), B = Math.max(parseFloat(pad.paddingBottom), H - seen.t - seen.h);
+    const room = W - L - R, compact = seen.w < 720 || seen.h <= 440;
+    const was = mode, anchor = holdPlace();
+    mode = !compact ? 'wide' : seen.h <= 440 && seen.w >= 740 && room >= 620 ? 'side' : 'compact';
+    const wide = mode === 'wide', side = mode === 'side';
+    if (was === 'wide' && !wide && auto) dropAuto();
+    ui.className = 'tc-' + mode + (seen.h <= 440 ? ' tc-short' : '');
+    dress();
+    if (open === 'map') nameMap(look());
+    const edge = wide ? 16 : 10, tall = wide ? 48 : 44;
+    const base = B + (side && !open ? 10 : wide && !touch && seen.w > 1050 ? 20 : 28);
+    /* A sideways map is wider, for names and pins beside the plan. Next to it the bar keeps its place. */
+    const broad = open === 'map' && seen.h <= 440 && seen.w > seen.h;
+    const width = Math.min(broad ? 460 : wide ? 364 : side ? 350 : open === 'rooms' ? 340 : 348,
+      room - 2 * edge - (broad && side ? bar.offsetWidth + 12 : 0));
+    const middle = side && open ? L + (room - edge - width) / 2 : L + room / 2;
+    const css = (n, s) => { for (const k in s) n.style[k] = s[k] === '' ? '' : Math.round(s[k]) + 'px'; };
+
+    css(bar, {left: middle, bottom: base});
+    css(swap, {left: L + edge, top: T + edge});
+    css(links, {right: R + edge, top: T + edge});
+    css(show, {right: R + edge, bottom: base});
+    css(hint, side ? {left: middle, top: T + 10, bottom: ''} : {left: middle, top: '', bottom: base + tall + 8});
+    if (open) {
+      const upright = wide && (open === 'map' || open === 'group');
+      const top = T + (upright ? 76 : wide ? edge + 44 + 12 : 10);
+      const bottom = side ? B + 10 : base + tall + 10;
+      limit = H - top - bottom;
+      /* An upright list stays low enough to keep the room in view above it. */
+      if (open === 'rooms' && mode === 'compact' && seen.h > 440) limit = Math.min(limit, 410);
+      css(panel, {
+        width, maxHeight: limit,
+        left: wide || side ? W - R - edge - width : middle - width / 2,
+        top: upright ? top : '', bottom: upright ? '' : bottom
+      });
+      cue();
+      keepPlace(anchor);
+    }
+    if (was !== mode) nameBar();
+    hideTip();
+    const key = [mode, W, H, L, T, R, B, base, middle, seen.w, seen.h].join();
+    if (key !== geometry) {
+      geometry = key;
+      tell();
+    }
+  }
+
+  /* The item being read stays where it was when the panel changes shape. */
+  function holdPlace() {
+    if (!open || open === 'map' || !body.clientHeight) return null;
+    const top = body.getBoundingClientRect().top, active = doc.activeElement;
+    const items = [...body.querySelectorAll('button,label,h3,li,select')];
+    const n = body.contains(active) && active !== body ? active : items.find(i => i.getBoundingClientRect().bottom > top + 1);
+    return n && {n, at: n.getBoundingClientRect().top - top};
+  }
+  function keepPlace(anchor) {
+    if (!anchor || !anchor.n.isConnected) return;
+    body.scrollTop += anchor.n.getBoundingClientRect().top - body.getBoundingClientRect().top - anchor.at;
+    if (anchor.n === doc.activeElement) anchor.n.scrollIntoView({block: 'nearest'});
+    cue();
+  }
+
+  /* The map measures its host, so the host keeps the full usable height while the card fits the drawing. */
+  function cue() {
+    if (!open) return;
+    if (open === 'map') {
+      const full = Math.max(80, Math.min(490, limit - head.offsetHeight)), inner = body.firstElementChild;
+      const size = () => { body.style.height = full - (more.hidden ? 0 : 22) + 'px'; };
+      size();
+      const tall = inner ? inner.offsetHeight : full;
+      more.hidden = tall <= full + 1 || tall - body.scrollTop - body.clientHeight <= 2;
+      size();
+      clip.style.height = Math.min(tall, body.offsetHeight) + 'px';
+    } else {
+      body.style.height = clip.style.height = '';
+      if (open === 'rooms' && ui.classList.contains('tc-short')) panel.style.maxHeight = Math.round(limit - spare()) + 'px';
+      more.hidden = body.scrollHeight - body.scrollTop - body.clientHeight <= 2;
+    }
+    const r = panel.getBoundingClientRect(), size = [open, r.left, r.top, r.width, r.height].map(v => +v ? Math.round(v) : v).join();
+    if (size !== panelSize) {
+      panelSize = size;
+      tell();
+    }
+  }
+  /* Sideways the room picker is never cut by the lower edge: a list that would end inside it ends just above it. */
+  function spare() {
+    const line = body.querySelector('.tc-line'), space = limit - head.offsetHeight - foot.offsetHeight;
+    if (!line || body.scrollHeight <= space) return 0;
+    const top = Math.floor(line.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop), edge = space - 22;
+    return top < edge && top + line.offsetHeight + 1 > edge ? edge - top : 0;
+  }
+  function soonCue() {
+    if (!queued) queued = requestAnimationFrame(() => { queued = 0; cue(); });
+  }
+  const watch = window.ResizeObserver ? new ResizeObserver(soonCue) : null;
+  body.addEventListener('scroll', soonCue, {passive: true});
+
+  /* ---------- Panels ---------- */
+
+  function leave() {
+    if (!open) return;
+    scrolls[open] = body.scrollTop;
+    if (plan) plan.destroy();
+    plan = null;
+    if (watch) watch.disconnect();
+    hideTip();
+    body.replaceChildren();
+    foot.replaceChildren();
+    fullNote = fullRow = null;
+  }
+
+  function enter(key) {
+    leave();
+    open = key;
+    autoDone = true;
+    endHint();
+    const now = look();
+    body.className = 'tc-body tc-' + key + '-body';
+    panel.dataset.page = key;
+    backButton.hidden = !parents[key];
+    under.hidden = true;
+    more.hidden = true;
+    title.textContent = {
+      rooms: views + ' · ' + api.title, map: '', options: 'Options', help: 'How to move', group: ''
+    }[key];
+    /* The line breaks after the room first. */
+    if (key === 'group') title.append(el('span', '', group.room + ' ·'), ' ', el('span', '', 'Choose a view'));
+    if (key === 'rooms') fillRooms(now);
+    if (key === 'options') fillOptions(now);
+    if (key === 'help') fillHelp();
+    if (key === 'group') fillGroup(now);
+    if (key === 'rooms' || key === 'options') foot.append(...copyLinks());
+    dress();
+    place();
+    if (key === 'map') {
+      mapState = mapState || {floor: now.scene ? now.scene.floor : 0};
+      plan = createTourMap(body, api, mapState, {go: choose, group: (room, ids) => {
+        childFrom.group = doc.activeElement && doc.activeElement.getAttribute('data-tcm-key');
+        group = {room, ids};
+        scrolls.group = 0;
+        enter('group');
+        focus(backButton);
+      }});
+    }
+    if (watch) {
+      watch.observe(body);
+      if (body.firstElementChild) watch.observe(body.firstElementChild);
+    }
+    cue();
+    body.scrollTop = scrolls[key] || 0;
+    cue();
+  }
+
+  function nameMap(now) {
+    const row = ui.classList.contains('tc-short'), at = now.scene ? now.scene.label : '';
+    title.textContent = 'Map · ' + (row && at || api.title);
+    under.textContent = at && 'You’re at ' + at;
+    under.hidden = row;
+  }
+
+  function launch(key) {
+    if (open && launcher() === key) return shut();
+    auto = false;
+    invoker = tabs[key];
+    enter(key);
+    focus(closeButton);
+  }
+
+  /* One level up from a child page, back to the control that opened it. */
+  function up() {
+    const child = open, parent = parents[child];
+    if (!parent) return shut();
+    scrolls[child] = 0;
+    enter(parent);
+    const from = child === 'help' ? body.querySelector('.tc-to-help') :
+      childFrom.group && body.querySelector('[data-tcm-key="' + childFrom.group + '"]');
+    focus(from || closeButton);
+  }
+
+  /* Floor, room and scroll stay for the next opening at this stop. scene() clears them after a move. */
+  function shut(refocus = true) {
+    if (!open) return;
+    const inside = blocked() || panel.contains(doc.activeElement);
+    leave();
+    open = '';
+    auto = false;
+    group = null;
+    panelSize = '';
+    dress();
+    place();
+    tell();
+    if (refocus && inside) focus(invoker || tabs.map);
+    invoker = null;
+  }
+
+  /* A map that opened by itself gives way when the window has no room for a dock. */
+  function dropAuto() {
+    leave();
+    open = '';
+    auto = false;
+    group = null;
+    panelSize = '';
+  }
+
+  function choose(i) {
+    const same = look().index === i;
+    shut(false);
+    api.focusView();
+    if (!same) api.go(i);
+  }
+
+  function setClear(on) {
+    if (clear === on) return;
+    autoDone = true;
+    endHint();
+    shut(false);
+    clear = on;
+    dress();
+    place();
+    tell();
+    focus(on ? show : hide);
+  }
+
+  /* ---------- Rooms ---------- */
+
+  function stop(i, index) {
+    const s = api.scenes[i], here = i === index;
+    const b = button('tc-stop' + (here ? ' tc-on' : ''), s.label, () => choose(i),
+      s.seated ? (/\bbed$/i.test(s.label) ? 'bed' : 'seat') : '');
+    const src = typeof thumbURL === 'function' ? thumbURL(s) :
+      doc.querySelectorAll('#strip img, #choices img')[i]?.getAttribute('src');
+    if (src) b.append(el('img', 'tc-preview', '', {src, alt:'', fetchpriority:'low'}));
+    b.append(icon(here ? 'tick' : 'right'));
+    if (here) b.setAttribute('aria-current', 'true');
+    return b;
+  }
+  const grid = cls => el('div', 'tc-grid' + (cls || ''));
+
+  function fillRooms(now) {
+    const scenes = api.scenes, index = now.scene ? now.index : -1;
+    if (api.oneRoom) {
+      const all = grid(scenes.length <= 3 ? ' tc-one' : '');
+      all.append(...scenes.map((_, i) => stop(i, index)));
+      body.append(all);
+      return;
+    }
+    roomState = roomState || {floor: now.scene ? now.scene.floor : 0, room: ''};
+    const inner = el('div'), nearHead = el('h3', '', 'Nearby views'), near = grid(), rest = grid();
+    const line = el('div', 'tc-line'), field = el('label', 'tc-field'), pick = el('select');
+    field.append(el('span', '', 'Room'), pick);
+    line.append(el('h3', '', 'More on this floor'), field);
+
+    /* A chosen room shows all its stops, so Nearby steps aside and nothing is listed twice. */
+    const list = () => {
+      nearHead.hidden = near.hidden = !near.children.length || !!roomState.room;
+      const ids = tcMore(scenes, index, roomState.floor, roomState.room);
+      rest.replaceChildren(...ids.map(i => stop(i, index)));
+      if (!ids.length) rest.append(el('p', 'tc-empty', 'No other views on this floor.'));
+    };
+    const fill = () => {
+      const ids = tcNearby(scenes, index, roomState.floor);
+      near.replaceChildren(...ids.map(i => stop(i, index)));
+      const rooms = [...new Set(tcOnFloor(scenes, roomState.floor).map(i => scenes[i].room))];
+      pick.replaceChildren(el('option', '', 'All rooms', {value: ''}), ...rooms.map(r => el('option', '', r, {value: r})));
+      pick.value = roomState.room;
+      list();
+    };
+    if (api.levels.length > 1) {
+      const floors = el('div', 'tc-floors', '', {role: 'group', 'aria-label': 'Floor'});
+      const mark = () => [...floors.children].forEach((b, n) => b.setAttribute('aria-pressed', String(n === roomState.floor)));
+      floors.append(...api.levels.map((name, n) => button('', name, () => {
+        if (roomState.floor === n) return;
+        roomState.floor = n;
+        roomState.room = '';
+        mark();
+        fill();
+        body.scrollTop = 0;
+        cue();
+      })));
+      mark();
+      inner.append(floors);
+    }
+    pick.addEventListener('change', () => {
+      roomState.room = pick.value;
+      list();
+      cue();
+      if (roomState.room) body.scrollTop = 0;
+      else body.scrollTop += line.getBoundingClientRect().top - body.getBoundingClientRect().top;
+      cue();
+    });
+    fill();
+    inner.append(nearHead, near, line, rest);
+    body.append(inner);
+  }
+
+  function fillGroup(now) {
+    const all = grid(' tc-one');
+    all.append(...group.ids.map(i => stop(i, now.scene ? now.index : -1)));
+    body.append(all);
+  }
+
+  /* ---------- Options and native full screen ---------- */
+
+  const ask = page.requestFullscreen || page.webkitRequestFullscreen;
+  const quit = doc.exitFullscreen || doc.webkitExitFullscreen;
+  const canFull = typeof ask === 'function' &&
+    (page.requestFullscreen ? doc.fullscreenEnabled : doc.webkitFullscreenEnabled) !== false;
+  const isFull = () => !!(doc.fullscreenElement || doc.webkitFullscreenElement);
+  let fullRow = null, fullNote = null, fullBusy = false;
+
+  function nameFull() {
+    if (fullRow) fullRow.querySelector('span').textContent = isFull() ? 'Exit full screen' : 'Full screen';
+  }
+  async function toggleFull() {
+    if (fullBusy) return;
+    fullBusy = true;
+    fullNote.replaceChildren();
+    const was = isFull();
+    try {
+      /* Older engines return nothing, and some never answer. */
+      const reply = was ? quit.call(doc) : ask.call(page);
+      const wait = new Promise(done => setTimeout(done, 1000));
+      await (reply && reply.then ? Promise.race([reply, wait]) : wait);
+    } catch (err) { /* The state below tells whether it worked. */ }
+    fullBusy = false;
+    if (!was && !isFull() && fullNote) {
+      fullNote.append(el('span', '', 'Full screen is unavailable. Try Hide.'), button('tc-float', 'Hide', () => setClear(true), 'hide'));
+      cue();
+      fullNote.scrollIntoView({block: 'nearest'});
+    }
+    nameFull();
+  }
+
+  function check(name, text, on, set) {
+    const row = el('label', 'tc-check'), id = 'tc-' + name.toLowerCase().replace(/ /g, '-');
+    const box = el('input', '', '', {type: 'checkbox', autocomplete: 'off', 'aria-labelledby': id, 'aria-describedby': id + '-tip'});
+    const say = el('span', 'tc-stack');
+    say.append(el('span', '', name, {id}), el('small', '', text, {id: id + '-tip'}));
+    box.checked = on;
+    box.addEventListener('change', () => set(box.checked));
+    row.append(say, box);
+    explain(row, text);
+    return row;
+  }
+
+  function fillOptions(now) {
+    const inner = el('div'), extras = el('div', 'tc-extras');
+    inner.append(
+      check('Wide POV', 'See more of the scene but distorts edges', now.wide, on => api.setWide(on)),
+      check('Faster looking', 'Dragging the screen moves your scene faster', now.fast, on => api.setFast(on)),
+      extras);
+    fullNote = el('div', 'tc-note', '', {role: 'status'});
+    if (canFull) {
+      fullRow = button('tc-row', 'Full screen', toggleFull, 'full');
+      extras.append(fullRow);
+      nameFull();
+    }
+    const help = button('tc-row tc-to-help', 'How to move', () => { enter('help'); focus(closeButton); }, 'help');
+    help.append(icon('right'));
+    extras.append(help);
+    inner.append(fullNote);
+    body.append(inner);
+  }
+
+  /* The explanation again beside its row: resting mouse, keyboard focus or a still finger. */
+  let tipTimer = 0, tipPress = null, tipHeld = false;
+  function hideTip() {
+    clearTimeout(tipTimer);
+    tip.hidden = true;
+  }
+  function showTip(row, text) {
+    hideTip();
+    if (!row.isConnected) return;
+    tip.textContent = text;
+    tip.hidden = false;
+    const r = row.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    const other = [...body.querySelectorAll('.tc-check')].filter(n => n !== row).map(n => n.getBoundingClientRect());
+    const spots = [r.top - h - 4, r.bottom + 4].filter(y => y >= 6 && y + h <= ui.clientHeight - 6);
+    const y = spots.find(y => !other.some(o => y < o.bottom && y + h > o.top)) ?? spots[0] ?? 6;
+    tip.style.left = Math.max(6, Math.min(ui.clientWidth - w - 6, r.left + (r.width - w) / 2)) + 'px';
+    tip.style.top = y + 'px';
+  }
+  function explain(row, text) {
+    const later = ms => { clearTimeout(tipTimer); tipTimer = setTimeout(showTip, ms, row, text); };
+    row.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !e.buttons) later(300); });
+    row.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideTip(); });
+    row.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) showTip(row, text); });
+    row.addEventListener('focusout', hideTip);
+    row.addEventListener('pointerdown', e => {
+      hideTip();
+      tipHeld = false;
+      tipPress = null;
+      if (e.pointerType === 'mouse' || !e.isPrimary) return;
+      tipPress = {id: e.pointerId, x: e.clientX, y: e.clientY};
+      tipTimer = setTimeout(() => { tipHeld = true; showTip(row, text); }, 500);
+    });
+    row.addEventListener('pointermove', e => {
+      if (tipPress && tipPress.id === e.pointerId && Math.hypot(e.clientX - tipPress.x, e.clientY - tipPress.y) > SLOP) {
+        tipPress = null;
+        hideTip();
+      }
+    });
+    row.addEventListener('pointerup', () => {
+      tipPress = null;
+      if (tipHeld && !tip.hidden) tipTimer = setTimeout(hideTip, 3000);
+      else if (!tipHeld) clearTimeout(tipTimer);
+    });
+    row.addEventListener('pointercancel', () => { tipPress = null; tipHeld = false; hideTip(); });
+    /* A hold explains. It never switches. */
+    row.addEventListener('click', e => {
+      if (!tipHeld || !e.detail) return;
+      tipHeld = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+    row.addEventListener('contextmenu', e => { if (tipPress || tipHeld) e.preventDefault(); });
+  }
+
+  /* ---------- Help ---------- */
+
+  function fillHelp() {
+    const press = touch ? 'Tap' : 'Click', scenes = api.scenes;
+    const has = test => scenes.some(s => (s.links || []).concat(s.more || []).some(test));
+    const art = inner => '<svg aria-hidden="true" focusable="false" viewBox="0 0 132 62">' + inner + '</svg>';
+    const floor = '<path class="tc-a-floor" d="M30 26H102L132 62H0z"/>';
+    const finger = (cls, x, y) => '<g class="' + cls + '"><circle class="tc-a-finger" cx="' + x + '" cy="' + y + '" r="7"/></g>';
+    const cards = [
+      ['Drag to look around', floor + '<path class="tc-a-line" d="M36 16h60M43 10l-7 6 7 6M89 10l7 6-7 6"/>' + finger('tc-m-look', 66, 42)],
+      touch ?
+        ['Pinch to zoom', '<rect class="tc-a-frame tc-m-frame" x="42" y="12" width="48" height="38" rx="5"/>' + finger('tc-m-in', 58, 38) + finger('tc-m-out', 74, 24)] :
+        ['Scroll to zoom', '<rect class="tc-a-body" x="51" y="6" width="30" height="50" rx="15"/><rect class="tc-a-wheel tc-m-wheel" x="63.5" y="14" width="5" height="11" rx="2.5"/>'],
+      [press + ' a ring or open floor to move', floor + '<ellipse class="tc-a-rim" cx="66" cy="42" rx="17" ry="9"/><ellipse class="tc-a-ring" cx="66" cy="42" rx="14" ry="6.5"/>' + finger('tc-m-tap', 72, 44)]
+    ];
+    if (scenes.some(s => s.seated)) cards.push([press + ' a seat to sit',
+      floor + '<circle class="tc-a-disk" cx="66" cy="33" r="17"/><g class="tc-a-seat" transform="translate(54 21)"><path d="' + TC_ICONS.seat + '"/></g>']);
+    const lines = [['left', 'A named arrow turns you toward that view.']];
+    if (has(l => l.show === 'door' || l.throughDoor || l.climb || l.treadRadius || /stair/i.test(l.name)))
+      lines.push(['door', press + ' a door to use it.']);
+    if (api.switchLabel) lines.push(['pair', api.switchLabel === 'Doors' ?
+      'Doors opens and closes the glass doors.' : api.switchLabel + ' changes between ' + api.switchChoices.join(' and ') + '.']);
+    lines.push(['rooms', api.hasMap ? 'Open ' + views + ' or Map to jump farther.' : 'Open ' + views + ' to jump farther.']);
+    if (!touch) lines.push(['keys', 'Use the arrow keys to look around. Press W to move forward and Backspace to go back.']);
+    lines.push(['hide', 'Use Hide for a clear view.']);
+
+    const inner = el('div'), tiles = el('ul', 'tc-cards'), list = el('ul', 'tc-lines');
+    for (const [text, drawing] of cards) {
+      const li = el('li');
+      li.innerHTML = art(drawing);
+      li.append(el('b', '', text));
+      tiles.append(li);
+    }
+    for (const [glyph, text] of lines) {
+      const li = el('li');
+      li.append(icon(glyph), el('span', '', text));
+      list.append(li);
+    }
+    inner.append(tiles, list);
+    body.append(inner);
+    foot.append(button('tc-float tc-primary', 'Got it', () => shut()));
+  }
+
+  /* ---------- First hint ---------- */
+
+  let hintTimer = 0;
+  function startHint() {
+    /* Marks are laid out by now. Seated or returning visitors already have a control above the bar. */
+    const now = look();
+    if (!now.scene || open && !auto || clear || now.seated || now.hasBack) return;
+    const poses = (now.scene.links || []).filter(l => l.kind === 'pose').map(l => l.label).filter(Boolean);
+    const seat = poses.length && [...doc.querySelectorAll('#hotspots button')].some(b => {
+      const r = b.getBoundingClientRect(), name = b.getAttribute('aria-label') || b.textContent;
+      return r.width && r.right > 0 && r.left < ui.clientWidth && r.bottom > 0 && r.top < ui.clientHeight &&
+        !/^look toward/i.test(name) && (b.matches('.figure') || /^(sit|lie)\b/i.test(name) || poses.some(p => name.startsWith(p)));
+    });
+    hint.textContent = seat ? 'Drag to look · Tap a seat to sit' : 'Drag to look · Tap a ring to move';
+    hint.hidden = false;
+    hintTimer = setTimeout(endHint, 4000);
+    tell();
+  }
+  function endHint() {
+    clearTimeout(hintTimer);
+    if (hint.hidden) return;
+    hint.hidden = true;
+    requestAnimationFrame(tell);
+  }
+
+  /* ---------- Taps outside, keys ---------- */
+
+  let press = null, eaten = null, own = null, scrimAt = null;
+  const far = (a, e, d) => Math.hypot(e.clientX - a.x, e.clientY - a.y) > d;
+  const spot = e => ({x: e.clientX, y: e.clientY, at: e.timeStamp, id: e.pointerId});
+
+  window.addEventListener('pointerdown', e => {
+    endHint();
+    /* A second finger makes it a pinch. */
+    if (!e.isPrimary) { press = null; scrimAt = null; return; }
+    press = eaten = scrimAt = null;
+    if (ours(e.target)) {
+      if (e.target === scrim) scrimAt = spot(e);
+      return;
+    }
+    /* The second half of a double tap on a control that has just gone. */
+    const twice = own && e.timeStamp - own.at < TWICE && !far(own, e, NEAR);
+    if (!e.button && (docked() || twice)) press = {...spot(e), target: e.target};
+  }, true);
+  window.addEventListener('pointermove', e => {
+    if (press && press.id === e.pointerId && far(press, e, SLOP)) press = null;
+    if (scrimAt && scrimAt.id === e.pointerId && far(scrimAt, e, SLOP)) scrimAt = null;
+  }, true);
+  window.addEventListener('pointercancel', () => { press = scrimAt = null; }, true);
+  window.addEventListener('pointerup', e => {
+    if (!press || press.id !== e.pointerId) return;
+    const p = press;
+    press = null;
+    if (far(p, e, SLOP) || e.timeStamp - p.at >= HOLD) return;
+    /* The view never sees this tap. It gets a cancel instead, so its own press ends. */
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    eaten = spot(e);
+    p.target.dispatchEvent(new PointerEvent('pointercancel', {
+      bubbles: true, pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: true, clientX: e.clientX, clientY: e.clientY
+    }));
+    if (docked()) shut();
+  }, true);
+  window.addEventListener('click', e => {
+    if (ours(e.target)) {
+      if (e.detail) own = spot(e);
+      return;
+    }
+    if (!eaten || !e.detail) return;
+    const recent = e.timeStamp - eaten.at < 700;
+    eaten = null;
+    if (!recent) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, true);
+  scrim.addEventListener('click', () => { if (scrimAt) shut(); });
+  window.addEventListener('wheel', endHint, {capture: true, passive: true});
+
+  /* Brings a control of the scrolling list fully into sight. Only that list moves, never the page. */
+  function reveal(n) {
+    if (!body.contains(n)) return;
+    const row = n.closest('.tc-check') || n;
+    const step = () => {
+      const r = row.getBoundingClientRect(), b = body.getBoundingClientRect();
+      if (r.top < b.top + 4) body.scrollTop += r.top - b.top - 4;
+      else if (r.bottom > b.bottom - 4) body.scrollTop += r.bottom - b.bottom + 4;
+    };
+    step();
+    /* The scroll cue may come or go and change the height of the list. */
+    cue();
+    step();
+  }
+  /* A modal panel makes every Tab step itself, because some browsers pass over links. */
+  window.addEventListener('keydown', e => {
+    endHint();
+    if (e.key !== 'Tab' || e.ctrlKey || e.metaKey || e.isComposing || !blocked()) return;
+    e.preventDefault();
+    const items = [...panel.querySelectorAll('button,a[href],input,select')]
+      .filter(n => !n.disabled && n.tabIndex !== -1 && n.getClientRects().length);
+    if (!items.length) return;
+    const at = items.indexOf(doc.activeElement), count = items.length;
+    const next = items[at < 0 ? (e.shiftKey ? count - 1 : 0) : (at + (e.shiftKey ? count - 1 : 1)) % count];
+    reveal(next);
+    focus(next);
+  }, true);
+  /* Last in line, so an open label or choice of the view can take Escape first with preventDefault. */
+  window.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
+    if (!tip.hidden) hideTip();
+    else if (e.target.localName === 'select' && window.CSS && CSS.supports('selector(:open)') && e.target.matches(':open')) return;
+    else if (open) up();
+    else if (clear) setClear(false);
+    else return;
+    e.preventDefault();
+  });
+
+  window.addEventListener('resize', place);
+  window.addEventListener('orientationchange', () => requestAnimationFrame(place));
+  if (window.visualViewport) for (const type of ['resize', 'scroll']) window.visualViewport.addEventListener(type, place);
+  for (const type of ['fullscreenchange', 'webkitfullscreenchange']) doc.addEventListener(type, () => { nameFull(); place(); });
+
+  place();
+  live = true;
+
+  return {
+    scene() {
+      const now = look();
+      if (!now.scene) return;
+      const moved = now.index !== shown, before = api.scenes[shown];
+      shown = now.index;
+      const credit = doc.getElementById('credit');
+      if (credit) credit.setAttribute('data-tc-obstacle', '');
+      nameBar();
+      if (moved) {
+        endHint();
+        const follow = state => { if (state && (!before || state.floor === before.floor)) state.floor = now.scene.floor; };
+        if (open === 'map') { nameMap(now); plan.frame(); }
+        else if (open === 'group') { follow(mapState); body.replaceChildren(); fillGroup(now); }
+        else mapState = null;
+        if (open === 'rooms') {
+          if (roomState && before && before.floor !== now.scene.floor && roomState.floor === before.floor) roomState.room = '';
+          follow(roomState);
+          const at = body.scrollTop, inside = body.contains(doc.activeElement);
+          body.replaceChildren();
+          fillRooms(now);
+          body.scrollTop = at;
+          if (inside) focus(closeButton);
+        } else roomState = null;
+        scrolls = {};
+        soonCue();
+      }
+      dressSwitch();
+      if (!started) {
+        started = true;
+        if (!autoDone && !touch && api.hasMap && mode === 'wide') {
+          enter('map');
+          auto = true;
+        }
+        autoDone = true;
+        requestAnimationFrame(startHint);
+      }
+      tell();
+    },
+    frame() { if (plan) plan.frame(); },
+    drag(on) {
+      doc.body.classList.toggle('tc-drag', !!on);
+      if (on) { endHint(); hideTip(); }
+    },
+    blocked,
+    clear: () => clear,
+    panel: () => open
+  };
+}
+return createTourControls;
+})();
+const travelPage={
+  title:"Small living space", levels:[], hasMap:false, oneRoom:true, plan:null, streetBox:null,
+  coords:()=>null,
+  switchLabel:'Finish', switchChoices:finishes.map(f=>f.label),
+  switchVisible:()=>finishes.length>1, switchIndex:()=>finishIdx,
+  pressSwitch:()=>{ const b=document.querySelectorAll('#lightSwitch button')[finishIdx ? 0 : 1]; if (b) b.click(); },
+  quiet() {}
+};
+// Movement for the new controls. Sits inside the viewer closure after its functions and before the first move.
+// The page adapter defines travelPage. The bar and panels come from createTourControls(api).
+const travel=(()=>{
+const page=travelPage;
+const MARKS=6, levels=[], hint=null;
+let marks=0, boxes=[];
+const isDoor=e=>page.isDoor ? !!page.isDoor(e.link,e.i,active) : !!e.link.throughDoor;
+scenes.forEach((s,i)=>{
+  s.seated ??= isPose(i);
+  for (const link of s.links) {
+    const to=scenes[sceneMap.get(link.name)], rise=(to.fz ?? 0)-(s.fz ?? 0);
+    if (link.label) link.label=link.label.replace(/^Step to /,'');
+    if (Math.abs(rise)>.35) link.climb ??= rise>0 ? 'up' : 'down';
+  }
+});
+// A name keeps off the controls as well as off the rings.
+clearOfRings=(half,places)=>{
+  const rings=[...entries,...distant].filter(e=>e.ring && e.shown);
+  const inside=places.map(([x,y])=>[clamp(x,half+6,innerWidth-half-6),clamp(y,16,innerHeight-16)]);
+  const free=([x,y])=>!boxes.some(t=>x+half+3>t.left && x-half-3<t.right && y+13>t.top && y-13<t.bottom) && !rings.some(e=>{
+    const r=(e.size ?? MOVE.ring)/2+3;
+    return Math.abs(e.at[0]-x)<half+r && Math.abs(e.at[1]-y)<10+r;
+  });
+  for (let dy=0;dy<innerHeight;dy+=20) for (const [x,y] of inside) {
+    if (y-dy>=16 && free([x,y-dy])) return [x,y-dy];
+    if (dy && y+dy<=innerHeight-16 && free([x,y+dy])) return [x,y+dy];
+  }
+  return inside[0];
+};
+const plainShow=showRing;
+showRing=e=>{
+  const spaced=e.spaced;
+  if (marks>=MARKS) e.spaced=false;
+  plainShow(e);
+  e.spaced=spaced;
+};
+// On while a picture in view still waits for its full size. A picture that cannot be loaded ends the wait.
+const sharpening=document.createElement('span');
+sharpening.className='sharpening';
+sharpening.hidden=true;
+sharpening.setAttribute('aria-hidden','true');
+let sharpeningFrame=0;
+function showSharpening() {
+  const waiting=texture=>upgrades.has(texture) && !upgrades.get(texture).failed;
+  const on=!sceneLoaded ? (bar.id==='loadingBar' ? bar.classList.contains('active') : !bar.classList.contains('hidden')) :
+    (!motion || motion.mix>0) && waiting(currentTexture) || !!motion && motion.mix<1 && waiting(spareTexture);
+  sharpening.hidden=!on;
+  if (on && !sharpeningFrame) sharpeningFrame=requestAnimationFrame(()=>{ sharpeningFrame=0;showSharpening(); });
+}
+new MutationObserver(showSharpening).observe(bar,{attributes:true,attributeFilter:['class']});
+let ui=null, waiting=0, dragging=false, cues=[], beckon=null, barAt=null, pressed=null, hold=0, failed=false, turning=null;
+const isClear=()=>!!ui?.clear();
+
+const api={
+  title:page.title, scenes, levels:page.levels, hasMap:page.hasMap, oneRoom:page.oneRoom, plan:page.plan,
+  streetBox:page.streetBox, planBoxes:page.planBoxes, switchLabel:page.switchLabel, switchChoices:page.switchChoices,
+  coords:(i,floor)=>page.coords(i,floor),
+  get:()=>({ready:sceneLoaded,index:active,yaw,pitch,zoom,wide:wideView,fast:lookRate===2,seated:!!standAt,
+    hasBack:historyStack.length>0,switchVisible:page.switchVisible(active),switchIndex:page.switchIndex()}),
+  go(i) { if (scenes[i]) navigateToScene(i,null,{panel:'tour'}); },
+  setWide(on) {
+    if (wideView===!!on) return;
+    wideView=!!on;
+    document.getElementById('widePov').checked=wideView;
+    setFov();
+    draw();
+  },
+  setFast(on) {
+    lookRate=on ? 2 : 1;
+    document.getElementById('fasterLooking').checked=!!on;
+  },
+  setSwitch(n) {
+    if (!page.switchVisible(active) || page.switchIndex()===+n) return;
+    const from=document.activeElement;
+    page.pressSwitch();
+    // The turn toward a change outside the view gives the view the focus. The pressed button keeps it.
+    if (from && from!==document.activeElement && from!==document.body && from.isConnected) from.focus({preventScroll:true});
+    ui?.scene();
+  },
+  layout() {
+    if (waiting) return;
+    waiting=requestAnimationFrame(()=>{
+      waiting=0;
+      syncNavigation();
+      if (!sceneLoaded) layout();
+    });
+  },
+  focusView() { canvas.focus({preventScroll:true}); }
+};
+
+// Only an open panel of the new controls stops the view. The docked map does not.
+cover=()=>ui?.blocked() ? 'tour' : null;
+page.quiet();
+updateWedge=()=>{ showSharpening();ui?.frame(); };
+const settled=typeof afterScene==='function' ? afterScene : ()=>{};
+afterScene=()=>{ settled();ui?.scene(); };
+
+// ---- words and signs
+const draws={
+  left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',up:'M5 15l7-7 7 7',down:'M5 9l7 7 7-7',
+  back:'M4 10h10q7 0 6 8M10 4l-6 6 6 6',again:'M20 11a8 8 0 1 0-2 6M20 4v7h-7',
+  door:'M6 21V3h12v18M3 21h18M14 12v.1',
+  seat:'M5 12V6q0-3 3-3h8q3 0 3 3v6M5 10q-4-1-3 4l1 4h18l1-4q1-5-3-4v4H5z M5 18v3m14-3v3',
+  bed:'M3 19v-7h18v7M3 16h18M5 12V7q0-2 2-2h10q2 0 2 2v5M8 12V9h8v3'
+};
+const sign=name=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+draws[name]+'"/></svg>';
+const ruler=document.createElement('canvas').getContext('2d');
+const wide=(text,size)=>{ ruler.font='600 '+size+'px system-ui,sans-serif';return ruler.measureText(text).width; };
+const upper=text=>text.charAt(0).toUpperCase()+text.slice(1);
+// The width of the longest line.
+const span=(text,size)=>Math.max(...text.split('\n').map(line=>wide(line,size)));
+// The same name on two lines, as even as its words allow, or the word alone. Empty where a line is wider than most.
+function folded(text,size,most) {
+  const words=text.split(' '), ways=words.length<2 ? [text] : words.slice(1).map((_,n)=>words.slice(0,n+1).join(' ')+'\n'+words.slice(n+1).join(' '));
+  const best=ways.reduce((a,b)=>span(b,size)<span(a,size) ? b : a);
+  return span(best,size)<=most ? best : '';
+}
+// The room and its number survive longest. A name with no room on one line takes two, up to most px wide. Only then the end is cut.
+function shorten(text,room,size,most) {
+  const full=text;
+  const steps=[t=>t,t=>t.replace(/,.*/,''),t=>t.replace(/^(First|Second|Top) floor /i,''),t=>t.replace(/^Walk in /i,''),
+    t=>t.replace(/^(Living|Dining|Family) room/i,'$1'),t=>t.replace(/^Primary bedroom/i,'Primary'),
+    t=>t.replace(/^(Front|Rear|East|West) /i,''),t=>t.replace(/^Bedroom/i,'Bed'),t=>/stair/i.test(t) ? 'Stairs' : t];
+  for (const step of steps) {
+    text=upper(step(text));
+    if (wide(text,size)<=room) return text;
+  }
+  text=full;
+  for (const step of steps) {
+    text=upper(step(text));
+    const two=folded(text,size,most);
+    if (two) return two;
+  }
+  while (text.length>2 && wide(text+'…',size)>room) text=text.slice(0,-1).trimEnd();
+  return text+'…';
+}
+// An exit is named after where it goes, other ways after the stop.
+function placeName(i,exit) {
+  const s=scenes[i], text=exit && s.room || s.label || s.name;
+  return /porch/i.test(text) && exit ? 'Porch' : text;
+}
+for (const [b,name,kind,half] of [[previous,'Back','back',44],[stand,'Stand up','up',58],[retry,'Retry','again',46]]) {
+  b.className='mv action tcv-act';
+  b.innerHTML=sign(kind)+'<span>'+name+'</span>';
+  b.half=half;
+  b.style.setProperty('--w',2*half+'px');
+}
+retry.classList.add('tcv-retry');
+
+// ---- marks of one stop
+const plainRebuild=rebuild;
+rebuild=()=>{
+  plainRebuild();
+  cues=[];
+  const add=(b,cue)=>{
+    b.className='mv tcv-cue';
+    b.innerHTML='<i></i><b></b>';
+    b.hidden=true;
+    b.sign=b.words=b.spoken='';
+    b.onpointerenter=b.onfocus=null;
+    b.onclick=()=>{
+      if (covered()) return;
+      if (!cue.look) return cue.go();
+      // A second press while the view turns there does not start the turn again.
+      if (turning && turning.token===facing && turning.link===cue.link) return;
+      face(cue.link);
+      turning=facing && {token:facing,link:cue.link};
+    };
+    cues.push(Object.assign(cue,{b}));
+  };
+  for (const e of [...entries,...distant]) {
+    if (e.ring) {
+      e.ring.classList.add('named');
+      if (e.link.kind==='pose') e.ring.firstChild.outerHTML=sign(/bed$/i.test(e.link.label) ? 'bed' : 'seat');
+    }
+    if (e.arrow && e.link.kind==='stand') e.arrow.hidden=true;
+    if (e.arrow && e.link.kind!=='stand') add(e.arrow,{link:e.link,i:e.i,e,go:e.select,
+      kind:isDoor(e) ? 'exit' : e.link.climb ? 'stair' : e.link.kind==='pose' ? 'seat' : 'walk'});
+  }
+  for (const b of levels) if (b.link) {
+    const link=b.link;
+    add(b,{link,i:sceneMap.get(link.name),go:()=>follow(link),kind:'stair'});
+    for (const ev of ['pointerenter','focus','pointerleave','blur'])
+      b['on'+ev]=()=>b.classList.toggle('lit',ev==='pointerenter' || ev==='focus');
+  }
+};
+// The forward key lights the next turn. That turn then takes the place at its edge.
+const plainForward=forward;
+forward=()=>{
+  plainForward();
+  beckon=hint && entries.find(e=>e.arrow?.classList.contains('lit'))?.link || null;
+  if (beckon) layout();
+};
+function dressCue(cue,side,half,name,deep=22) {
+  const {b}=cue;
+  const mark=side || (cue.kind==='stair' ? cue.link.climb : cue.kind==='exit' ? 'door' : cue.kind==='seat' ? 'seat' : 'up');
+  if (b.sign!==mark) { b.sign=mark;b.firstChild.innerHTML=sign(mark); }
+  if (b.words!==name) { b.words=name;b.lastChild.textContent=name; }
+  const label=cue.link.spoken || cue.link.label, full=placeName(cue.i,cue.kind==='exit');
+  let spoken=label;
+  if (side) spoken='Look toward '+(cue.kind==='stair' ? 'stairs, '+label : full);
+  else if (!label.toLowerCase().includes(name.replace('\n',' ').toLowerCase())) spoken=name.replace('\n',' ')+', '+label;
+  if (b.spoken!==spoken) { b.spoken=spoken;b.setAttribute('aria-label',spoken); }
+  b.classList.toggle('tcv-edge',!!side);
+  b.classList.toggle('tcv-right',side==='right');
+  b.style.setProperty('--w',2*half+'px');
+  b.style.setProperty('--h',2*deep+'px');
+}
+
+// ---- layout
+function solids(w,h) {
+  const list=[];
+  for (const el of document.querySelectorAll('[data-tc-obstacle],#credit')) {
+    if (root.contains(el)) continue;
+    const r=el.getBoundingClientRect();
+    if (!r.width || !r.height || r.right<=0 || r.bottom<=0 || r.left>=w || r.top>=h) continue;
+    if (r.width>w*.9 && r.height>h*.8 || getComputedStyle(el).visibility==='hidden') continue;
+    list.push({left:r.left,right:r.right,top:r.top,bottom:r.bottom,credit:el.id==='credit'});
+  }
+  return list;
+}
+// Back, Stand up and Retry share one place, 8 px above the pill. The pill's last place counts while it is hidden.
+function actionPlace(b,solid,w,h,safe) {
+  const pill=solid.filter(t=>{
+    const a=t.right-t.left, d=t.bottom-t.top;
+    return !t.credit && a>=180 && a<=480 && d>=40 && d<=60 && t.bottom>h*.7;
+  }).sort((p,q)=>q.bottom-p.bottom)[0];
+  if (pill && !isClear()) barAt={w,h,x:(pill.left+pill.right)/2,top:pill.top};
+  const known=barAt?.w===w && barAt.h===h;
+  const x=clamp(known ? barAt.x : (safe.left+safe.right)/2,safe.left+6+b.half,safe.right-6-b.half);
+  let y=(known ? barAt.top : safe.bottom-72)-30;
+  for (let n=0;n<8;n++) {
+    const hit=solid.find(t=>x+b.half+4>t.left && x-b.half-4<t.right && y+26>t.top && y-26<t.bottom);
+    if (!hit) break;
+    y=hit.top-30;
+  }
+  return [x,Math.max(safe.top+28,y)];
+}
+layout=()=>{
+  if (motion && !motion.opts.force || dragging) return;
+  const blocked=covered();
+  root.hidden=root.inert=blocked;
+  if (blocked) { expanded=null;light(null);return; }
+  const focused=root.contains(document.activeElement) ? document.activeElement : null;
+  const w=innerWidth, h=innerHeight, clear=isClear(), compact=w<720 || h<=440, upright=w<720 && h>440;
+  const safe=inset.getBoundingClientRect(), top=safe.top+6, bottom=safe.bottom-6;
+  const solid=solids(w,h), taken=solid.slice();
+  root.classList.toggle('tcv-compact',compact);
+  root.classList.toggle('tcv-clear',clear && sceneLoaded);
+  const credit=solid.find(t=>t.credit);
+  sharpening.style.left=(credit ? credit.right+12 : safe.left+8)+'px';
+
+  // A tall panel at one side narrows the view the marks may use.
+  let left=safe.left+6, right=safe.right-6;
+  for (const t of solid) if (t.bottom-t.top>h*.4 && t.right-t.left>150) {
+    if (t.right>w-60) right=Math.min(right,t.left-6);
+    else if (t.left<60) left=Math.max(left,t.right+6);
+  }
+  const fits=(x,y,a,b)=>x-a>=left && x+a<=right && y-b>=top && y+b<=bottom &&
+    !taken.some(t=>x+a+4>t.left && x-a-4<t.right && y+b+4>t.top && y-b-4<t.bottom);
+  function put(b,x,y,a,d) {
+    b.style.left=x+'px';b.style.top=y+'px';b.hidden=false;
+    taken.push({left:x-a,right:x+a,top:y-d,bottom:y+d});
+  }
+
+  const again=!retry.hidden && !(clear && sceneLoaded);
+  // The first hint stands in this place too. A drag that ends at once clears it.
+  if (again && !failed && ui) { ui.drag(true);ui.drag(false); }
+  failed=again;
+  // Back and Stand up wait until the docked map is closed. Retry does not.
+  const act=again ? retry : ui?.panel() ? null : standAt ? stand : historyStack.length && !clear ? previous : null;
+  previous.hidden=act!==previous;
+  stand.hidden=act!==stand;
+  if (act) put(act,...actionPlace(act,solid,w,h,safe),act.half,22);
+
+  const rings=[...entries,...distant].filter(e=>e.ring).sort((a,b)=>!!a.far-!!b.far || a.d-b.d);
+  for (const c of cues) { c.b.hidden=true;c.look=false; }
+  for (const b of levels) if (!b.link) b.hidden=true;
+  marks=0;
+  if (!sceneLoaded || clear) {
+    for (const e of rings) { e.shown=e.spaced=false;showRing(e); }
+    boxes=taken;
+    hover();
+    return;
+  }
+
+  const placed=[], radius=MOVE.touch/2;
+  let spare=Infinity;
+  // A ring stays on its true point. It gives way to every control and to a nearer ring.
+  function setRing(e) {
+    const p=e.at=floorPoint(e), free=!!p && fits(...p,radius,radius);
+    const open=free && !placed.some(q=>Math.abs(q[0]-p[0])<MOVE.touch && Math.abs(q[1]-p[1])<MOVE.touch);
+    e.shown=open && marks<MARKS && !(e.far && spare<1);
+    // A free ring left out to calm the view still shows while its floor is the chosen one.
+    e.spaced=open && !e.shown;
+    if (e.shown) { marks++;placed.push(p);if (e.far) spare--; }
+    if (free) { e.ring.style.left=p[0]+'px';e.ring.style.top=p[1]+'px'; }
+    if (e.shown && e.link.treadRadius) {
+      const [x,y,z]=e.aim, r=e.link.treadRadius, side=floorPoint(e,[x+r*Math.cos(yaw),y-r*Math.sin(yaw),z]);
+      if (side) {
+        e.size=Math.min(MOVE.ring,2*Math.hypot(side[0]-p[0],side[1]-p[1]));
+        e.ring.style.setProperty('--diameter',e.size+'px');
+      }
+    }
+  }
+  const near=rings.filter(e=>!e.far), far=rings.filter(e=>e.far);
+  near.forEach(setRing);
+  for (const [x,y] of placed) taken.push({ring:true,left:x-radius,right:x+radius,top:y-radius,bottom:y+radius});
+
+  // A way whose direction lies outside the view gets a turn at that edge. One in view without a ring gets its action.
+  const scale=Math.hypot(w,h)/(2*projRc), sides={left:[],right:[]}, inView=[], low=[];
+  if (!hint) beckon=null;
+  for (const c of cues) {
+    const rel=wrap(c.link.bearing*RAD-yaw), x=w/2+projR(rel,projS)*scale;
+    c.away=Math.abs(rel);
+    if (c.away>Math.PI/2 || x<left+20 || x>right-20) sides[rel<0 ? 'left' : 'right'].push(c);
+    else if (!c.e?.ring) inView.push(c);
+    else if (!c.e.shown) low.push(c);
+  }
+  const text=compact ? 12 : 13, order={exit:0,stair:1,walk:2,seat:3};
+  function setAction(c) {
+    const s=scenes[active], b=c.link.bearing*RAD, p=floorPoint(null,[s.x+3*Math.sin(b),s.y+3*Math.cos(b),eyeOf(s)-.75]);
+    if (!p) return false;
+    const name=c.kind==='stair' ? upper(c.link.climb) : shorten(placeName(c.i,c.kind==='exit'),compact ? 68 : 120,text,compact ? 84 : 120);
+    const half=Math.max(28,Math.ceil((span(name,text)+44)/2));
+    if (right-left<2*half) return false;
+    const x0=clamp(p[0],left+half,right-half), y0=clamp(p[1],top+radius,bottom-radius);
+    for (let dy=0;dy<=h*.4;dy+=8) for (const dx of [0,24,-24,48,-48]) for (const y of dy ? [y0-dy,y0+dy] : [y0])
+      if (fits(x0+dx,y,half,radius)) {
+        dressCue(c,'',half,name);
+        put(c.b,x0+dx,y,half,radius);
+        marks++;
+        return true;
+      }
+    return false;
+  }
+  const named=new Set();
+  for (const c of inView.sort((a,b)=>order[a.kind]-order[b.kind] || a.away-b.away)) {
+    const key=c.kind==='stair' ? c.link.climb : placeName(c.i,c.kind==='exit');
+    if (marks<MARKS && !named.has(key) && setAction(c)) named.add(key);
+  }
+
+  const margin=compact ? 10 : 16;
+  for (const side of ['left','right']) {
+    const chosen=[], sign=side==='left' ? -1 : 1;
+    const rank=c=>c.link===beckon ? -1 : c.kind==='exit' ? 0 : c.kind==='seat' ? 2 : 1;
+    // A second turn goes another way where there is one, else to another place that way.
+    sides[side].sort((a,b)=>rank(a)-rank(b) || a.away-b.away);
+    for (const apart of [MOVE.group*RAD,0]) for (const c of sides[side]) {
+      const full=c.kind==='stair' ? 'Stairs' : placeName(c.i,c.kind==='exit');
+      if (chosen.length===(upright ? 1 : 2)) break;
+      if (!chosen.some(o=>o.full===full || Math.abs(o.c.away-c.away)<apart)) chosen.push({c,full});
+    }
+    // From the rim inward past whatever stands there, then along the edge.
+    const rims=[side==='left' ? Math.max(safe.left+margin,left) : Math.min(safe.right-margin,right)];
+    chosen.forEach(({c,full},n)=>{
+      const name=shorten(full,compact ? 55 : 116,text,compact ? 76 : 116), long=span(name,text), two=name.includes('\n');
+      // A short name keeps the small button. Two lines under the sign make it taller, a long word wider, up to 84 px.
+      const half=!compact ? Math.ceil((long+42)/2) : two || long>55 ? Math.max(26,Math.ceil(long/2)+4) : clamp(Math.ceil(long/2)+2,26,29);
+      const deep=compact && two ? 27 : radius;
+      const y0=h/2+(chosen.length>1 ? (n ? deep+5 : -deep-5) : 0);
+      for (const rim of rims) for (let dy=0;dy<=h*.34;dy+=6) for (const y of dy ? [y0-dy,y0+dy] : [y0]) {
+        const x=rim-sign*half;
+        if (!fits(x,y,half,deep)) continue;
+        c.look=true;
+        dressCue(c,side,half,name,deep);
+        put(c.b,x,y,half,deep);
+        return;
+      }
+    });
+  }
+
+  // On a small screen far rings only fill in: none beside a seat or two ways in view, one beside a single way, else two.
+  if (compact) spare=near.some(e=>e.shown && e.link.kind==='pose') ? 0 : Math.max(0,2-marks);
+  // Far rings keep off near ones by their own rule.
+  for (let n=taken.length;n--;) if (taken[n].ring) taken.splice(n,1);
+  far.forEach(setRing);
+  // Looking level on a short screen can leave no way at all in view. The nearest one ahead then shows its action.
+  if (!marks) {
+    const next=low.filter(c=>c.kind!=='seat' && !c.e.spaced).sort((a,b)=>a.away-b.away)[0];
+    if (next) setAction(next);
+  }
+  rings.forEach(showRing);
+  boxes=taken;
+  hover();
+  if (focused?.hidden && document.activeElement!==canvas) canvas.focus({preventScroll:true});
+};
+
+// ---- pointers
+function setDrag(on) {
+  if (on===dragging) return;
+  dragging=on;
+  root.classList.toggle('tcv-drag',on);
+  if (on) light(null);
+  ui?.drag(on);
+  if (!on && sceneLoaded) layout();
+}
+const checkDrag=()=>{ if (drag?.moved || !drag) clearTimeout(hold);setDrag(!!drag?.moved); };
+const plainClear=clearViewGesture;
+clearViewGesture=()=>{ plainClear();checkDrag(); };
+for (const ev of ['pointerdown','pointermove','touchstart']) canvas.addEventListener(ev,checkDrag);
+for (const ev of ['pointerup','pointercancel']) window.addEventListener(ev,checkDrag);
+// A tap that only closed the docked map ends as a cancel made by the page. It counts as the first tap of a double one.
+window.addEventListener('pointercancel',e=>{ if (!e.isTrusted) lastTap={x:e.clientX,y:e.clientY,at:e.timeStamp}; });
+canvas.addEventListener('lostpointercapture',e=>{
+  if (drag?.pointer!==e.pointerId) return;
+  drag=null;
+  canvas.style.cursor='grab';
+  checkDrag();
+});
+window.addEventListener('blur',()=>clearViewGesture());
+document.addEventListener('visibilitychange',()=>{ if (document.hidden) clearViewGesture(); });
+
+// A finger that rests shows a name and never walks.
+canvas.addEventListener('pointerdown',e=>{
+  clearTimeout(hold);
+  if (e.pointerType==='mouse' || !drag || drag.pointer!==e.pointerId) return;
+  const press=drag;
+  hold=setTimeout(()=>{
+    if (drag!==press || press.moved) return;
+    press.at=-Infinity;
+    if (!sceneLoaded || motion || covered() || isClear()) return;
+    const {x0:x,y0:y}=press, e=pick(x,y,true);
+    light(e);
+    if (!e || e.ring && !e.ring.hidden) return;
+    caption.textContent=e.link.label;
+    caption.hidden=false;
+    const half=caption.offsetWidth/2, [a,b]=clearOfRings(half,[[x,y-50],[x+36+half,y],[x-36-half,y],[x,y+40]]);
+    caption.style.left=a+'px';
+    caption.style.top=b-10+'px';
+  },MOVE.press);
+});
+window.addEventListener('pointerdown',e=>{ pressed={type:e.pointerType,at:e.timeStamp}; },true);
+const byHand=()=>pressed && pressed.type!=='mouse';
+for (const el of [canvas,root]) el.addEventListener('contextmenu',e=>{ if (byHand()) e.preventDefault(); });
+// Marks follow the same two rules as the floor: no second tap in one place, and no walk after a long hold.
+root.addEventListener('click',e=>{
+  if (!e.isTrusted || !e.detail) return;
+  const again=lastTap && e.timeStamp-lastTap.at<MOVE.twice && Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<MOVE.twicePx;
+  if (again || byHand() && e.timeStamp-pressed.at>MOVE.press) { e.preventDefault();e.stopPropagation();return; }
+  lastTap={x:e.clientX,y:e.clientY,at:e.timeStamp};
+},true);
+
+sharpening.classList.add('tcv-sharpening');
+document.body.append(sharpening);
+ui=createTourControls(api);
+
+return {
+  // View keys work in the view and on the bar, never in a field, a menu or an open panel.
+  keys(e) {
+    const t=e.target;
+    if (e.altKey || e.ctrlKey || e.metaKey || covered()) return false;
+    if (!t?.closest) return true;
+    if (t.isContentEditable || t.closest('input,textarea,select,[role=textbox]')) return false;
+    return !ui.panel() || t===canvas || t===document.body || t===document.documentElement || root.contains(t);
+  }
+};
+})();
+
 const wanted = new URLSearchParams(location.search).get('finish');
 markFinish(Math.max(0, finishes.findIndex(f => f.id === wanted)));
 openSmallTour(0);
@@ -2817,25 +4943,6 @@ openSmallTour(0);
       close();
     }
   });
-  openTutorial(8000);
-  // phone hint: one quiet line once the first panorama is on screen (loading bar done, no error), nothing to tap
-  const bar = document.getElementById('loadingBar');
-  function hint() {
-    if (document.getElementById('error').classList.contains('show')) return;
-    const lap = document.createElement('p');
-    lap.id = 'lap';
-    lap.textContent = 'Bigger on a laptop.';
-    document.body.appendChild(lap);
-    setTimeout(() => lap.remove(), 4800);
-  }
-  if (isTouch) {
-    if (sceneLoaded && !bar.classList.contains('active')) hint();
-    else new MutationObserver((m, o) => {
-      if (bar.classList.contains('active')) return;
-      o.disconnect();
-      hint();
-    }).observe(bar, { attributes: true, attributeFilter: ['class'] });
-  }
 })();
 
 })();

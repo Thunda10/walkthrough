@@ -1615,30 +1615,31 @@ body:has(.ov:not([hidden]), #menuPanel:not([hidden])) #lap { display: none; }
 .tcm-side .tcm-tip{max-width:240px}
 .tcm-side .tcm-more{grid-column:1/-1}
 @media (max-width:36em){.tcm-rim{border-width:3px}}
-/* Shared bar and panels. Everything hangs under #tc-ui, body.tc-* or the credit. Positions come from controls.js. */
-#tc-ui{position:fixed;inset:0;z-index:40;pointer-events:none;color:var(--text);font:14px/1.32 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-#tc-ui [hidden]{display:none!important}
+/* Shared bar and panels. Everything hangs under #tc-ui, #tc-top (the site links), body.tc-* or the credit. Positions come from controls.js. */
+:is(#tc-ui,#tc-top){position:fixed;inset:0;z-index:40;pointer-events:none;color:var(--text);font:14px/1.32 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#tc-top{z-index:41}
+:is(#tc-ui,#tc-top) [hidden]{display:none!important}
 #tc-ui .tc-probe{position:absolute;visibility:hidden;width:0;height:0;box-sizing:content-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #tc-ui .tc-scrim{position:absolute;inset:0;pointer-events:auto;touch-action:none}
 
 /* Buttons and links. The map body styles its own. */
-#tc-ui :where(button:not([class^=tcm-]),.tc-float){display:flex;align-items:center;justify-content:center;gap:7px;flex:none;min-width:44px;min-height:44px;margin:0;padding:0 13px;border:0;border-radius:11px;background:none;color:var(--text);font:600 14px/1.16 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-decoration:none;cursor:pointer;touch-action:manipulation}
+:is(#tc-ui,#tc-top) :where(button:not([class^=tcm-]),.tc-float){display:flex;align-items:center;justify-content:center;gap:7px;flex:none;min-width:44px;min-height:44px;margin:0;padding:0 13px;border:0;border-radius:11px;background:none;color:var(--text);font:600 14px/1.16 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-decoration:none;cursor:pointer;touch-action:manipulation}
 #tc-ui :where(button:not([class^=tcm-]))>svg{display:block;flex:none;width:19px;height:19px;color:var(--action-hover)}
 #tc-ui .tc-only{width:44px;padding:0}
-#tc-ui .tc-float{padding:0 18px;border-radius:24px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--button-edge),var(--shadow);white-space:nowrap}
-#tc-ui .tc-float.tc-primary{background:var(--action);color:var(--white);box-shadow:none}
+:is(#tc-ui,#tc-top) .tc-float{padding:0 18px;border-radius:24px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--button-edge),var(--shadow);white-space:nowrap}
+:is(#tc-ui,#tc-top) .tc-float.tc-primary{background:var(--action);color:var(--white);box-shadow:none}
 #tc-ui .tc-stack{display:grid;gap:1px;line-height:1.16;text-align:left}
 #tc-ui small{font:500 12px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text-dim)}
 /* Twice the id, because the page's own focus rule also carries one. Rings stay inside clipped edges. */
 #tc-ui#tc-ui :where(button:not([class^=tcm-]),select):focus-visible{outline:3px solid var(--action-hover);outline-offset:-3px;box-shadow:none}
-#tc-ui#tc-ui .tc-float:focus-visible{outline:3px solid var(--action-hover);outline-offset:2px;box-shadow:0 0 0 2px var(--white)}
+:is(#tc-ui#tc-ui,#tc-top#tc-top) .tc-float:focus-visible{outline:3px solid var(--action-hover);outline-offset:2px;box-shadow:0 0 0 2px var(--white)}
 @media(hover:hover){
- #tc-ui :where(button:not([class^=tcm-]),.tc-float):hover{background:var(--surface-alt)}
- #tc-ui .tc-float.tc-primary:hover{background:var(--action-hover)}
+ :is(#tc-ui,#tc-top) :where(button:not([class^=tcm-]),.tc-float):hover{background:var(--surface-alt)}
+ :is(#tc-ui,#tc-top) .tc-float.tc-primary:hover{background:var(--action-hover)}
 }
 
 /* Bar */
-#tc-ui :is(.tc-bar,.tc-switch,.tc-links,.tc-show,.tc-hint,.tc-panel-box){position:absolute;pointer-events:auto}
+:is(#tc-ui,#tc-top) :is(.tc-bar,.tc-switch,.tc-links,.tc-show,.tc-hint,.tc-panel-box){position:absolute;pointer-events:auto}
 #tc-ui .tc-bar{display:flex;transform:translateX(-50%);padding:2px;border-radius:24px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--button-edge),var(--shadow);white-space:nowrap;touch-action:none}
 #tc-ui .tc-bar>button{position:relative;padding:0;border-radius:22px}
 #tc-ui .tc-bar>button+button::before{content:"";position:absolute;left:0;top:calc(50% - 11px);width:1px;height:22px;background:var(--hairline)}
@@ -1666,7 +1667,7 @@ body:has(.ov:not([hidden]), #menuPanel:not([hidden])) #lap { display: none; }
 #tc-ui .tc-pair button{min-width:74px;border-radius:22px}
 #tc-ui:not(.tc-wide) .tc-switch{padding:0;border-radius:16px}
 #tc-ui .tc-toggle{flex-direction:column;gap:1px;width:66px;padding:0;border-radius:16px;font-size:13px}
-#tc-ui .tc-links{display:flex;gap:8px}
+#tc-top .tc-links{display:flex;gap:8px}
 #tc-ui .tc-hint{transform:translateX(-50%);padding:8px 14px;border-radius:18px;background:var(--surface);box-shadow:var(--shadow);font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none}
 
 /* Panel */
@@ -1770,7 +1771,7 @@ body:has(.ov:not([hidden]), #menuPanel:not([hidden])) #lap { display: none; }
  #tc-ui .tc-m-frame{animation:tc-frame 3.2s ease-in-out infinite}
  #tc-ui .tc-m-wheel{animation:tc-wheel 1.6s ease-in-out infinite}
  #tc-ui .tc-m-tap{animation:tc-tap 2.8s ease-in-out infinite}
- #tc-ui>:is(.tc-bar,.tc-switch,.tc-links,.tc-show,.tc-panel-box){transition:opacity .16s}
+ :is(#tc-ui,#tc-top)>:is(.tc-bar,.tc-switch,.tc-links,.tc-show,.tc-panel-box){transition:opacity .16s}
 }
 @keyframes tc-look{0%,100%{transform:translateX(-24px)}50%{transform:translateX(24px)}}
 @keyframes tc-in{0%,100%{transform:none}50%{transform:translate(-11px,8px)}}
@@ -1780,7 +1781,7 @@ body:has(.ov:not([hidden]), #menuPanel:not([hidden])) #lap { display: none; }
 @keyframes tc-tap{0%,20%,80%,100%{transform:translate(12px,8px)}40%,60%{transform:none}}
 
 /* While the view is dragged the controls step back. The credit never does. */
-body.tc-drag #tc-ui>:is(.tc-bar,.tc-switch,.tc-links,.tc-show,.tc-panel-box){opacity:.24;pointer-events:none}
+body.tc-drag :is(#tc-ui,#tc-top)>:is(.tc-bar,.tc-switch,.tc-links,.tc-show,.tc-panel-box){opacity:.24;pointer-events:none}
 
 #credit#credit#credit{left:calc(6px + env(safe-area-inset-left))!important;bottom:calc(6px + env(safe-area-inset-bottom))!important;padding:0 6px!important;border-radius:5px;background:var(--surface);box-shadow:var(--shadow);color:var(--text);font:500 10px/16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;opacity:1;pointer-events:none}
 #credit#credit#credit::before{display:none}
@@ -1791,7 +1792,7 @@ body:has(#error.show) > .site-pills { display:flex !important; }
 
 #hotspots { user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
 #hotspots .mv.tcv-act, #hotspots .mv.tcv-cue {
-  width:var(--w); min-width:44px; height:44px; padding:0; gap:7px; border-radius:22px;
+  width:var(--w); min-width:44px; height:var(--h,44px); padding:0; gap:7px; border-radius:22px;
   background:var(--surface); color:var(--text); box-shadow:inset 0 0 0 1px var(--button-edge),var(--shadow);
   font:600 14px/1.16 system-ui,sans-serif; white-space:nowrap; pointer-events:auto;
 }
@@ -1801,7 +1802,7 @@ body:has(#error.show) > .site-pills { display:flex !important; }
   stroke-linecap:round; stroke-linejoin:round;
 }
 #hotspots .mv.tcv-cue i { display:block; flex:none; }
-#hotspots .mv.tcv-cue b { font-weight:600; }
+#hotspots .mv.tcv-cue b { font-weight:600; text-align:center; white-space:pre; }
 #hotspots .mv.tcv-act span { position:static; display:inline; padding:0; background:none; box-shadow:none; font:inherit; transform:none; opacity:1; }
 #hotspots .mv.tcv-edge svg { stroke-width:3; width:16px; height:16px; }
 #hotspots .mv.tcv-right { flex-direction:row-reverse; }
@@ -4820,8 +4821,13 @@ function createTourControls(api) {
   panel.append(head, clip, more, foot);
 
   for (const n of [scrim, swap, links, panel, hint, tip, show, more]) n.hidden = true;
-  ui.append(probe, scrim, swap, links, panel, bar, hint, show, tip);
+  ui.append(probe, scrim, swap, panel, bar, hint, show, tip);
   doc.body.append(ui);
+  /* Tab goes from the view to the site links, then to the marks in the scene, then to the bar. */
+  const above = el('div', '', '', {id: 'tc-top'}), marks = doc.getElementById('hotspots');
+  above.append(links);
+  marks.before(above);
+  const ours = n => ui.contains(n) || above.contains(n);
 
   /* ---------- State shared with movement ---------- */
 
@@ -5412,7 +5418,7 @@ function createTourControls(api) {
     /* A second finger makes it a pinch. */
     if (!e.isPrimary) { press = null; scrimAt = null; return; }
     press = eaten = scrimAt = null;
-    if (ui.contains(e.target)) {
+    if (ours(e.target)) {
       if (e.target === scrim) scrimAt = spot(e);
       return;
     }
@@ -5440,7 +5446,7 @@ function createTourControls(api) {
     if (docked()) shut();
   }, true);
   window.addEventListener('click', e => {
-    if (ui.contains(e.target)) {
+    if (ours(e.target)) {
       if (e.detail) own = spot(e);
       return;
     }
@@ -5631,14 +5637,29 @@ const sign=name=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+draws[n
 const ruler=document.createElement('canvas').getContext('2d');
 const wide=(text,size)=>{ ruler.font='600 '+size+'px system-ui,sans-serif';return ruler.measureText(text).width; };
 const upper=text=>text.charAt(0).toUpperCase()+text.slice(1);
-// The room and its number survive longest, then the end is cut.
-function shorten(text,room,size) {
+// The width of the longest line.
+const span=(text,size)=>Math.max(...text.split('\n').map(line=>wide(line,size)));
+// The same name on two lines, as even as its words allow, or the word alone. Empty where a line is wider than most.
+function folded(text,size,most) {
+  const words=text.split(' '), ways=words.length<2 ? [text] : words.slice(1).map((_,n)=>words.slice(0,n+1).join(' ')+'\n'+words.slice(n+1).join(' '));
+  const best=ways.reduce((a,b)=>span(b,size)<span(a,size) ? b : a);
+  return span(best,size)<=most ? best : '';
+}
+// The room and its number survive longest. A name with no room on one line takes two, up to most px wide. Only then the end is cut.
+function shorten(text,room,size,most) {
+  const full=text;
   const steps=[t=>t,t=>t.replace(/,.*/,''),t=>t.replace(/^(First|Second|Top) floor /i,''),t=>t.replace(/^Walk in /i,''),
     t=>t.replace(/^(Living|Dining|Family) room/i,'$1'),t=>t.replace(/^Primary bedroom/i,'Primary'),
     t=>t.replace(/^(Front|Rear|East|West) /i,''),t=>t.replace(/^Bedroom/i,'Bed'),t=>/stair/i.test(t) ? 'Stairs' : t];
   for (const step of steps) {
     text=upper(step(text));
     if (wide(text,size)<=room) return text;
+  }
+  text=full;
+  for (const step of steps) {
+    text=upper(step(text));
+    const two=folded(text,size,most);
+    if (two) return two;
   }
   while (text.length>2 && wide(text+'…',size)>room) text=text.slice(0,-1).trimEnd();
   return text+'…';
@@ -5699,7 +5720,7 @@ forward=()=>{
   beckon=hint && entries.find(e=>e.arrow?.classList.contains('lit'))?.link || null;
   if (beckon) layout();
 };
-function dressCue(cue,side,half,name) {
+function dressCue(cue,side,half,name,deep=22) {
   const {b}=cue;
   const mark=side || (cue.kind==='stair' ? cue.link.climb : cue.kind==='exit' ? 'door' : cue.kind==='seat' ? 'seat' : 'up');
   if (b.sign!==mark) { b.sign=mark;b.firstChild.innerHTML=sign(mark); }
@@ -5707,11 +5728,12 @@ function dressCue(cue,side,half,name) {
   const label=cue.link.spoken || cue.link.label, full=placeName(cue.i,cue.kind==='exit');
   let spoken=label;
   if (side) spoken='Look toward '+(cue.kind==='stair' ? 'stairs '+label.charAt(0).toLowerCase()+label.slice(1) : full);
-  else if (!label.toLowerCase().includes(name.toLowerCase())) spoken=name+', '+label;
+  else if (!label.toLowerCase().includes(name.replace('\n',' ').toLowerCase())) spoken=name.replace('\n',' ')+', '+label;
   if (b.spoken!==spoken) { b.spoken=spoken;b.setAttribute('aria-label',spoken); }
   b.classList.toggle('tcv-edge',!!side);
   b.classList.toggle('tcv-right',side==='right');
   b.style.setProperty('--w',2*half+'px');
+  b.style.setProperty('--h',2*deep+'px');
 }
 
 // ---- layout
@@ -5828,8 +5850,8 @@ layout=()=>{
   function setAction(c) {
     const s=scenes[active], b=c.link.bearing*RAD, p=floorPoint(null,[s.x+3*Math.sin(b),s.y+3*Math.cos(b),eyeOf(s)-.75]);
     if (!p) return false;
-    const name=c.kind==='stair' ? upper(c.link.climb) : shorten(placeName(c.i,c.kind==='exit'),compact ? 68 : 120,text);
-    const half=Math.max(28,Math.ceil((wide(name,text)+44)/2));
+    const name=c.kind==='stair' ? upper(c.link.climb) : shorten(placeName(c.i,c.kind==='exit'),compact ? 68 : 120,text,compact ? 84 : 120);
+    const half=Math.max(28,Math.ceil((span(name,text)+44)/2));
     if (right-left<2*half) return false;
     const x0=clamp(p[0],left+half,right-half), y0=clamp(p[1],top+radius,bottom-radius);
     for (let dy=0;dy<=h*.4;dy+=8) for (const dx of [0,24,-24,48,-48]) for (const y of dy ? [y0-dy,y0+dy] : [y0])
@@ -5861,15 +5883,17 @@ layout=()=>{
     // From the rim inward past whatever stands there, then along the edge.
     const rims=[side==='left' ? Math.max(safe.left+margin,left) : Math.min(safe.right-margin,right)];
     chosen.forEach(({c,full},n)=>{
-      const name=shorten(full,compact ? 55 : 116,text);
-      const half=compact ? clamp(Math.ceil(wide(name,text)/2)+2,26,29) : Math.ceil((wide(name,text)+42)/2);
-      const y0=h/2+(chosen.length>1 ? (n ? 27 : -27) : 0);
+      const name=shorten(full,compact ? 55 : 116,text,compact ? 76 : 116), long=span(name,text), two=name.includes('\n');
+      // A short name keeps the small button. Two lines under the sign make it taller, a long word wider, up to 84 px.
+      const half=!compact ? Math.ceil((long+42)/2) : two || long>55 ? Math.max(26,Math.ceil(long/2)+4) : clamp(Math.ceil(long/2)+2,26,29);
+      const deep=compact && two ? 27 : radius;
+      const y0=h/2+(chosen.length>1 ? (n ? deep+5 : -deep-5) : 0);
       for (const rim of rims) for (let dy=0;dy<=h*.34;dy+=6) for (const y of dy ? [y0-dy,y0+dy] : [y0]) {
         const x=rim-sign*half;
-        if (!fits(x,y,half,radius)) continue;
+        if (!fits(x,y,half,deep)) continue;
         c.look=true;
-        dressCue(c,side,half,name);
-        put(c.b,x,y,half,radius);
+        dressCue(c,side,half,name,deep);
+        put(c.b,x,y,half,deep);
         return;
       }
     });
