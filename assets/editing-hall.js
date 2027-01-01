@@ -85,7 +85,7 @@
     if (!video.hasAttribute('src') || retry) {
       retry = false;
       video.preload = 'auto';
-      video.src = matchMedia('(max-width:44.9375em)').matches ? 'assets/editing/room-phone.mp4' : 'assets/editing/room.mp4';
+      video.src = matchMedia('(max-width:44.9375em)').matches ? 'assets/editing/hall-edit-phone.mp4' : 'assets/editing/hall-edit.mp4';
       video.load();
     }
     if (video.hidden) {
